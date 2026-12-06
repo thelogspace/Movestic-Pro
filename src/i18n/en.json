@@ -5,7 +5,6 @@
     "undo": "Undo"
   },
   "html": {
-    "examples": "Examples",
     "time": "Time",
     "restart": "Rewind time (Home)",
     "undo": "Undo (Ctrl+Z)",
@@ -16,7 +15,7 @@
     "cbar": "Tap a target module · tap empty space: new module",
     "cancel": "Cancel",
     "tips_title": "Quick start",
-    "tips_items": "<li>Add with <b>+ Module</b> or double-tap empty space.</li><li>Drag from the dot on a module's right and drop it <b>onto</b> another module.</li><li>The <b>+</b> next to the selected module inserts a new one after it.</li><li>The wave button next to a setting animates it with an LFO, audio, time or touch.</li><li>Try the <b>Text</b>, <b>Particles</b> and <b>Point Cloud</b> modules from the Examples menu.</li>",
+    "tips_items": "<li>Add with <b>+ Module</b> or double-tap empty space.</li><li>Drag from the dot on a module's right and drop it <b>onto</b> another module.</li><li>The <b>+</b> next to the selected module inserts a new one after it.</li><li>The wave button next to a setting animates it with an LFO, audio, time or touch.</li><li>Try the <b>Text</b>, <b>Particles</b> and <b>Point Cloud</b> modules from the Learn menu; it has step-by-step tutorials too.</li>",
     "tips_ok": "Got it",
     "fit": "Show all (F)",
     "view_mode": "Preview the output or the selected module",
@@ -28,7 +27,9 @@
     "close": "Close",
     "export": "Export",
     "export_title": "Export the final video (Ctrl+E)",
-    "out": "Send to display (projector / second screen)"
+    "out": "Send to display (projector / second screen)",
+    "learn": "Learn",
+    "tips_learn": "Start the tutorial"
   },
   "top": {
     "add": "Module"
@@ -389,7 +390,7 @@
     "quality": "Quality",
     "aspect": "Aspect ratio",
     "language": "Language",
-    "examples": "Example projects",
+    "examples": "Ready-made scenes",
     "howto": "How to use",
     "howto_items": [
       "Add with <b>+ Module</b>. Double-tapping or long-pressing empty space also opens it.",
@@ -1230,7 +1231,7 @@
     },
     "spektrum": {
       "name": "Spectrum",
-      "desc": "Draws the audio's frequencies as bars, mirrored bars, a ring or a wave line. Connect an Audio module to its input to listen to that one only; otherwise it listens to the most recently started audio.",
+      "desc": "Draws the audio's frequencies as bars, mirrored bars, a ring or a wave line. It listens only to the Audio module connected to its input; without one it stays empty.",
       "p": {
         "mod": "Look",
         "adet": "Bars",
@@ -1518,7 +1519,7 @@
     },
     "frekans": {
       "name": "Frequency",
-      "desc": "Turns a frequency range of the audio (bass, mids, highs…) into a 0–1 number: a continuous level or a beat pulse. Connect its output to any setting such as size, position or color.",
+      "desc": "Turns a frequency range of the audio (bass, mids, highs…) into a 0–1 number: a continuous level or a beat pulse. It listens only to the Audio module connected to its input. Connect its output to any setting such as size, position or color.",
       "in": ["Audio module"],
       "p": {
         "bant": "Band",
@@ -1618,8 +1619,8 @@
   },
   "hint": {
     "audio": "Pick an audio file or start the microphone, then connect its output to a setting.",
-    "spectrum": "Spectrum listens to the Audio module connected to its input (or the most recently started audio). Add an Audio module to the project and start it.",
-    "band": "Connect an Audio module to its input (otherwise it listens to the most recently started audio); connect its output to the setting you want to animate."
+    "spectrum": "Spectrum listens only to the Audio module connected to its input; without one it stays empty. Add an Audio module and connect its output to Spectrum's input.",
+    "band": "Connect an Audio module to its input (without one it outputs 0); connect its output to the setting you want to animate."
   },
   "out": {
     "title": "ilmek · output",
@@ -1666,6 +1667,144 @@
       "midi": "MIDI",
       "klavye": "keys 1-2-3",
       "dokun": "touch / drag"
+    }
+  },
+  "learn": {
+    "title": "Learn",
+    "scenes": "Ready-made scenes",
+    "scenes_desc": "Ready projects to open, explore and change. Tap one to load it right away (you can undo).",
+    "all_scenes": "All scenes ({n})",
+    "tuts": "Tutorials",
+    "tuts_desc": "Step by step, inside the app. No videos: each tutorial is a few lines of code, so it opens instantly, works in every language and offline.",
+    "progress": "{n}/{total} completed",
+    "start": "Start the tutorials",
+    "continue": "Continue: {name}",
+    "badge": "Tutorial {n}/{total}",
+    "step_of": "Step {n}/{total}",
+    "show": "Show me",
+    "back": "Back",
+    "next": "Next",
+    "skip": "Skip",
+    "finish": "Finish",
+    "done_badge": "Completed",
+    "done_text": "You finished this tutorial; it is ticked in the Learn menu.",
+    "next_tut": "Next tutorial",
+    "back_hub": "Back to Learn",
+    "restore": "Back to my project",
+    "restore_q": "Your project from before the tutorial was kept.",
+    "tut": {
+      "nasil": {
+        "title": "How tutorials work",
+        "desc": "Meet this card, the glowing frame and Show me",
+        "steps": [
+          "Hi! Tutorials are not videos but small pieces of code running inside the app. This card guides you step by step; the <b>glowing frame</b> shows where to look. Press <b>Next</b> to continue.",
+          "Some steps wait for you to do something; the line below then blinks. Press the <b>play / pause</b> button in the frame. When you do, the card moves on by itself.",
+          "If you get stuck, press <b>Show me</b>: a pointer goes there and does it for you. Press the button once more or try Show me.",
+          "<b>Back</b> returns to the previous step, <b>Skip</b> moves on without waiting, <b>×</b> closes the tutorial. If a tutorial builds a new scene, your project is kept and you are offered to restore it at the end.",
+          "All tutorials and ready-made scenes live in the <b>Learn</b> menu; finished ones are ticked. Next up: <b>Your first scene</b>."
+        ]
+      },
+      "ilk": {
+        "title": "Your first scene",
+        "desc": "Add a module, connect it to the output, see the preview",
+        "steps": [
+          "We opened an empty project: only the <b>Output</b> module is there. Whatever you connect to it is what you see. Press <b>+ Module</b> (double-tapping empty space or Tab on a computer works too).",
+          "Modules are grouped by kind. Pick <b>Noise</b>; you can also type in the search.",
+          "Drag from the <b>●</b> output point on the right of Noise and drop it onto the Output module. On a phone, tap the point and then tap the target module.",
+          "The preview came alive! The wire carries the image from Noise to Output. The buttons under the preview take screenshots, record and go fullscreen.",
+          "Output is the last stop. Tap empty space to clear the selection and the project settings open: quality, aspect ratio, language. Your first scene is ready!"
+        ]
+      },
+      "baglanti": {
+        "title": "Connection types",
+        "desc": "● image, ■ 3D, ▶ number: what the shapes mean",
+        "steps": [
+          "The shape and color of a connection point tell what it carries. <b>● Cream circle</b>: image. An image output only connects to an image input.",
+          "<b>■ Teal square</b>: 3D shape or point data. Geometry's output goes into Render, which turns it into an image.",
+          "<b>▶ Pink triangle</b>: number. LFO, Audio, Frequency, MIDI and similar modules make numbers; the triangle points along the flow. Number wires are flowing dotted lines.",
+          "Start dragging from the LFO's ▶ output: only compatible points grow, the rest fade. Drop it onto Noise and pick a setting from the list (e.g. Scale).",
+          "The linked setting appears as a <b>▲</b> under the module. Drag from that point to detach the link and move it elsewhere.",
+          "Every wire has a handle in the middle with the same shape; tap it to cut the link (undoable). Selecting a module makes its wires move in the direction of flow."
+        ]
+      },
+      "ayar": {
+        "title": "The settings panel",
+        "desc": "Select, slide, type, reset, preview one module",
+        "steps": [
+          "Tap a module: its settings open in the panel (on phones it slides up from the bottom). Tap <b>Noise</b>.",
+          "Drag the slider; the preview changes instantly. Change <b>Scale</b>.",
+          "Settings with options are buttons or a list. Change <b>Type</b> and see the difference.",
+          "Tap a value to type an exact number. On a computer, hover a setting name for a short explanation.",
+          "<b>Defaults</b> resets all settings of this module. Every change can be undone: Ctrl+Z or the back arrow at the top.",
+          "The <b>eye</b> icon previews only this module's image, so you can see what changes where along the chain."
+        ]
+      },
+      "canlandir": {
+        "title": "Animate settings",
+        "desc": "Move a setting over time with an LFO",
+        "steps": [
+          "Every numeric setting has a <b>wave</b> button next to it: it animates that setting. Press the wave button on the shape's <b>Size</b>.",
+          "Pick a source: <b>LFO</b> moves the setting back and forth; audio, frequency, time, touch and random are there too. Pick LFO.",
+          "The linked setting now shows two limits: the <b>low</b> value when the source is 0 and the <b>high</b> value when it is 1. Change them to set how wide the motion is.",
+          "An LFO module was added to the scene; its ▶ wire goes to the ▲ point under the shape. Select the LFO to change its <b>speed</b> and wave shape.",
+          "The shape is breathing now. The same way, link as many settings as you like to any source."
+        ]
+      },
+      "zincir": {
+        "title": "Effect chain",
+        "desc": "Add effects after the selected module, manage the order",
+        "steps": [
+          "A <b>+</b> appears to the right of the selected module: it adds a new module after it. Press the shape's + button.",
+          "Pick <b>Glow</b>. A module inserted in between rewires the existing links by itself.",
+          "One more: select <b>Glow</b> and add <b>Feedback</b> with +. Feedback layers previous frames to leave trails.",
+          "The result is in the preview. Order matters: glow then trails looks different from the other way round.",
+          "To change the order, grab a wire at an input and drag it to another module. Del removes the selected module; undo always works."
+        ]
+      },
+      "ses": {
+        "title": "React to sound",
+        "desc": "Visuals reacting to music with Audio, Spectrum and Frequency",
+        "steps": [
+          "The <b>Audio</b> module listens to the microphone or a music file you choose. Pick the source (for a file, open one in the Audio file field) and press <b>Start</b>. The microphone asks for permission.",
+          "<b>Spectrum</b> listens only to the Audio module connected to its input; without one it stays empty. Connect Audio's ▶ output to Spectrum's input.",
+          "Now link the sound to a setting: select <b>Shape</b>, press the wave button on Size and pick <b>Frequency</b>. Frequency turns a range such as bass, mids or highs into a 0–1 number.",
+          "In the Frequency module try <b>Band</b> and <b>Output</b> (continuous level or beat pulse). Beat is ideal for jumps locked to the kick drum.",
+          "Recording and <b>frame-by-frame export</b> process the sound locked to frames, so reactions are identical in the final video."
+        ]
+      },
+      "parcacik": {
+        "title": "Particles",
+        "desc": "Emitter, trails and sub-emitters",
+        "steps": [
+          "The <b>Particles</b> module simulates thousands of particles on the graphics card. Emitter, forces, color and size are grouped in the panel.",
+          "In the <b>Trails</b> group turn on Trail: each particle leaves a tapering tail. Try the length and taper settings.",
+          "<b>Sub-emitter</b>: every particle spawns its own particles. Set the mode to <b>Burst on death</b>: particles explode as they fade.",
+          "Watch the trails and bursts in the preview. With speed, life and gravity you can make anything from fireworks to comets.",
+          "The ready-made <b>Fireworks Show</b> and <b>Comets</b> scenes use both features together; open them from the Learn menu and explore."
+        ]
+      },
+      "canli": {
+        "title": "Live performance",
+        "desc": "Fullscreen, second screen, recording and shortcuts",
+        "steps": [
+          "<b>Fullscreen</b>: the preview fills the whole screen; press Esc to leave.",
+          "<b>Send to second screen</b>: opens a separate window for a projector or TV; move it to the other screen and make it fullscreen.",
+          "<b>Record</b>: captures the moment to video while you play. For the best quality use Export.",
+          "To play the scene by hand add <b>Keyboard</b>, <b>MIDI</b> and <b>Rhythm</b> modules: keys, MIDI controllers and BPM animate settings.",
+          "Shortcuts: <b>Space</b> play/pause, <b>Tab</b> add module, <b>Ctrl+Z</b> undo, <b>Ctrl+D</b> duplicate, <b>Del</b> delete, <b>Ctrl+E</b> export."
+        ]
+      },
+      "kaydet": {
+        "title": "Save and export",
+        "desc": "Project file, video and lossless frame-by-frame output",
+        "steps": [
+          "Your project is saved in the browser automatically. From the <b>Menu</b> download it as .json and load it on another device with <b>Open project</b>.",
+          "Press <b>Export</b>.",
+          "There are two ways: <b>Video</b> is fast and small; <b>Frame by frame</b> gives every frame as lossless PNG and the sound as a separate WAV.",
+          "In frame mode you can pick <b>1440p and 4K</b> and 24–60 fps. Duration and estimated size are shown below.",
+          "Open the frames as an image sequence in your editing software and put the WAV under it. You finished all tutorials, congratulations!"
+        ]
+      }
     }
   }
 }

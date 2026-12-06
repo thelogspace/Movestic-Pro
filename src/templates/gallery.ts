@@ -11,6 +11,8 @@ import { TEMPLATES, loadTemplate } from './templates';
  */
 let cat: TplCat | 'all' = 'all';
 let query = '';
+/** Öğren ekranından açıldıysa geri dönüş. */
+let back: (() => void) | null = null;
 
 const box = () => $('#gal');
 export const galleryOpen = (): boolean => !box().hidden;
@@ -79,8 +81,17 @@ function render(): void {
     (list.length ? '' : `<p class="gempty">${esc(t('gallery.none', { q: query }))}</p>`);
 }
 
-export function openGallery(): void {
+export function openGallery(from: (() => void) | null = null, only?: TplCat | 'all'): void {
+  back = from;
+  if (only) {
+    cat = only;
+    query = '';
+    const q = box().querySelector<HTMLInputElement>('.galh input');
+    if (q) q.value = '';
+  }
   box().hidden = false;
+  const bb = box().querySelector<HTMLElement>('[data-act="back"]');
+  if (bb) bb.hidden = !back;
   render();
   const s = box().querySelector<HTMLInputElement>('.galh input');
   if (s && matchMedia('(pointer: fine)').matches) s.focus();
@@ -96,7 +107,7 @@ export function initGallery(): void {
   el.hidden = true;
   el.setAttribute('role', 'dialog');
   el.setAttribute('aria-modal', 'true');
-  el.innerHTML = `<div class="galbox"><div class="galh"><b></b><input type="search" enterkeyhint="search"><button class="ib" type="button" data-act="close"></button></div><div class="galtabs"></div><div class="galgrid"></div></div>`;
+  el.innerHTML = `<div class="galbox"><div class="galh"><button class="chip galback" type="button" data-act="back" hidden></button><b></b><input type="search" enterkeyhint="search"><button class="ib" type="button" data-act="close"></button></div><div class="galtabs"></div><div class="galgrid"></div></div>`;
   document.body.appendChild(el);
   const head = el.querySelector('.galh b');
   if (head) head.textContent = t('gallery.title');
@@ -109,6 +120,8 @@ export function initGallery(): void {
       render();
     });
   }
+  const bk = el.querySelector<HTMLElement>('[data-act="back"]');
+  if (bk) bk.textContent = '← ' + t('learn.title');
   const x = el.querySelector<HTMLElement>('[data-act="close"]');
   if (x) {
     x.innerHTML = IC.x;
@@ -117,6 +130,11 @@ export function initGallery(): void {
   el.addEventListener('click', (e) => {
     const tg = e.target as HTMLElement;
     if (tg === el || tg.closest('[data-act="close"]')) return closeGallery();
+    if (tg.closest('[data-act="back"]')) {
+      const fn = back;
+      closeGallery();
+      return fn?.();
+    }
     const c = tg.closest<HTMLElement>('.galtabs button[data-c]');
     if (c) {
       cat = c.dataset.c as TplCat | 'all';

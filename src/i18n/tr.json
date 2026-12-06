@@ -5,7 +5,6 @@
     "undo": "Geri al"
   },
   "html": {
-    "examples": "Örnekler",
     "time": "Zaman",
     "restart": "Zamanı başa sar (Home)",
     "undo": "Geri al (Ctrl+Z)",
@@ -16,7 +15,7 @@
     "cbar": "Hedef modüle dokun · boşluğa dokun: yeni modül",
     "cancel": "İptal",
     "tips_title": "Hızlı başlangıç",
-    "tips_items": "<li><b>+ Modül</b> ile ekle ya da boş alana çift dokun.</li><li>Modülün sağındaki noktadan sürükle, başka modülün <b>üstüne</b> bırak.</li><li>Seçili modülün yanındaki <b>+</b> yeni modülü araya ekler.</li><li>Ayarlardaki dalga düğmesi bir ayarı LFO, ses, zaman ya da dokunuşla canlandırır.</li><li><b>Yazı</b>, <b>Parçacık</b> ve <b>Nokta Bulutu</b> modüllerine Örnekler menüsünden göz at.</li>",
+    "tips_items": "<li><b>+ Modül</b> ile ekle ya da boş alana çift dokun.</li><li>Modülün sağındaki noktadan sürükle, başka modülün <b>üstüne</b> bırak.</li><li>Seçili modülün yanındaki <b>+</b> yeni modülü araya ekler.</li><li>Ayarlardaki dalga düğmesi bir ayarı LFO, ses, zaman ya da dokunuşla canlandırır.</li><li><b>Yazı</b>, <b>Parçacık</b> ve <b>Nokta Bulutu</b> modüllerine Öğren menüsünden göz at; orada adım adım eğitimler de var.</li>",
     "tips_ok": "Anladım",
     "fit": "Hepsini göster (F)",
     "view_mode": "Önizlemede çıkışı ya da seçili modülü göster",
@@ -28,7 +27,9 @@
     "close": "Kapat",
     "export": "Dışa aktar",
     "export_title": "Final videoyu dışa aktar (Ctrl+E)",
-    "out": "Ekrana gönder (projeksiyon / ikinci ekran)"
+    "out": "Ekrana gönder (projeksiyon / ikinci ekran)",
+    "learn": "Öğren",
+    "tips_learn": "Eğitime başla"
   },
   "top": {
     "add": "Modül"
@@ -389,7 +390,7 @@
     "quality": "Kalite",
     "aspect": "En-boy oranı",
     "language": "Dil",
-    "examples": "Örnek projeler",
+    "examples": "Hazır sahneler",
     "howto": "Nasıl kullanılır",
     "howto_items": [
       "<b>+ Modül</b> ile ekle. Boş alana çift dokunmak ya da basılı tutmak da açar.",
@@ -1237,7 +1238,7 @@
     },
     "spektrum": {
       "name": "Spektrum",
-      "desc": "Sesin frekanslarını çubuk, ayna, daire ya da dalga çizgisi olarak çizer. Girişine bir Ses modülü bağlarsan yalnızca onu dinler; bağlamazsan en son başlayan sesi.",
+      "desc": "Sesin frekanslarını çubuk, ayna, daire ya da dalga çizgisi olarak çizer. Yalnızca girişine bağlı Ses modülünü dinler; bağlı değilse boş kalır.",
       "p": {
         "mod": "Görünüm",
         "adet": "Çubuk sayısı",
@@ -1525,7 +1526,7 @@
     },
     "frekans": {
       "name": "Frekans",
-      "desc": "Sesin seçtiğin frekans aralığını (bas, orta, tiz…) 0–1 sayıya çevirir: sürekli seviye ya da vuruş darbesi. Çıkışını boyut, konum, renk gibi herhangi bir ayara bağla.",
+      "desc": "Sesin seçtiğin frekans aralığını (bas, orta, tiz…) 0–1 sayıya çevirir: sürekli seviye ya da vuruş darbesi. Yalnızca girişine bağlı Ses modülünü dinler. Çıkışını boyut, konum, renk gibi herhangi bir ayara bağla.",
       "in": ["Ses modülü"],
       "p": {
         "bant": "Bant",
@@ -1625,8 +1626,8 @@
   },
   "hint": {
     "audio": "Ses dosyası seç ya da mikrofonu başlat, sonra çıkışını bir ayara bağla.",
-    "spectrum": "Spektrum, girişine bağlı Ses modülünü dinler (bağlı değilse en son başlayan sesi). Projeye bir Ses modülü ekleyip başlat.",
-    "band": "Girişine bir Ses modülü bağla (bağlamazsan en son başlayan sesi dinler); çıkışını canlandırmak istediğin ayara bağla."
+    "spectrum": "Spektrum yalnızca girişine bağlı Ses modülünü dinler; bağlı değilse boş kalır. Bir Ses modülü ekleyip çıkışını Spektrum'un girişine bağla.",
+    "band": "Girişine bir Ses modülü bağla (bağlı değilse 0 verir); çıkışını canlandırmak istediğin ayara bağla."
   },
   "out": {
     "title": "ilmek · çıkış",
@@ -1673,6 +1674,144 @@
       "midi": "MIDI",
       "klavye": "klavye 1-2-3",
       "dokun": "dokun / sürükle"
+    }
+  },
+  "learn": {
+    "title": "Öğren",
+    "scenes": "Hazır sahneler",
+    "scenes_desc": "Açıp inceleyebileceğin, değiştirebileceğin hazır projeler. Birine dokun, hemen yüklensin (geri alınabilir).",
+    "all_scenes": "Tüm sahneler ({n})",
+    "tuts": "Eğitimler",
+    "tuts_desc": "Uygulamanın içinde, adım adım. Video yok: her eğitim birkaç satır koddur; anında açılır, her dilde ve çevrimdışı çalışır.",
+    "progress": "{n}/{total} tamamlandı",
+    "start": "Eğitime başla",
+    "continue": "Devam et: {name}",
+    "badge": "Eğitim {n}/{total}",
+    "step_of": "Adım {n}/{total}",
+    "show": "Bana göster",
+    "back": "Geri",
+    "next": "İleri",
+    "skip": "Atla",
+    "finish": "Bitir",
+    "done_badge": "Tamamlandı",
+    "done_text": "Bu eğitimi bitirdin; Öğren menüsünde işaretlendi.",
+    "next_tut": "Sonraki eğitim",
+    "back_hub": "Öğren'e dön",
+    "restore": "Önceki projeme dön",
+    "restore_q": "Eğitimden önceki projen saklandı.",
+    "tut": {
+      "nasil": {
+        "title": "Eğitimler nasıl çalışır",
+        "desc": "Bu kartı, parlayan çerçeveyi ve Bana göster'i tanı",
+        "steps": [
+          "Merhaba! Eğitimler video değil, uygulamanın içinde çalışan küçük kodlardır. Bu kart seni adım adım götürür; <b>parlayan çerçeve</b> bakman gereken yeri gösterir. Devam için <b>İleri</b>'ye bas.",
+          "Bazı adımlar senden bir şey yapmanı bekler; o zaman alttaki çizgi yanıp söner. Çerçevedeki <b>oynat / duraklat</b> düğmesine bas. Yaptığında kart kendiliğinden ilerler.",
+          "Takılırsan <b>Bana göster</b>'e bas: işaretçi gidip işi senin yerine yapar. Düğmeye bir kez daha bas ya da Bana göster'i dene.",
+          "<b>Geri</b> önceki adıma döner, <b>Atla</b> beklemeden geçer, <b>×</b> eğitimi kapatır. Bir eğitim yeni sahne kurarsa önceki projen saklanır ve sonunda geri yüklemen önerilir.",
+          "Bütün eğitimler ve hazır sahneler <b>Öğren</b> menüsünde; bitirdiklerin işaretlenir. Sıradaki eğitim: <b>İlk sahnen</b>."
+        ]
+      },
+      "ilk": {
+        "title": "İlk sahnen",
+        "desc": "Modül ekle, çıkışa bağla, önizlemeyi gör",
+        "steps": [
+          "Boş bir proje açtık: yalnızca <b>Çıkış</b> modülü var. Çıkışa ne bağlarsan ekranda o görünür. <b>+ Modül</b>'e bas (boş alana çift dokunmak ya da bilgisayarda Tab da olur).",
+          "Modüller türlerine göre gruplanır. <b>Gürültü</b>'yü seç; aramaya yazarak da bulabilirsin.",
+          "Gürültü'nün sağındaki <b>●</b> çıkış noktasından sürükle ve Çıkış modülünün üstüne bırak. Telefonda noktaya dokunup ardından hedef modüle dokunman da yeter.",
+          "Önizleme canlandı! Kablo görüntüyü Gürültü'den Çıkış'a taşıyor. Önizlemenin altındaki düğmelerle ekran görüntüsü alır, kayıt yapar, tam ekrana geçersin.",
+          "Çıkış son duraktır. Boş alana dokunup seçimi kaldırınca proje ayarları açılır: kalite, en-boy oranı, dil. İlk sahnen hazır!"
+        ]
+      },
+      "baglanti": {
+        "title": "Bağlantı türleri",
+        "desc": "● görüntü, ■ 3B, ▶ sayı: şekiller ne anlatır",
+        "steps": [
+          "Bağlantı noktalarının şekli ve rengi taşıdığı veriyi söyler. <b>● Krem daire</b>: görüntü. Görüntü çıkışı yalnızca görüntü girişine bağlanır.",
+          "<b>■ Turkuaz kare</b>: 3B şekil ya da nokta verisi. Geometri'nin çıkışı Render'a girer; Render onu görüntüye çevirir.",
+          "<b>▶ Pembe üçgen</b>: sayı. LFO, Ses, Frekans, MIDI gibi modüller sayı üretir; üçgen akış yönünü gösterir. Sayı kabloları akan noktalı çizgidir.",
+          "LFO'nun ▶ çıkışından sürüklemeye başla: yalnızca uyumlu noktalar büyür, diğerleri soluklaşır. Gürültü'nün üstüne bırak ve listeden bir ayar seç (ör. Ölçek).",
+          "Bağlanan ayar modülün altında <b>▲</b> olarak görünür. Bu noktadan sürükleyerek bağlantıyı söküp başka yere taşıyabilirsin.",
+          "Her kablonun ortasında aynı şekilde bir tutamak var; ona dokununca bağlantı kesilir (geri alınabilir). Bir modülü seçince kabloları akış yönünde hareket eder."
+        ]
+      },
+      "ayar": {
+        "title": "Ayarlar paneli",
+        "desc": "Seç, kaydır, yaz, sıfırla, tek modülü önizle",
+        "steps": [
+          "Bir modüle dokun: ayarları panelde açılır (telefonda alttan çıkar). <b>Gürültü</b>'ye dokun.",
+          "Kaydırıcıyı sürükle; önizleme anında değişir. <b>Ölçek</b>'i değiştir.",
+          "Seçenekli ayarlar düğme ya da listedir. <b>Tip</b>'i değiştir ve farkı gör.",
+          "Değerin üstüne dokunursan tam sayıyı yazabilirsin. Bilgisayarda ayar adının üstünde durunca kısa açıklaması çıkar.",
+          "<b>Varsayılanlar</b> bu modülün bütün ayarlarını ilk hâline döndürür. Her değişiklik geri alınabilir: Ctrl+Z ya da üstteki geri ok.",
+          "<b>Göz</b> simgesi yalnızca bu modülün görüntüsünü önizler; zincirin neresinde ne değiştiğini böyle görürsün."
+        ]
+      },
+      "canlandir": {
+        "title": "Ayarları canlandır",
+        "desc": "Bir ayarı LFO ile zamanla oynat",
+        "steps": [
+          "Her sayısal ayarın yanında bir <b>dalga</b> düğmesi var: o ayarı canlandırır. Şeklin <b>Boyut</b> ayarındaki dalga düğmesine bas.",
+          "Kaynak seç: <b>LFO</b> ayarı düzenli olarak gidip getirir; ses, frekans, zaman, dokunma, rastgele de seçilebilir. LFO'yu seç.",
+          "Bağlı ayar artık iki sınır gösterir: kaynak 0'dayken <b>alt</b>, 1'deyken <b>üst</b> değer. Sınırları değiştirip hareketin genişliğini ayarla.",
+          "Sahneye bir LFO modülü eklendi; ▶ kablosu şeklin altındaki ▲ noktaya gider. LFO'yu seçip <b>hızını</b> ve dalga biçimini değiştirebilirsin.",
+          "Şekil artık nefes alıyor. Aynı yolla istediğin kadar ayarı istediğin kaynağa bağlayabilirsin."
+        ]
+      },
+      "zincir": {
+        "title": "Efekt zinciri",
+        "desc": "Seçili modülün arkasına efekt ekle, sırayı yönet",
+        "steps": [
+          "Seçili modülün sağında bir <b>+</b> belirir: arkasına yeni modül ekler. Şeklin + düğmesine bas.",
+          "<b>Parlama</b>'yı seç. Araya giren modül mevcut bağlantıları kendiliğinden yeniden kurar.",
+          "Bir tane daha: <b>Parlama</b>'yı seç, + ile <b>Geri Besleme</b> ekle. Geri besleme önceki kareleri üst üste bindirip iz bırakır.",
+          "Sonuç önizlemede. Efektlerin sırası önemlidir: önce parlatıp sonra iz bırakmak, tersinden farklı görünür.",
+          "Sırayı değiştirmek için bir girişteki kabloyu tutup başka modüle sürükle. Del seçili modülü siler; geri al her zaman çalışır."
+        ]
+      },
+      "ses": {
+        "title": "Sese tepki",
+        "desc": "Ses, Spektrum ve Frekans ile müziğe tepki veren görüntü",
+        "steps": [
+          "<b>Ses</b> modülü mikrofonu ya da seçtiğin müzik dosyasını dinler. Kaynağı seç (dosya için Ses dosyası alanından bir dosya aç) ve <b>Başlat</b>'a bas. Mikrofon izin ister.",
+          "<b>Spektrum</b> yalnızca girişine bağlı Ses modülünü dinler; bağlı değilken boştur. Ses'in ▶ çıkışını Spektrum'un girişine bağla.",
+          "Sesi bir ayara bağlayalım: <b>Şekil</b>'i seç, Boyut'un dalga düğmesine bas ve <b>Frekans</b>'ı seç. Frekans; bas, orta, tiz gibi bir aralığı 0–1 sayıya çevirir.",
+          "Frekans modülünde <b>Bant</b>'ı ve <b>Çıkış</b>'ı (sürekli seviye ya da vuruş darbesi) dene. Vuruş, bas davuluna kilitlenen sıçramalar için idealdir.",
+          "Kayıt ve <b>kare kare dışa aktarma</b> sesi kareye kilitli işler; tepkiler son videoda birebir aynı olur."
+        ]
+      },
+      "parcacik": {
+        "title": "Parçacıklar",
+        "desc": "Yayıcı, izler ve alt yayıcılar",
+        "steps": [
+          "<b>Parçacık</b> modülü binlerce parçacığı ekran kartında hesaplar. Yayıcı, kuvvetler, renk ve boyut panelde gruplar hâlinde.",
+          "<b>İzler</b> grubunda İz'i aç: her parçacık arkasında incelen bir kuyruk bırakır. Uzunluk ve incelme ayarlarını dene.",
+          "<b>Alt yayıcı</b>: her parçacık kendi parçacıklarını doğurur. Modu <b>Ölünce patlar</b> yap: parçacık sönerken patlar.",
+          "Önizlemede izleri ve patlamaları gör. Hız, ömür ve yerçekimiyle havai fişekten kuyruklu yıldıza pek çok şey çıkar.",
+          "Hazır sahnelerdeki <b>Havai Fişek Gösterisi</b> ve <b>Kuyruklu Yıldızlar</b> bu iki özelliği birlikte kullanır; Öğren menüsünden açıp incele."
+        ]
+      },
+      "canli": {
+        "title": "Canlı performans",
+        "desc": "Tam ekran, ikinci ekran, kayıt ve kısayollar",
+        "steps": [
+          "<b>Tam ekran</b>: önizleme bütün ekranı kaplar; Esc ile çıkarsın.",
+          "<b>İkinci ekrana gönder</b>: projeksiyon ya da TV için ayrı bir pencere açar; o pencereyi diğer ekrana taşıyıp tam ekran yap.",
+          "<b>Kayıt</b>: çalışırken o anı videoya alır. En yüksek kalite için Dışa aktar'ı kullan.",
+          "Sahneyi elle çalmak için <b>Klavye</b>, <b>MIDI</b> ve <b>Ritim</b> modüllerini ekle: tuşlar, MIDI denetleyiciler ve BPM ayarları canlandırır.",
+          "Kısayollar: <b>Boşluk</b> oynat/duraklat, <b>Tab</b> modül ekle, <b>Ctrl+Z</b> geri al, <b>Ctrl+D</b> çoğalt, <b>Del</b> sil, <b>Ctrl+E</b> dışa aktar."
+        ]
+      },
+      "kaydet": {
+        "title": "Kaydet ve dışa aktar",
+        "desc": "Proje dosyası, video ve kayıpsız kare kare çıktı",
+        "steps": [
+          "Projen tarayıcıda kendiliğinden saklanır. <b>Menü</b>'den projeyi .json olarak indirir, başka cihazda <b>Proje aç</b> ile yüklersin.",
+          "<b>Dışa aktar</b>'a bas.",
+          "İki yol var: <b>Video</b> hızlı ve küçüktür; <b>Kare kare</b> her kareyi kayıpsız PNG, sesi ayrı WAV olarak verir.",
+          "Kare kare modda <b>1440p ve 4K</b>, 24–60 kare/sn seçilebilir. Süre ve tahmini boyut altta yazar.",
+          "Kare kare çıktıyı kurgu programında görüntü dizisi olarak aç, WAV'ı altına koy. Bütün eğitimleri bitirdin, tebrikler!"
+        ]
+      }
     }
   }
 }

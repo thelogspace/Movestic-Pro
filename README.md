@@ -13,7 +13,9 @@ Tarayıcıda çalışan, TouchDesigner tarzı düğüm tabanlı görsel üretim 
 - **Kaynaklar:** gradyan, gürültü, şekil, desen, görsel / video, kamera; **Hücre** (Voronoi: kenar, çatlak, ışıyan çekirdek), **Fraktal** (Julia / Mandelbrot, üstel yakınlaşma), **Işın Sahnesi** (uzaklık alanıyla 3B tünel, küre alanı, gyroid, simitler, kutu şehri), **Spektrum** (sesi çubuk, ayna, daire ya da dalga çizgisi olarak çizer), **Tepkime-Yayılım** (mercan, labirent, hücre bölünmesi simülasyonu; yazıdan büyür, önizlemede fırçayla çizilir).
 - **Efektler:** renk ayarı, renk haritası, bulanıklık, dönüştür, kaleydoskop, dalgalandır, geri besleme, karıştır, piksel, kenar, RGB bozulma, parlama, luma anahtarı, hareket bulanıklığı, raster, polar, sinema; **Yer Değiştir** (haritayla / gürültüyle kaydırma), **Zaman Tüneli** (kare belleği: gecikme, yankı izi, yarık tarama, zaman haritası), **Mercek** (fıçı bozulması, renk sapması), **Dither** (Bayer / gürültü / çizgi, 1-bit), **Karakter** (ASCII), **Analog TV** (tarama, eğrilik, iz kayması), **Işık Hüzmesi**, **Maskele** (A/B/maske), **Kabartma** (ışıklı yüzey), **Ayna / Döşe**.
 - **Sayı modülleri (CHOP benzeri):** LFO, kaydırıcı, dokunma, matematik, zaman, ses, tetik, yumuşat; **Ritim** (BPM saati, vuruşa dokunarak tempo), **MIDI** (Web MIDI, "Öğren" ile eşleme), **Klavye** (basılıyken / aç-kapa / vuruş), **Rastgele** (gürültü, tut-bırak, yürüyüş), **Adımlayıcı** (8 adımlı dizi, saate bağlanır), **Frekans** (bağlı Ses modülünün bas / orta / tiz ya da Hz cinsinden özel bandını seviye veya vuruş darbesi olarak 0–1 sayıya çevirir; yükselme, bırakma, eşik, hassasiyet). Her sayı modülünün çıkışı, herhangi bir ayarın yanındaki bağlantı simgesiyle o ayara alt–üst aralığıyla bağlanır (ör. bas vuruşu → parçacık boyutu, tiz → konum). Spektrum ve Frekans, girişlerine bağlanan Ses modülünü dinler; birden çok ses kaynağı ayrı ayrı kullanılabilir.
-- **Örnek galerisi:** 59 örnek, 8 kategori (Yazı, Parçacık, Nokta bulutu, Generatif, Efekt, Ses ve müzik, Canlı / VJ, 3D), arama, küçük görseller ve gereksinim etiketleri (ses dosyası, kamera, MIDI, klavye…).
+- **Öğren:** üst çubuktaki **Öğren** iki büyük kart açar: **Hazır sahneler** (öne çıkan 4 sahne + bütün galeri) ve **Eğitimler** (10 adım adım eğitim). Eğitimler video değil koddur: uygulamanın içinde bir yeri parlatır, senin işlemini bekler, istenirse "Bana göster" ile kendisi yapar; ilerleme kaydedilir, eğitim sahne kurarsa önceki proje geri yüklenebilir. İlk eğitim eğitim sisteminin kendisini öğretir.
+- **Bağlantı türleri şekille de ayrılır:** ● görüntü (krem), ■ 3B / nokta (turkuaz), ▶ sayı (pembe; akış yönünü gösterir), ▲ bağlı ayar. Kablo sürüklerken yalnızca uyumlu noktalar büyür; seçili modülün kabloları akış yönünde hareket eder.
+- **Hazır sahne galerisi:** 59 örnek, 8 kategori (Yazı, Parçacık, Nokta bulutu, Generatif, Efekt, Ses ve müzik, Canlı / VJ, 3D), arama, küçük görseller ve gereksinim etiketleri (ses dosyası, kamera, MIDI, klavye…).
 
 ## Ekrana gönder (canlı çıkış)
 
@@ -89,6 +91,7 @@ src/
   editor/            düğüm alanı, panel, seçici, menüler, kısayollar
   viewer/            önizleme, PNG, tam ekran, çıkış penceresi (ikinci ekran)
   templates/         örnek projeler (templates.ts, more.ts), galeri, küçük görseller
+  learn/             Öğren ekranı, eğitim motoru, eğitimler, eğitim güncelleme kuralı
   export/            final dışa aktarma ve hızlı kayıt
   i18n/              tr.json, en.json
   styles/            CSS
@@ -120,6 +123,14 @@ void main(){vec4 c=texture(t0,vUv);o=c*u_mik;}`,
 3. Adı, açıklamayı, ayar adlarını ve seçenekleri `src/i18n/tr.json` ve `en.json` içine `nodes.benimefekt` altında yaz. `npm run test` eksik çeviriyi ve seçenek sayısı uyumsuzluğunu yakalar.
 
 Kurallar: `k` anahtarlı ayar shader'a `u_k` olarak otomatik gider. Girişler `t0, t1, t2`, bağlı mı bilgisi `h0, h1, h2`. Çıkış premultiplied alpha. Çok geçişli işler için `fs` yerine `run(n, rt)`; sayı modülleri `num(n, rt)` döndürür; GPU kaynakları `dispose` içinde bırakılır.
+
+## Eğitim güncelleme kuralı
+
+Eğitimler `src/learn/tutorials.ts` içinde koddur; metinleri `i18n/*.json` → `learn.tut.<anahtar>`. Kural `src/learn/policy.ts` içinde, `tests/learn.test.ts` ile zorlanır:
+
+- Ana sürüm değişince, aynı ana sürümde 10 küçük sürüm geçince ya da modül sayısı son gözden geçirmeden bu yana 10 değişince test kırılır: eğitimler gözden geçirilir, `TUTORIAL_REVIEW` yeni sürüme ve modül sayısına çekilir.
+- Eğitim sayısı uygulamayla büyür: her 60 modül için 10 eğitim (10 → 20 → 30).
+- Her eğitimin kullandığı modüller kayıt defterinde, seçicileri sayfada, adım metinleri iki dilde de adım sayısı kadar olmalı.
 
 ## Kayıt
 

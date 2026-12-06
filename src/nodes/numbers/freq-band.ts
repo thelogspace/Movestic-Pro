@@ -1,7 +1,7 @@
 import type { NodeDef, Params, Runtime } from '../../core/types';
 import { clamp } from '../../core/math';
 import { S as STATE } from '../../core/state';
-import { analyserOf, liveAnalyser, readFreq } from '../../core/audio-bus';
+import { analyserOf, readFreq } from '../../core/audio-bus';
 import { I, N, S } from '../../graph/params';
 import { P, inSource, sel } from '../../graph/evaluate';
 import { local } from '../../graph/local-state';
@@ -79,7 +79,7 @@ const lvl = (p: Params) => Number(p.mod) === 0;
 const hit = (p: Params) => Number(p.mod) === 1;
 
 /**
- * Frekans: girişine bağlı Ses modülünün (bağlı değilse en son başlayan sesin) seçilen frekans aralığını
+ * Frekans: yalnızca girişine bağlı Ses modülünün seçilen frekans aralığını (bağlı değilse 0)
  * 0–1 sayıya çevirir. Seviye ya da vuruş darbesi; çıkışı herhangi bir ayara bağlanır (boyut, konum, renk…).
  */
 export const freqBand: NodeDef = {
@@ -105,7 +105,7 @@ export const freqBand: NodeDef = {
   num(n, rt) {
     const s = st(rt);
     const src = inSource(n, 0);
-    const an = src ? analyserOf(src) : liveAnalyser();
+    const an = src ? analyserOf(src) : null; // bağlı Ses modülü yoksa hiçbir şey dinlemez
     const dt = STATE.dt;
     let level = 0;
     if (an) {

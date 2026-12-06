@@ -13,7 +13,7 @@ import { applyRes } from '../graph/project';
 import { G } from '../core/state';
 import { IC } from './icons';
 import { catName, groupName, inputName, nodeDesc, nodeName, options, paramHelp, paramName } from './labels';
-import { centerOn, ensureVisible, fit, freeSpot, lay, NODE_W } from './node-view';
+import { centerOn, drawWires, ensureVisible, fit, freeSpot, lay, NODE_W } from './node-view';
 import { openPop, type PopItem } from './popover';
 import { toast } from './toast';
 import { openPicker } from './picker';
@@ -30,6 +30,7 @@ export function select(id: string | null, quiet = false): void {
   const prev = S.sel;
   S.sel = id && IDX.byId.has(id) ? id : null;
   for (const [i, rt] of RT) rt.el?.classList.toggle('sel', i === S.sel);
+  if (prev !== S.sel) drawWires(); // seçili modülün kabloları akış yönünde hareket eder
   if (prev !== S.sel || quiet || !panel().innerHTML) renderPanel();
   if (isMobile()) {
     document.body.classList.toggle('sheet', !!S.sel);
@@ -52,7 +53,7 @@ function rowHTML(n: GraphNode, p: ParamDef): string {
     const w = IDX.paramWire.get(n.id + '|' + p.k);
     const src = w && IDX.byId.get(w.a);
     if (w && src)
-      return `<div class="row lk" data-k="${p.k}"><span class="l"${tip}>${name}</span><div class="lkbox"><div class="lk1"><button class="chip" type="button" data-act="goto" data-id="${esc(src.id)}"><span class="pt t-num" style="border-color:var(--num)"></span>${esc(nodeName(src.type))} <small>${esc(src.id)}</small></button><output>${fmt(P(n, p.k), p.step)}</output><button class="ib sm" type="button" data-act="unlink" title="${esc(t('panel.unlink'))}" aria-label="${esc(t('panel.unlink'))}">${IC.x}</button></div><div class="lk2"><input type="number" class="lo" step="any" value="${w.lo}" aria-label="${name} min"><span>→</span><input type="number" class="hi" step="any" value="${w.hi}" aria-label="${name} max"></div></div></div>`;
+      return `<div class="row lk" data-k="${p.k}"><span class="l"${tip}>${name}</span><div class="lkbox"><div class="lk1"><button class="chip" type="button" data-act="goto" data-id="${esc(src.id)}"><span class="pt t-num"></span>${esc(nodeName(src.type))} <small>${esc(src.id)}</small></button><output>${fmt(P(n, p.k), p.step)}</output><button class="ib sm" type="button" data-act="unlink" title="${esc(t('panel.unlink'))}" aria-label="${esc(t('panel.unlink'))}">${IC.x}</button></div><div class="lk2"><input type="number" class="lo" step="any" value="${w.lo}" aria-label="${name} min"><span>→</span><input type="number" class="hi" step="any" value="${w.hi}" aria-label="${name} max"></div></div></div>`;
     return `<div class="row" data-k="${p.k}"><label for="${id}"${tip}>${name}</label><input id="${id}" type="range" min="${p.min}" max="${p.max}" step="${p.step}" value="${v}"><output tabindex="0" data-act="type" title="${esc(t('panel.type_value'))}">${fmt(v, p.step)}</output><button class="ib sm" type="button" data-act="link" title="${esc(t('panel.animate'))}" aria-label="${esc(t('panel.animate'))}">${IC.wave}</button></div>`;
   }
   if (p.t === 'sel') {

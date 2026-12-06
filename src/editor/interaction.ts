@@ -33,12 +33,31 @@ let hotEl: HTMLElement | null = null;
 
 const tmp = () => $<SVGPathElement>('#tmpw' as string);
 
-function startTemp(): void {
+/** Sürüklenen bağlantının türü: uyumlu bağlantı noktaları vurgulanır, diğerleri soluklaşır. */
+function markType(tp: PortType | null, dir: 'out' | 'in' = 'out'): void {
+  const b = document.body.dataset;
+  if (tp) {
+    b.ct = tp;
+    b.cdir = dir;
+  } else {
+    delete b.ct;
+    delete b.cdir;
+  }
+}
+const outType = (id: string): PortType | null => {
+  const n = IDX.byId.get(id);
+  return n ? ((defOf(n.type).out ?? null) as PortType | null) : null;
+};
+function startTemp(tp: PortType | null = null, dir: 'out' | 'in' = 'out'): void {
   document.body.classList.add('conn');
+  markType(tp, dir);
   tmp().setAttribute('d', '');
 }
 function endTemp(): void {
-  if (!tapConnect) document.body.classList.remove('conn');
+  if (!tapConnect) {
+    document.body.classList.remove('conn');
+    markType(null);
+  }
   tmp().setAttribute('d', '');
 }
 function updTemp(cx: number, cy: number): void {
@@ -70,11 +89,13 @@ function hot(cx: number | null, cy = 0): void {
 function startTap(src: string): void {
   tapConnect = src;
   document.body.classList.add('conn');
+  markType(outType(src));
   $('#cbar').hidden = false;
 }
 export function endTap(): void {
   tapConnect = null;
   document.body.classList.remove('conn');
+  markType(null);
   $('#cbar').hidden = true;
 }
 export const tapConnecting = (): boolean => tapConnect !== null;
@@ -157,7 +178,7 @@ function onDown(e: PointerEvent): void {
   const pp = tg.closest<HTMLElement>('.pp');
   if (pout && id) {
     D = { ...base, kind: 'conn', dir: 'out', src: id };
-    return startTemp();
+    return startTemp(outType(id));
   }
   if (pin && id) {
     const i = Number(pin.dataset.i);
@@ -165,11 +186,11 @@ function onDown(e: PointerEvent): void {
     if (w) {
       removeWire(w);
       D = { ...base, kind: 'conn', dir: 'out', src: w.a, det: true, moved: true };
-      startTemp();
+      startTemp(outType(w.a));
       updTemp(e.clientX, e.clientY);
     } else {
       D = { ...base, kind: 'connIn', dst: id, i };
-      startTemp();
+      startTemp((pin.className.match(/t-(img|geo|num)/)?.[1] ?? 'img') as PortType, 'in');
     }
     return;
   }
@@ -178,7 +199,7 @@ function onDown(e: PointerEvent): void {
     if (w) {
       removeWire(w);
       D = { ...base, kind: 'conn', dir: 'out', src: w.a, det: true, moved: true };
-      startTemp();
+      startTemp(outType(w.a));
       updTemp(e.clientX, e.clientY);
     }
     return;

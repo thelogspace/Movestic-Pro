@@ -19,7 +19,9 @@ import { select } from './panel';
 import { toast } from './toast';
 import { exportOpen, openExport } from '../export/export-dialog';
 import { outMenu } from '../viewer/out-window';
-import { openGallery, galleryOpen } from '../templates/gallery';
+import { galleryOpen } from '../templates/gallery';
+import { learnOpen, openLearn } from '../learn/learn';
+import { startTutorial } from '../learn/tutor';
 
 export function updUndo(): void {
   $<HTMLButtonElement>('#bUndo').disabled = !canUndo();
@@ -85,7 +87,7 @@ export function initTopbar(): void {
 
   $('#bTpl').onclick = () => {
     closePop();
-    openGallery();
+    openLearn();
   };
   $('#bMenu').onclick = (e) => {
     if (popOpen()) return closePop();
@@ -130,6 +132,11 @@ export function initTopbar(): void {
     $('#tips').hidden = true;
     LS.set(KEYS.tips, '1');
   };
+  $('#tipsL').onclick = () => {
+    $('#tips').hidden = true;
+    LS.set(KEYS.tips, '1');
+    startTutorial('nasil');
+  };
 
   addEventListener('keydown', (e) => {
     const tg = e.target as HTMLElement;
@@ -140,14 +147,14 @@ export function initTopbar(): void {
       tag === 'SELECT' ||
       tg.isContentEditable;
     if (e.key === 'Escape') {
-      if (exportOpen() || galleryOpen()) return;
+      if (exportOpen() || galleryOpen() || learnOpen()) return;
       if (pickerOpen()) closePicker();
       else if (popOpen()) closePop();
       else if (tapConnecting()) endTap();
       else if (document.body.classList.contains('fs')) toggleFullscreen();
       return;
     }
-    if (typing || pickerOpen() || exportOpen() || galleryOpen()) return;
+    if (typing || pickerOpen() || exportOpen() || galleryOpen() || learnOpen()) return;
     const mod = e.ctrlKey || e.metaKey;
     const k = e.key.toLowerCase();
     if (mod && k === 'z') {

@@ -3,6 +3,7 @@ import './styles/layout.css';
 import './styles/graph.css';
 import './styles/side.css';
 import './styles/overlay.css';
+import './styles/learn.css';
 
 // Modül tanımlarını en başta kaydet (graph/defs.ts tablosunu doldurur).
 import './graph/registry';
@@ -35,6 +36,7 @@ import {
 import { initTopbar, updPlay, updUndo } from './editor/topbar';
 import { initExport } from './export/export-dialog';
 import { initGallery } from './templates/gallery';
+import { initLearn } from './learn/learn';
 import { createFrom } from './editor/actions';
 import { TEMPLATES, loadTemplate } from './templates/templates';
 import { initViewer, onResolution, updViewChip } from './viewer/viewer';
@@ -92,6 +94,7 @@ function start(): void {
   initPanel();
   initExport();
   initGallery();
+  initLearn();
   initViewer();
   initTopbar();
   onLanguage((code) => {

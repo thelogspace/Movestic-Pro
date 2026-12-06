@@ -52,12 +52,6 @@ export function recordTrack(): MediaStreamTrack | null {
   return recDest.stream.getAudioTracks()[0] ?? null;
 }
 
-/** Çözümleyiciler: Spektrum gibi görüntü modülleri en son başlayan canlı kaynağı okur. */
-const analysers = new Map<object, AnalyserNode>();
-export function setAnalyser(owner: object, an: AnalyserNode | null): void {
-  analysers.delete(owner);
-  if (an) analysers.set(owner, an);
-}
 /** Ses modülü kimliğine göre çözümleyici: Spektrum / Frekans yalnızca girişine bağlı Ses modülünü dinler. */
 const byNode = new Map<string, AnalyserNode>();
 export function setNodeAnalyser(id: string, an: AnalyserNode | null): void {
@@ -65,12 +59,6 @@ export function setNodeAnalyser(id: string, an: AnalyserNode | null): void {
   else byNode.delete(id);
 }
 export const analyserOf = (id: string): AnalyserNode | null => byNode.get(id) ?? null;
-
-export function liveAnalyser(): AnalyserNode | null {
-  let last: AnalyserNode | null = null;
-  for (const a of analysers.values()) last = a;
-  return last;
-}
 
 /**
  * Kare kare dışa aktarmada çözümleyicinin yerine geçen okuyucu (çözülmüş sesten hesaplar).

@@ -140,7 +140,7 @@ export function refreshPorts(id: string): void {
     const p = document.createElement('div');
     p.className = 'pp';
     p.dataset.k = k;
-    p.style.left = (L.w * (j + 1)) / (ks.length + 1) - 8.5 + 'px';
+    p.style.left = (L.w * (j + 1)) / (ks.length + 1) - 9.5 + 'px';
     const s = document.createElement('span');
     s.textContent = paramName(n.type, k);
     p.appendChild(s);
@@ -159,6 +159,17 @@ const bez = (a: number[], b: number[], c: number[], d: number[]): [number, numbe
   ((a[0] ?? 0) + 3 * (b[0] ?? 0) + 3 * (c[0] ?? 0) + (d[0] ?? 0)) / 8,
   ((a[1] ?? 0) + 3 * (b[1] ?? 0) + 3 * (c[1] ?? 0) + (d[1] ?? 0)) / 8,
 ];
+
+/** Kablonun ortasındaki tutamak, bağlantı noktasıyla aynı şekilde: ● görüntü, ■ 3B, ▶ sayı. */
+function midMark(tp: string, x: number, y: number): string {
+  const X = x.toFixed(1);
+  const Y = y.toFixed(1);
+  if (tp === 'geo')
+    return `<rect class="wd geo" x="${(x - 5.5).toFixed(1)}" y="${(y - 5.5).toFixed(1)}" width="11" height="11" rx="2"/>`;
+  if (tp === 'num')
+    return `<path class="wd num" d="M${(x - 5).toFixed(1)} ${(y - 6.5).toFixed(1)}L${(x + 7).toFixed(1)} ${Y}L${(x - 5).toFixed(1)} ${(y + 6.5).toFixed(1)}Z"/>`;
+  return `<circle class="wd ${tp}" cx="${X}" cy="${Y}" r="6"/>`;
+}
 
 export function drawWires(): void {
   let s = '';
@@ -186,7 +197,8 @@ export function drawWires(): void {
     }
     const m = bez(p0, p1, p2, p3);
     IDX.mids.push([m[0], m[1], idx]);
-    s += `<path class="w ${tp}" d="M${p0} C${p1} ${p2} ${p3}"/><circle class="wd ${tp}" cx="${m[0].toFixed(1)}" cy="${m[1].toFixed(1)}" r="6"/>`;
+    const on = S.sel && (w.a === S.sel || w.b === S.sel) ? ' flow' : '';
+    s += `<path class="w ${tp}${on}" d="M${p0} C${p1} ${p2} ${p3}"/>${midMark(tp, m[0], m[1])}`;
   });
   $('#wg').innerHTML = s;
 }

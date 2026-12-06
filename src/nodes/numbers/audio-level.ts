@@ -11,7 +11,6 @@ import {
   overrideAnalyser,
   readFreq,
   routeToOutput,
-  setAnalyser,
   setLive,
   setNodeAnalyser,
   unroute,
@@ -139,7 +138,6 @@ const BANDS: readonly (readonly [number, number])[] = [
 function stop(s: AudioState): void {
   s.live = false;
   setLive(s, false);
-  setAnalyser(s, null);
   if (s.nid) setNodeAnalyser(s.nid, null);
   s.au?.pause();
   if (s.stream) s.stream.getTracks().forEach((tr) => tr.stop());
@@ -180,7 +178,6 @@ async function start(n: GraphNode, rt: Runtime): Promise<void> {
     }
     s.live = true;
     s.nid = n.id;
-    setAnalyser(s, s.an);
     setNodeAnalyser(n.id, s.an);
     ui.renderPanel();
   } catch {

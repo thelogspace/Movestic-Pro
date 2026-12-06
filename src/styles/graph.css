@@ -30,12 +30,37 @@
 }
 .w.geo {
   stroke: var(--geo);
+  stroke-dasharray: 12 5;
 }
 .w.num {
   stroke: var(--num);
   stroke-dasharray: 1 8;
   stroke-width: 4;
   animation: flow 0.8s linear infinite;
+}
+/* seçili modüle giren / çıkan kablolar: akış yönünde kayan çizgiler (yalnızca seçilince, pil dostu) */
+.w.flow {
+  stroke-width: 4;
+  opacity: 1;
+}
+.w.img.flow,
+.w.geo.flow {
+  stroke-dasharray: 14 7;
+  animation: flow2 0.7s linear infinite;
+}
+.w.num.flow {
+  animation-duration: 0.5s;
+}
+@keyframes flow2 {
+  to {
+    stroke-dashoffset: -21;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .w.num,
+  .w.flow {
+    animation: none;
+  }
 }
 @keyframes flow {
   to {
@@ -49,9 +74,11 @@
 }
 .wd.geo {
   stroke: var(--geo);
+  stroke-linejoin: round;
 }
 .wd.num {
   stroke: var(--num);
+  stroke-linejoin: round;
 }
 #tmpw {
   fill: none;
@@ -167,11 +194,21 @@
 .pout {
   right: -10px;
 }
+/*
+ * Bağlantı türü = renk + şekil (renk körlüğünde de ayırt edilsin):
+ * görüntü ● daire (krem) · 3B / nokta ■ kare (turkuaz) · sayı ▶ üçgen (pembe, akış yönünü gösterir).
+ * Ayar noktaları (düğümün altı) sayı alır: ▲ yukarı bakan üçgen.
+ */
 .t-geo {
   border-color: var(--geo);
+  border-radius: 3px;
 }
-.t-num {
-  border-color: var(--num);
+.t-num,
+.pp {
+  border: 0;
+  border-radius: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4.5 2.5L18 10 4.5 17.5Z' fill='%2316131b' stroke='%23e58fd0' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E")
+    center / 100% no-repeat;
 }
 .pin.on,
 .pout.on {
@@ -181,14 +218,38 @@
   background: var(--geo);
 }
 .t-num.on {
-  background: var(--num);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4.5 2.5L18 10 4.5 17.5Z' fill='%23e58fd0' stroke='%23e58fd0' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E")
+    center / 100% no-repeat;
 }
 .pp {
-  width: 14px;
-  height: 14px;
-  bottom: -8px;
-  background: var(--num);
-  border-color: var(--num);
+  width: 16px;
+  height: 16px;
+  bottom: -9px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 2L18.5 17H1.5Z' fill='%23e58fd0' /%3E%3C/svg%3E")
+    center / 100% no-repeat;
+}
+.pin,
+.pout,
+.pp {
+  transition:
+    opacity 0.15s,
+    transform 0.15s;
+}
+/* bağlantı sürüklerken: uyumlu noktalar büyür, uyumsuzlar soluklaşır */
+body[data-cdir='out'] .pin,
+body[data-cdir='out'] .pp,
+body[data-cdir='in'] .pout {
+  opacity: 0.22;
+}
+body[data-cdir='out'][data-ct='img'] .pin.t-img,
+body[data-cdir='out'][data-ct='geo'] .pin.t-geo,
+body[data-cdir='out'][data-ct='num'] .pin.t-num,
+body[data-cdir='out'][data-ct='num'] .pp,
+body[data-cdir='in'][data-ct='img'] .pout.t-img,
+body[data-cdir='in'][data-ct='geo'] .pout.t-geo,
+body[data-cdir='in'][data-ct='num'] .pout.t-num {
+  opacity: 1;
+  transform: scale(1.3);
 }
 .pin span,
 .pp span {

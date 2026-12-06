@@ -2,7 +2,7 @@ import type { NodeDef, Params, Runtime } from '../../core/types';
 import { gl } from '../../core/gl/context';
 import { prog, ui as uInt } from '../../core/gl/program';
 import { setSampling } from '../../core/gl/target';
-import { analyserOf, liveAnalyser, readFreq, readWave } from '../../core/audio-bus';
+import { analyserOf, readFreq, readWave } from '../../core/audio-bus';
 import { C, I, N, S } from '../../graph/params';
 import { P, inSource, pass, tgt } from '../../graph/evaluate';
 import { local } from '../../graph/local-state';
@@ -60,8 +60,8 @@ void main(){vec3 col=vec3(0);float a=0.;
  a=clamp(a,0.,1.);o=vec4(col*a,a);}`,
   run(n, rt) {
     const s = st(rt);
-    const src = inSource(n, 0); // bağlı Ses modülü; bağlı değilse en son başlayan ses
-    const an = src ? analyserOf(src) : liveAnalyser();
+    const src = inSource(n, 0); // yalnızca bağlı Ses modülü; bağlı değilse sessiz
+    const an = src ? analyserOf(src) : null;
     const k = P(n, 'yum');
     if (an) {
       readFreq(an, s.fb);

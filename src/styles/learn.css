@@ -1,0 +1,375 @@
+/* ---------- Öğren ekranı ---------- */
+#learn {
+  position: fixed;
+  inset: 0;
+  z-index: 65;
+  background: #000b;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+#learn[hidden] {
+  display: none;
+}
+.lrnbox {
+  height: auto;
+  max-height: min(92vh, 900px);
+}
+.lrncols {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  padding: 4px 20px 22px;
+}
+.lrncard {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--bg);
+  overflow: hidden;
+}
+.lrnhero {
+  aspect-ratio: 16/9;
+  background: #0d0b11;
+}
+.lrnsvg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.lrngrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 3px;
+}
+.lrnscene {
+  position: relative;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  cursor: pointer;
+  background: #000;
+  color: var(--ink);
+  font: inherit;
+}
+.lrnscene .gimg {
+  position: absolute;
+  inset: 0;
+  aspect-ratio: auto;
+  transition: transform 0.25s;
+}
+.lrnscene:hover .gimg,
+.lrnscene:focus-visible .gimg {
+  transform: scale(1.06);
+}
+.lrnscene b {
+  position: absolute;
+  left: 8px;
+  bottom: 6px;
+  font-size: 13px;
+  text-shadow: 0 1px 4px #000;
+}
+.lrnbody {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px 16px;
+}
+.lrnbody h3 {
+  margin: 0;
+  font-size: 20px;
+}
+.lrnbody p {
+  margin: 0;
+  color: var(--mut);
+  font-size: 14px;
+  line-height: 1.45;
+}
+button.pri {
+  height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--acc);
+  color: #16131b;
+  font: inherit;
+  font-weight: 750;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+button.pri svg {
+  width: 16px;
+  height: 16px;
+}
+button.pri.wide {
+  width: 100%;
+  margin-top: 4px;
+  border: 0;
+}
+.lrncats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 2px 0 4px;
+}
+.lrncats .chip {
+  color: var(--ink);
+  font-family: inherit;
+}
+.lrnprog {
+  height: 6px;
+  border-radius: 99px;
+  background: var(--bg3);
+  overflow: hidden;
+}
+.lrnprog span {
+  display: block;
+  height: 100%;
+  background: #9be36b;
+}
+.lrnpt {
+  color: var(--mut);
+  font-size: 12.5px;
+}
+.lrnlist {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.lrnlist button {
+  width: 100%;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--bg2);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+.lrnlist button:hover {
+  border-color: var(--acc);
+}
+.lrnlist .n {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--bg3);
+  font-weight: 750;
+  font-size: 13px;
+}
+.lrnlist .ok .n {
+  background: #9be36b;
+  color: #16131b;
+}
+.lrnlist .n svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+}
+.lrnlist .tx {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.lrnlist .tx b {
+  font-size: 14px;
+}
+.lrnlist .tx small {
+  color: var(--mut);
+  font-size: 12.5px;
+}
+.galback {
+  margin-right: 4px;
+}
+@media (max-width: 760px) {
+  #learn {
+    padding: 0;
+  }
+  .lrnbox {
+    height: 100%;
+    max-height: none;
+    border-radius: 0;
+  }
+  .lrncols {
+    grid-template-columns: 1fr;
+    padding: 4px 12px 20px;
+  }
+}
+
+/* ---------- eğitim kartı ve vurgu ---------- */
+#tut {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+}
+#tut[hidden] {
+  display: none;
+}
+.tutring {
+  position: fixed;
+  border-radius: 12px;
+  border: 3px solid var(--acc);
+  box-shadow:
+    0 0 0 4px #ff7a5933,
+    0 0 0 100vmax #0000002e;
+  transition:
+    left 0.2s,
+    top 0.2s,
+    width 0.2s,
+    height 0.2s;
+  animation: tutpulse 1.4s ease-in-out infinite;
+}
+.tutring[hidden] {
+  display: none;
+}
+@keyframes tutpulse {
+  50% {
+    box-shadow:
+      0 0 0 9px #ff7a5922,
+      0 0 0 100vmax #0000002e;
+  }
+}
+.tuthand {
+  position: fixed;
+  left: -11px;
+  top: -11px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid var(--acc);
+  box-shadow: 0 4px 14px #000a;
+}
+.tuthand[hidden] {
+  display: none;
+}
+.tuthand.tap {
+  scale: 0.7;
+  transition: scale 0.1s;
+}
+.tutcard {
+  position: fixed;
+  pointer-events: auto;
+  background: var(--bg2);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 10px 14px 12px;
+  box-shadow: 0 18px 50px #000c;
+  transition:
+    left 0.25s,
+    top 0.25s,
+    border-color 0.2s;
+}
+.tutcard.ok {
+  border-color: #9be36b;
+}
+.tuth {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tuth small {
+  flex: 1;
+  color: var(--mut);
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tutt {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 16px;
+}
+.tutt svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: #9be36b;
+  stroke-width: 3;
+}
+.tutp {
+  margin: 4px 0 8px;
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+.tutp b {
+  color: var(--acc);
+}
+.tutdots {
+  display: flex;
+  gap: 5px;
+  margin-bottom: 10px;
+}
+.tutdots i {
+  width: 18px;
+  height: 4px;
+  border-radius: 9px;
+  background: var(--bg3);
+}
+.tutdots i.ok {
+  background: #9be36b;
+}
+.tutdots i.on {
+  background: var(--acc);
+}
+.tutb {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.tutb .chip.show {
+  border-color: var(--acc);
+  color: var(--acc);
+}
+.tutb .chip.show svg {
+  fill: currentColor;
+  stroke: none;
+}
+.tutcard[data-wait='true'] .tutdots i.on {
+  animation: tutwait 1s ease-in-out infinite;
+}
+@keyframes tutwait {
+  50% {
+    opacity: 0.35;
+  }
+}
+.tipsb {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#tips .tipsb #tipsL {
+  background: var(--acc);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tutring,
+  .tutcard[data-wait='true'] .tutdots i.on {
+    animation: none;
+  }
+}

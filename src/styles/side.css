@@ -329,6 +329,16 @@ input[type='color'] {
   border-radius: 50%;
   border: 3px solid var(--img);
 }
+/* panelde de bağlantı türü şekli: ■ 3B, ▶ sayı (graph.css ile aynı) */
+.pt.t-geo {
+  border-color: var(--geo);
+  border-radius: 2px;
+}
+.pt.t-num {
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+}
 .lkbox {
   display: grid;
   gap: 6px;
