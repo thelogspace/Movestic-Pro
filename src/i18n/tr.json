@@ -440,7 +440,8 @@
     "sekilcek": "Şekle çek",
     "adimlar": "Adımlar",
     "iz": "İzler",
-    "alt": "Alt yayıcı"
+    "alt": "Alt yayıcı",
+    "gorunurluk": "Görünürlük ve ışık"
   },
   "shared": {
     "p": {
@@ -650,6 +651,7 @@
       "desc": "GPU parçacık sistemi: yayıcılar, türbülans, girdap, çekim, sekme, ömür eğrileri ve 3B kamera.",
       "in": ["Yayıcı görüntü", "Doku", "Hedef şekil"],
       "p": {
+        "hazir": "Hazır ayar",
         "yayici": "Yayıcı",
         "emit": "Doğum",
         "oran": "Oran (/sn)",
@@ -707,10 +709,27 @@
         "altomur": "Ömür (sn)",
         "altboyut": "Boyut çarpanı",
         "altrenkmod": "Renk",
-        "altrenk": "Alt renk"
+        "altrenk": "Alt renk",
+        "izgara": "Izgara sayısı",
+        "izgaraz": "Izgara katmanı",
+        "donme": "Dönme hızı (°/sn)",
+        "donmerast": "Dönme rastgeleliği",
+        "kure": "Küresel alan",
+        "kurex": "Alan X",
+        "kurey": "Alan Y",
+        "kureyar": "Alan yarıçapı",
+        "duvar": "Duvarlar",
+        "duvarboy": "Duvar uzaklığı",
+        "yakin": "Yakında sol",
+        "uzak": "Uzakta sol",
+        "sis": "Sis",
+        "sisrenk": "Sis rengi",
+        "golgele": "Işıkla gölgele",
+        "isikaci": "Işık açısı",
+        "isikyuk": "Işık yüksekliği"
       },
       "o": {
-        "yayici": ["Nokta", "Küre", "Kutu", "Halka", "Çizgi", "Görüntü"],
+        "yayici": ["Nokta", "Küre", "Kutu", "Halka", "Çizgi", "Görüntü", "Izgara", "Küre yüzeyi", "Disk (yatay)"],
         "emit": ["Sürekli", "Patlamalar", "Tek patlama"],
         "yon": ["Her yön", "Koni", "Dışa doğru", "Disk"],
         "boyutomur": ["Sabit", "Küçül", "Büyü", "Şişip sön", "Pırılda"],
@@ -726,7 +745,34 @@
         "sayi": ["4 bin", "16 bin", "65 bin", "262 bin"],
         "altmod": ["Kapalı", "Yol boyunca", "Ölünce patlar", "Doğunca saçılır"],
         "altadet": ["1", "4", "16", "64", "144"],
-        "altrenkmod": ["Ana parçacıkla aynı", "Rastgele", "Tek renk"]
+        "altrenkmod": ["Ana parçacıkla aynı", "Rastgele", "Tek renk"],
+        "hazir": [
+          "Özel",
+          "Havai fişek",
+          "Kar",
+          "Yağmur",
+          "Ateş",
+          "Duman",
+          "Sihir tozu",
+          "Galaksi girdabı",
+          "Kabarcıklar",
+          "Konfeti",
+          "Yıldız alanı",
+          "Kıvılcım çağlayanı"
+        ],
+        "sekil": [
+          "Yumuşak",
+          "Parıltı",
+          "Disk",
+          "Halka",
+          "Yıldız",
+          "Kare",
+          "Altıgen",
+          "Doku",
+          "Bulutçuk",
+          "Kabarcık",
+          "Kıvılcım dizisi"
+        ]
       },
       "h": {
         "esik": "Görüntü yayıcıda yalnızca bu parlaklığın üstündeki yerlerden parçacık doğar.",
@@ -738,7 +784,12 @@
         "izaralik": "Büyük değer aynı nokta sayısıyla daha uzun (ama daha köşeli) iz verir.",
         "altmod": "Her ana parçacık kendi küçük parçacıklarını üretir: kıvılcım, duman izi, havai fişek patlaması.",
         "altadet": "Ana parçacık başına ayrılan alt parçacık yuvası. Parçacık sınırı yüksekse otomatik azaltılır.",
-        "altmiras": "Alt parçacığın, ana parçacığın hızından aldığı pay."
+        "altmiras": "Alt parçacığın, ana parçacığın hızından aldığı pay.",
+        "hazir": "Seçince bütün ayarlar o efekte göre kurulur; Geri al ile önceki hâline dönersin.",
+        "kure": "Yarıçap içindeki parçacıkları dışarı iter; eksi değer içeri çeker.",
+        "duvar": "Parçacıklar görüntü kenarlarında ve derinlikte bir kutunun duvarlarından seker.",
+        "donmerast": "Rastgele başlangıç açısı ve hız farkı; yarıdan fazlasında yarısı ters yönde döner.",
+        "golgele": "Parçacıkları küre gibi bir yönden aydınlatır."
       },
       "act": {
         "sifirla": "Simülasyonu sıfırla"
@@ -2031,6 +2082,8 @@
           "<b>İzler</b> grubunda İz'i aç: her parçacık arkasında incelen bir kuyruk bırakır. Uzunluk ve incelme ayarlarını dene.",
           "<b>Alt yayıcı</b>: her parçacık kendi parçacıklarını doğurur. Modu <b>Ölünce patlar</b> yap: parçacık sönerken patlar.",
           "Önizlemede izleri ve patlamaları gör. Hız, ömür ve yerçekimiyle havai fişekten kuyruklu yıldıza pek çok şey çıkar.",
+          "<b>Hazır ayar</b>'ı <b>Kar</b> yap: bütün ayarlar o efekte göre kurulur. Havai fişek, yağmur, ateş, duman, konfeti, kabarcık ve daha fazlası var; Geri al önceki ayarlarına döndürür.",
+          "<b>Görünürlük ve ışık</b> grubunu aç ve <b>Sis</b>'i artır: uzaktaki parçacıklar sise karışır, sahne derinlik kazanır. Aynı grupta yakın/uzak solma ve ışıkla gölgeleme de var.",
           "Hazır sahnelerdeki <b>Havai Fişek Gösterisi</b> ve <b>Kuyruklu Yıldızlar</b> bu iki özelliği birlikte kullanır; Öğren menüsünden açıp incele."
         ]
       },

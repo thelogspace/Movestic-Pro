@@ -14,6 +14,7 @@ const PHYS = `
 uniform float uDt,uTime;
 uniform vec3 uEmPos,uGravity,uWind,uAttractPos;
 uniform float uDrag,uTurb,uTurbScale,uTurbSpeed,uVortex,uAttract,uFloor,uFloorY,uBounce;
+uniform vec3 uSphPos,uWallB;uniform float uSph,uSphR;
 ${RNG}
 ${NOISE3}
 vec3 randDir(inout uint s){float z=rnd(s)*2.-1.;float a=rnd(s)*6.2831853;float r=sqrt(max(1.-z*z,0.));return vec3(r*cos(a),r*sin(a),z);}
@@ -22,11 +23,18 @@ void forces(vec3 p,inout vec3 v,float dt){
  if(uTurb>0.)v+=curl3(p*uTurbScale+vec3(0.,0.,uTime*uTurbSpeed))*uTurb*dt;
  if(uVortex!=0.){vec3 r=p-uEmPos;v+=vec3(-r.y,r.x,0.)*uVortex*dt;}
  if(uAttract!=0.){vec3 d=uAttractPos-p;float l=length(d);v+=d/max(l,.05)*uAttract*dt/(1.+l*l);}
+ // küresel alan: yarıçap içindeki parçacıkları dışarı iter (eksi: içe çeker), merkeze yaklaştıkça güçlü
+ if(uSph!=0.){vec3 d=p-uSphPos;float l=length(d);if(l<uSphR&&l>1e-4)v+=d/l*uSph*(1.-l/uSphR)*8.*dt;}
 }
 void integrate(inout vec3 p,inout vec3 v,float dt){
  v*=exp(-uDrag*dt);
  p+=v*dt;
  if(uFloor>.5&&p.y<uFloorY){p.y=uFloorY;v.y=-v.y*uBounce;v.xz*=.85;}
+ // duvarlar: kutu içinde sekme (uWallB = yarı boyutlar; 0 ise kapalı)
+ if(uWallB.x>0.){vec3 o=abs(p)-uWallB;
+  if(o.x>0.){p.x=sign(p.x)*uWallB.x;v.x=-v.x*uBounce;}
+  if(o.y>0.){p.y=sign(p.y)*uWallB.y;v.y=-v.y*uBounce;}
+  if(o.z>0.){p.z=sign(p.z)*uWallB.z;v.z=-v.z*uBounce;}}
 }
 layout(location=0) out vec4 oA;layout(location=1) out vec4 oB;layout(location=2) out vec4 oC;
 `;
@@ -36,7 +44,7 @@ uniform sampler2D uA,uB,uC,uImg,uTgt;
 uniform float uHasTgt,uTgtK,uTgtSize,uTgtTh,uTgtSwirl;
 uniform int uS,uTotal,uSpawnStart,uSpawnCount;uniform uint uSeed;
 uniform float uHasImg,uImgTh,uAspect;
-uniform int uEmType,uDirType;
+uniform int uEmType,uDirType,uGrid,uGridZ;
 uniform vec3 uEmPrev,uDir;
 uniform float uEmSize,uSpread,uSpeed,uSpeedRand,uLife,uLifeRand;
 ${PHYS}
@@ -52,6 +60,10 @@ void main(){
   else if(uEmType==2){off=(vec3(rnd(s),rnd(s),rnd(s))-.5)*2.*uEmSize;}
   else if(uEmType==3){float a=rnd(s)*6.2831853;off=vec3(cos(a),sin(a),0.)*uEmSize;}
   else if(uEmType==4){off=vec3((rnd(s)-.5)*2.*uEmSize,0.,0.);}
+  else if(uEmType==6){float g=float(max(uGrid,1)),gz=float(max(uGridZ,1));
+   vec3 c=floor(vec3(rnd(s)*g,rnd(s)*g,rnd(s)*gz));off=vec3((c.xy+.5)/g-.5,gz>1.?(c.z+.5)/gz-.5:0.)*2.*uEmSize;}
+  else if(uEmType==7){off=randDir(s)*uEmSize;}
+  else if(uEmType==8){float a=rnd(s)*6.2831853;float rr=sqrt(rnd(s))*uEmSize;off=vec3(cos(a)*rr,0.,sin(a)*rr);}
   else if(uEmType==5&&uHasImg>.5){
    vec2 uv=vec2(rnd(s),rnd(s));vec4 tc=texture(uImg,uv);
    for(int k=0;k<10;k++){if(tc.a*max(max(tc.r,tc.g),tc.b)/max(tc.a,1e-4)>uImgTh&&tc.a>.02)break;uv=vec2(rnd(s),rnd(s));tc=texture(uImg,uv);}
@@ -128,14 +140,16 @@ void main(){ivec2 ij=ivec2(gl_FragCoord.xy);vec4 A=texelFetch(uA,ij,0),B=texelFe
 /** Çizim: durum dokularından parçacık özellikleri. */
 const GET = `
 uniform highp sampler2D uA,uB,uC;uniform int uS;
-uniform float uSize,uSizeRand,uOpacity;uniform int uSizeLife,uOpLife,uColMode;uniform vec3 uC1,uC2;uniform vec3 uPal[5];
+uniform float uSize,uSizeRand,uOpacity,uSpin,uSpinRand;uniform int uSizeLife,uOpLife,uColMode;uniform vec3 uC1,uC2;uniform vec3 uPal[5];
 vec3 pal(float x){x=clamp(x,0.,1.)*4.;int i=int(min(floor(x),3.));return mix(uPal[i],uPal[i+1],x-float(i));}
 bool getParticle(int id,out vec3 pos,out vec3 vel,out vec3 col,out float size,out float alpha){
  ivec2 ij=ivec2(id%uS,id/uS);
  vec4 A=texelFetch(uA,ij,0),B=texelFetch(uB,ij,0),C=texelFetch(uC,ij,0);
  pos=A.xyz;vel=B.xyz;col=vec3(0);size=0.;alpha=0.;
  if(B.w<=0.||A.w>=B.w)return false;
- float t=A.w/B.w,r=C.a;
+ float t=A.w/B.w,r=C.a;gSeed=r;
+ // dönme: rastgele başlangıç açısı + yaşla dönme (hız rastgeleliği ve yarısı ters yönde)
+ if(uSpin!=0.||uSpinRand>0.)gSpin=r*6.2831853*uSpinRand+A.w*uSpin*(1.+(fract(r*3.71)-.5)*2.*uSpinRand)*(uSpinRand>.5&&fract(r*9.13)<.5?-1.:1.);
  size=uSize*max(1.+(fract(r*7.13)-.5)*2.*uSizeRand,.05);
  if(uSizeLife==1)size*=1.-t;else if(uSizeLife==2)size*=t;else if(uSizeLife==3)size*=sin(t*3.14159);else if(uSizeLife==4)size*=.55+.45*sin(t*28.+r*40.);
  alpha=uOpacity;
@@ -165,7 +179,7 @@ ${PROJECT}
 layout(location=0) in vec2 aC;
 uniform highp sampler2DArray uH;
 uniform int uSeg,uHead,uFilled,uLayers;uniform float uSimTime,uTrailW,uFade,uTaper;
-out vec2 vQ;out vec3 vCol;out float vA,vSoft,vStretch;
+out vec2 vQ;out vec3 vCol;out float vA,vSoft,vStretch,vSeed;
 bool pt(int id,int j,vec3 cur,float birth,out vec3 p){
  p=cur;if(j==0)return true;
  if(j-1>=uFilled)return false;
@@ -176,7 +190,7 @@ void main(){
  int id=gl_InstanceID/uSeg,j=gl_InstanceID-id*uSeg;
  vec3 pos,vel,col;float size,alpha;
  vec3 p0,p1;vec2 x0,x1;float z0,z1,d0,d1;
- gl_Position=vec4(2.,2.,2.,1.);vQ=vec2(0);vCol=vec3(0);vA=0.;vSoft=0.;vStretch=0.;
+ gl_Position=vec4(2.,2.,2.,1.);vQ=vec2(0);vCol=vec3(0);vA=0.;vSoft=0.;vStretch=0.;vSeed=0.;
  if(!getParticle(id,pos,vel,col,size,alpha)||alpha<=.001)return;
  float birth=uSimTime-texelFetch(uA,ivec2(id%uS,id/uS),0).w;
  if(!(pt(id,j,pos,birth,p0)&&pt(id,j+1,pos,birth,p1)&&project(p0,x0,z0,d0)&&project(p1,x1,z1,d1)))return;

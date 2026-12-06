@@ -13,6 +13,8 @@ import { A, B, C, Grp, I, N, S } from '../../graph/params';
 import { P, inTex, sel, tgt } from '../../graph/evaluate';
 import { local } from '../../graph/local-state';
 import { cameraParams, drawSprites, setCamera } from '../../shared/sprites/sprite-draw';
+import { commit } from '../../graph/history';
+import { PRESETS, presetParams } from './presets';
 import { RENDER_FS, RENDER_VS, SUB_FS, TRAIL_REC_FS, TRAIL_VS, UPDATE_FS } from './particle-shaders';
 
 /** Durum dokusu kenarı: 64² = 4K … 512² = 262K parçacık. */
@@ -20,6 +22,9 @@ export const SIM_SIZES = [64, 128, 256, 512] as const;
 /** Ana parçacık başına alt parçacık yuvası: kenar (1, 2, 4, 8, 12) → 1, 4, 16, 64, 144. */
 export const SUB_EDGES = [1, 2, 4, 8, 12] as const;
 const MAX_PRERUN_STEPS = 60;
+/** Seçicideki şekil sırası → çizim şekli (8 Nokta Bulutu çizgisine ayrılmış). */
+export const SHAPES = [0, 1, 2, 3, 4, 5, 6, 7, 9, 10, 11] as const;
+const shapeOf = (n: GraphNode): number => SHAPES[sel(n, 'sekil')] ?? 1;
 
 /** Alt doku kenarı: ana kenar × alt kenar, cihaz sınırına kırpılır. Saf fonksiyon. */
 export function subEdge(size: number, want: number, max: number): number {
@@ -219,6 +224,12 @@ function setPhysics(pg: Program, n: GraphNode, dt: number, time: number): void {
   u1(pg, 'uFloor', sel(n, 'zemin'));
   u1(pg, 'uFloorY', P(n, 'zeminy'));
   u1(pg, 'uBounce', P(n, 'sekme'));
+  const sph = P(n, 'kure');
+  u1(pg, 'uSph', sph);
+  u1(pg, 'uSphR', P(n, 'kureyar'));
+  u3(pg, 'uSphPos', P(n, 'kurex'), P(n, 'kurey'), 0);
+  const w = sel(n, 'duvar') ? P(n, 'duvarboy') : 0;
+  u3(pg, 'uWallB', w * (STATE.W / STATE.H), w, w);
 }
 
 function seed(pg: Program, v: number): void {
@@ -277,6 +288,8 @@ function step(s: Sim, n: GraphNode, dt: number, img: WebGLTexture | null, target
   const em = sel(n, 'yayici');
   ui(pg, 'uEmType', em === 5 && !img ? 1 : em);
   ui(pg, 'uDirType', sel(n, 'yon'));
+  ui(pg, 'uGrid', Math.round(P(n, 'izgara')));
+  ui(pg, 'uGridZ', Math.round(P(n, 'izgaraz')));
   const cur = emitterPos(n);
   u3v(pg, 'uEmPrev', s.prev);
   s.prev = cur;
@@ -363,6 +376,8 @@ function setLook(pg: Program, n: GraphNode, buf: Buffers, size: number, sizeMul:
   u1(pg, 'uSize', P(n, 'boyut') * 0.002 * sizeMul);
   u1(pg, 'uSizeRand', P(n, 'boyutrast'));
   u1(pg, 'uOpacity', P(n, 'opak'));
+  u1(pg, 'uSpin', P(n, 'donme') * DEG);
+  u1(pg, 'uSpinRand', P(n, 'donmerast'));
   ui(pg, 'uSizeLife', sel(n, 'boyutomur'));
   ui(pg, 'uOpLife', sel(n, 'opakomur'));
   ui(pg, 'uColMode', solid ? 0 : sel(n, 'renkmod'));
@@ -370,6 +385,18 @@ function setLook(pg: Program, n: GraphNode, buf: Buffers, size: number, sizeMul:
   u3v(pg, 'uC2', rgb(n.p.renk2));
   const pl = pg.loc('uPal');
   if (pl) gl.uniform3fv(pl, paletteInto(PAL, sel(n, 'palet')));
+}
+
+/** Görünürlük ve ışık uniform'ları (yakın / uzak solma, sis, gölgeleme). */
+function setVisibility(pg: Program, n: GraphNode): void {
+  u1(pg, 'uNearF', P(n, 'yakin'));
+  u1(pg, 'uFarF', P(n, 'uzak'));
+  u1(pg, 'uFog', P(n, 'sis'));
+  u3v(pg, 'uFogC', rgb(n.p.sisrenk ?? '#0b0a10'));
+  u1(pg, 'uShade', P(n, 'golgele'));
+  const a = P(n, 'isikaci') * DEG;
+  const e = P(n, 'isikyuk') * DEG;
+  u3(pg, 'uLightV', Math.cos(e) * Math.cos(a), Math.cos(e) * Math.sin(a), Math.sin(e));
 }
 
 /** Katmanlar: izler → alt parçacıklar → ana parçacıklar (ilk çizim hedefi temizler). */
@@ -384,6 +411,7 @@ function render(s: Sim, n: GraphNode, tg: Target, sprite: WebGLTexture | null): 
     gl.useProgram(pg.p);
     setLook(pg, n, cur, s.size, 1, null);
     setCamera(pg, n, tg, 0);
+    setVisibility(pg, n);
     bindTex(5, tr.tex, gl.TEXTURE_2D_ARRAY);
     ui(pg, 'uH', 5);
     ui(pg, 'uSeg', tr.layers);
@@ -411,12 +439,14 @@ function render(s: Sim, n: GraphNode, tg: Target, sprite: WebGLTexture | null): 
       sel(n, 'altrenkmod') === 2 ? String(n.p.altrenk ?? '#ffffff') : null,
     );
     setCamera(pg, n, tg, mb);
-    drawSprites(pg, tg, sub.size * sub.size, sel(n, 'sekil'), additive, sprite, clear);
+    setVisibility(pg, n);
+    drawSprites(pg, tg, sub.size * sub.size, shapeOf(n), additive, sprite, clear);
     clear = false;
   }
   setLook(pg, n, cur, s.size, 1, null);
   setCamera(pg, n, tg, mb);
-  drawSprites(pg, tg, s.size * s.size, sel(n, 'sekil'), additive, sprite, clear);
+  setVisibility(pg, n);
+  drawSprites(pg, tg, s.size * s.size, shapeOf(n), additive, sprite, clear);
 }
 
 export const particles: NodeDef = {
@@ -427,8 +457,9 @@ export const particles: NodeDef = {
   ins: [I('img'), I('img'), I('img')],
   out: 'img',
   ps: [
+    S('hazir', PRESETS.length + 1),
     Grp('yayici'),
-    S('yayici', 6),
+    S('yayici', 9),
     S('emit', 3),
     N('oran', 0, 20000, 1500, 10, is('emit', 0)),
     N('patlama', 10, 60000, 4000, 10, is('emit', 1, 2)),
@@ -438,6 +469,8 @@ export const particles: NodeDef = {
     N('ez', -2, 2, 0),
     N('eboy', 0, 3, 0.15),
     N('esik', 0, 1, 0.15, 0.01, is('yayici', 5)),
+    N('izgara', 2, 40, 8, 1, is('yayici', 6)),
+    N('izgaraz', 1, 20, 1, 1, is('yayici', 6)),
     Grp('hareket'),
     S('yon', 4),
     N('yaci', -180, 180, 90, 1, is('yon', 1)),
@@ -448,12 +481,14 @@ export const particles: NodeDef = {
     Grp('parcacik'),
     N('omur', 0.1, 15, 3),
     N('omurrast', 0, 1, 0.4),
-    S('sekil', 8, 1),
+    S('sekil', SHAPES.length, 1),
     N('boyut', 0.1, 30, 3, 0.05),
     N('boyutrast', 0, 1, 0.6),
     S('boyutomur', 5, 1),
     N('opak', 0, 1, 0.8),
     S('opakomur', 4, 2),
+    N('donme', -720, 720, 0, 1),
+    N('donmerast', 0, 1, 0),
     S('renkmod', 6, 4),
     C('renk1', '#ffd39a', is('renkmod', 0, 1, 2)),
     C('renk2', '#ff4f8b', is('renkmod', 1, 2)),
@@ -472,14 +507,28 @@ export const particles: NodeDef = {
     N('cekim', -5, 5, 0),
     N('cx', -2, 2, 0, 0.01, (p) => Number(p.cekim) !== 0),
     N('cy', -2, 2, 0, 0.01, (p) => Number(p.cekim) !== 0),
+    N('kure', -5, 5, 0),
+    N('kurex', -2, 2, 0, 0.01, (p) => Number(p.kure) !== 0),
+    N('kurey', -2, 2, 0, 0.01, (p) => Number(p.kure) !== 0),
+    N('kureyar', 0.05, 3, 0.6, 0.01, (p) => Number(p.kure) !== 0),
     B('zemin'),
     N('zeminy', -2, 1, -0.9, 0.01, is('zemin', 1)),
-    N('sekme', 0, 1, 0.5, 0.01, is('zemin', 1)),
+    B('duvar'),
+    N('duvarboy', 0.2, 3, 1.2, 0.01, is('duvar', 1)),
+    N('sekme', 0, 1, 0.5, 0.01, (p) => Number(p.zemin) > 0 || Number(p.duvar) > 0),
     Grp('sekilcek'),
     N('hedef', 0, 10, 0, 0.01),
     N('hboy', 0.1, 3, 1, 0.01, (p) => Number(p.hedef) > 0),
     N('hesik', 0, 1, 0.2, 0.01, (p) => Number(p.hedef) > 0),
     N('hgirdap', -3, 3, 0, 0.01, (p) => Number(p.hedef) > 0),
+    Grp('gorunurluk', true),
+    N('yakin', 0, 3, 0),
+    N('uzak', 0, 20, 0, 0.1),
+    N('sis', 0, 2, 0),
+    C('sisrenk', '#0b0a10', on('sis')),
+    N('golgele', 0, 1, 0),
+    N('isikaci', -180, 180, 40, 1, on('golgele')),
+    N('isikyuk', -80, 80, 35, 1, on('golgele')),
     Grp('iz'),
     B('iz'),
     N('izuzun', 3, COARSE ? 16 : 32, 12, 1, on('iz')),
@@ -531,6 +580,15 @@ export const particles: NodeDef = {
   act(_n, rt) {
     ps(rt).reset = true;
     bus.toast(t('toast.sim_reset'));
+  },
+  onParam(n, rt, k) {
+    if (k !== 'hazir') return;
+    const next = presetParams(particles.ps, n.p, sel(n, 'hazir'));
+    if (!next) return;
+    n.p = next;
+    ps(rt).reset = true;
+    commit();
+    bus.renderPanel();
   },
   dispose(rt) {
     const st = ps(rt);

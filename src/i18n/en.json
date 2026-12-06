@@ -440,7 +440,8 @@
     "sekilcek": "Form to shape",
     "adimlar": "Steps",
     "iz": "Trails",
-    "alt": "Sub-emitter"
+    "alt": "Sub-emitter",
+    "gorunurluk": "Visibility and light"
   },
   "shared": {
     "p": {
@@ -650,6 +651,7 @@
       "desc": "GPU particle system: emitters, turbulence, vortex, attractor, bounce, life curves and a 3D camera.",
       "in": ["Emitter image", "Texture", "Target shape"],
       "p": {
+        "hazir": "Preset",
         "yayici": "Emitter",
         "emit": "Birth",
         "oran": "Rate (/s)",
@@ -707,10 +709,27 @@
         "altomur": "Life (s)",
         "altboyut": "Size multiplier",
         "altrenkmod": "Color",
-        "altrenk": "Sub color"
+        "altrenk": "Sub color",
+        "izgara": "Grid count",
+        "izgaraz": "Grid layers",
+        "donme": "Spin speed (°/s)",
+        "donmerast": "Spin randomness",
+        "kure": "Spherical field",
+        "kurex": "Field X",
+        "kurey": "Field Y",
+        "kureyar": "Field radius",
+        "duvar": "Walls",
+        "duvarboy": "Wall distance",
+        "yakin": "Near fade",
+        "uzak": "Far fade",
+        "sis": "Fog",
+        "sisrenk": "Fog color",
+        "golgele": "Light shading",
+        "isikaci": "Light angle",
+        "isikyuk": "Light height"
       },
       "o": {
-        "yayici": ["Point", "Sphere", "Box", "Ring", "Line", "Image"],
+        "yayici": ["Point", "Sphere", "Box", "Ring", "Line", "Image", "Grid", "Sphere surface", "Disc (flat)"],
         "emit": ["Continuous", "Bursts", "Single burst"],
         "yon": ["All directions", "Cone", "Outward", "Disc"],
         "boyutomur": ["Constant", "Shrink", "Grow", "Swell", "Twinkle"],
@@ -719,7 +738,34 @@
         "sayi": ["4K", "16K", "65K", "262K"],
         "altmod": ["Off", "Along the path", "Burst on death", "Scatter on birth"],
         "altadet": ["1", "4", "16", "64", "144"],
-        "altrenkmod": ["Same as parent", "Random", "Solid color"]
+        "altrenkmod": ["Same as parent", "Random", "Solid color"],
+        "hazir": [
+          "Custom",
+          "Fireworks",
+          "Snow",
+          "Rain",
+          "Fire",
+          "Smoke",
+          "Magic dust",
+          "Galaxy swirl",
+          "Bubbles",
+          "Confetti",
+          "Star field",
+          "Spark cascade"
+        ],
+        "sekil": [
+          "Soft",
+          "Glow",
+          "Disc",
+          "Ring",
+          "Star",
+          "Square",
+          "Hexagon",
+          "Texture",
+          "Cloudlet",
+          "Bubble",
+          "Streaklet"
+        ]
       },
       "h": {
         "esik": "With an image emitter, particles are only born where brightness is above this.",
@@ -731,7 +777,12 @@
         "izaralik": "Higher values give longer (but more angular) trails with the same point count.",
         "altmod": "Each particle spawns its own small particles: sparks, smoke trails, firework bursts.",
         "altadet": "Sub-particle slots reserved per parent. Reduced automatically when the particle limit is high.",
-        "altmiras": "How much of the parent's velocity a sub-particle inherits."
+        "altmiras": "How much of the parent's velocity a sub-particle inherits.",
+        "hazir": "Picking one sets every setting for that effect; Undo brings back your previous settings.",
+        "kure": "Pushes particles inside the radius outward; a negative value pulls them in.",
+        "duvar": "Particles bounce off the walls of a box at the image edges and in depth.",
+        "donmerast": "Random start angle and speed variation; above half, half of them spin the other way.",
+        "golgele": "Lights particles from one direction as if they were spheres."
       },
       "act": {
         "sifirla": "Reset simulation"
@@ -2024,6 +2075,8 @@
           "In the <b>Trails</b> group turn on Trail: each particle leaves a tapering tail. Try the length and taper settings.",
           "<b>Sub-emitter</b>: every particle spawns its own particles. Set the mode to <b>Burst on death</b>: particles explode as they fade.",
           "Watch the trails and bursts in the preview. With speed, life and gravity you can make anything from fireworks to comets.",
+          "Set <b>Preset</b> to <b>Snow</b>: every setting is configured for that effect. There are fireworks, rain, fire, smoke, confetti, bubbles and more; Undo brings back your settings.",
+          "Open the <b>Visibility and light</b> group and raise <b>Fog</b>: distant particles fade into fog and the scene gains depth. The same group has near/far fade and light shading.",
           "The ready-made <b>Fireworks Show</b> and <b>Comets</b> scenes use both features together; open them from the Learn menu and explore."
         ]
       },

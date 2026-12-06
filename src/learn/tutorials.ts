@@ -333,6 +333,8 @@ const BASIC: Tutorial[] = [
       setStep(a, 'parcacik', 'iz', 1),
       setStep(a, 'parcacik', 'altmod', 2),
       look('#vw'),
+      setStep(a, 'parcacik', 'hazir', 2),
+      setStep(a, 'parcacik', 'sis', 0.6),
       look('#bTpl'),
     ],
   },
