@@ -11,6 +11,7 @@ import { local } from '../../graph/local-state';
 import { sampleImage } from './sample-image';
 import { audioCtx, onRewind, routeToOutput, setLive, unroute } from '../../core/audio-bus';
 import { sel } from '../../graph/evaluate';
+import { addClocked } from '../../core/media-clock';
 
 interface MediaState {
   mtex: WebGLTexture | null;
@@ -19,9 +20,52 @@ interface MediaState {
   url: string | null;
   asrc: MediaElementAudioSourceNode | null;
   off: (() => void) | null;
+  clk: (() => void) | null;
 }
 const media = (rt: Runtime) =>
-  local<MediaState>(rt, () => ({ mtex: null, ma: 16 / 9, vid: null, url: null, asrc: null, off: null }));
+  local<MediaState>(rt, () => ({ mtex: null, ma: 16 / 9, vid: null, url: null, asrc: null, off: null, clk: null }));
+
+/** Videonun istenen ana sarılıp karenin hazır olmasını bekler (en çok 3 sn). */
+function seekVideo(v: HTMLVideoElement, t: number): Promise<void> {
+  if (Math.abs(v.currentTime - t) < 1 / 240 && v.readyState >= 2) return Promise.resolve();
+  return new Promise((res) => {
+    const done = () => {
+      v.removeEventListener('seeked', done);
+      clearTimeout(tm);
+      res();
+    };
+    const tm = setTimeout(done, 3000);
+    v.addEventListener('seeked', done);
+    v.currentTime = t;
+  });
+}
+
+/** Kare kare dışa aktarma: video duraklatılır ve her karede proje zamanına sarılır. */
+function clocked(m: MediaState): () => void {
+  let t0 = 0;
+  let on = false;
+  return addClocked({
+    begin() {
+      const v = m.vid;
+      if (!v) return Promise.resolve();
+      v.pause();
+      t0 = v.currentTime;
+      on = true;
+      return Promise.resolve();
+    },
+    async seek(elapsed) {
+      const v = m.vid;
+      if (!v || !on) return;
+      const d = v.duration;
+      await seekVideo(v, d > 0 && Number.isFinite(d) ? (t0 + elapsed) % d : 0);
+    },
+    end() {
+      if (!on) return;
+      on = false;
+      void m.vid?.play().catch(() => {});
+    },
+  });
+}
 
 /** Videonun sesi: açıkken ortak ses yoluna (hoparlör + kayıt) bağlanır. */
 function applySound(m: MediaState, on: boolean): void {
@@ -94,6 +138,7 @@ export const mediaImage: NodeDef = {
       v.muted = true;
       v.playsInline = true;
       m.vid = v;
+      m.clk ??= clocked(m);
       applySound(m, sel(n, 'ses') === 1);
       v.play().catch(() => {});
     } else {
@@ -115,6 +160,8 @@ export const mediaImage: NodeDef = {
     release(m);
     m.off?.();
     m.off = null;
+    m.clk?.();
+    m.clk = null;
     if (m.mtex) gl.deleteTexture(m.mtex);
     m.mtex = null;
   },

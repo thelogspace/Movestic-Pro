@@ -8,7 +8,7 @@ export const SPRITE_UNIFORMS = `
 uniform mat4 uView,uProj;uniform vec2 uRes;uniform float uSizeK,uMB,uFocus,uDof,uTime;
 `;
 
-const PROJECT = `
+export const PROJECT = `
 bool project(vec3 pos,out vec2 px,out float z,out float depth){
  vec4 vp=uView*vec4(pos,1.);z=-vp.z;if(z<.02)return false;
  vec4 cp=uProj*vp;px=(cp.xy/cp.w*.5+.5)*uRes;depth=cp.z/cp.w;return true;}

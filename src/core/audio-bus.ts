@@ -58,10 +58,39 @@ export function setAnalyser(owner: object, an: AnalyserNode | null): void {
   analysers.delete(owner);
   if (an) analysers.set(owner, an);
 }
+/** Ses modülü kimliğine göre çözümleyici: Spektrum / Frekans yalnızca girişine bağlı Ses modülünü dinler. */
+const byNode = new Map<string, AnalyserNode>();
+export function setNodeAnalyser(id: string, an: AnalyserNode | null): void {
+  if (an) byNode.set(id, an);
+  else byNode.delete(id);
+}
+export const analyserOf = (id: string): AnalyserNode | null => byNode.get(id) ?? null;
+
 export function liveAnalyser(): AnalyserNode | null {
   let last: AnalyserNode | null = null;
   for (const a of analysers.values()) last = a;
   return last;
+}
+
+/**
+ * Kare kare dışa aktarmada çözümleyicinin yerine geçen okuyucu (çözülmüş sesten hesaplar).
+ * Ses modülleri doğrudan çözümleyiciyi değil readFreq / readWave'i çağırır.
+ */
+type Reader = (freq: Uint8Array | null, wave: Uint8Array | null) => void;
+const overrides = new Map<AnalyserNode, Reader>();
+export function overrideAnalyser(an: AnalyserNode, r: Reader | null): void {
+  if (r) overrides.set(an, r);
+  else overrides.delete(an);
+}
+export function readFreq(an: AnalyserNode, out: Uint8Array<ArrayBuffer>): void {
+  const o = overrides.get(an);
+  if (o) o(out, null);
+  else an.getByteFrequencyData(out);
+}
+export function readWave(an: AnalyserNode, out: Uint8Array<ArrayBuffer>): void {
+  const o = overrides.get(an);
+  if (o) o(null, out);
+  else an.getByteTimeDomainData(out);
 }
 
 export function setLive(owner: object, on: boolean): void {

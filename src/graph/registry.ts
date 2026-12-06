@@ -58,6 +58,7 @@ import { touch } from '../nodes/numbers/touch';
 import { mathNode } from '../nodes/numbers/math-op';
 import { timeRamp } from '../nodes/numbers/time-ramp';
 import { audioLevel } from '../nodes/numbers/audio-level';
+import { freqBand } from '../nodes/numbers/freq-band';
 import { output } from '../nodes/output/output';
 
 const ALL: NodeDef[] = [
@@ -110,6 +111,7 @@ const ALL: NodeDef[] = [
   mathNode,
   timeRamp,
   audioLevel,
+  freqBand,
   trigger,
   smooth,
   beat,

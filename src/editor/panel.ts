@@ -1,7 +1,7 @@
 import { $, esc, isMobile } from '../core/dom';
 import { fmt } from '../core/format';
 import { t, tl } from '../core/i18n';
-import { ASPECT_NAMES, IDX, QUALITY_NAMES, RT, S, invalidate } from '../core/state';
+import { ASPECT_NAMES, IDX, LIVE_QUALITIES, QUALITY_NAMES, RT, S, invalidate } from '../core/state';
 import { caps } from '../core/gl/context';
 import { clamp } from '../core/math';
 import type { GraphNode, NumParam, ParamDef } from '../core/types';
@@ -103,7 +103,9 @@ function projectHTML(): string {
   const langs = Object.entries({ tr: 'Türkçe', en: 'English' });
   return `<button class="grab" type="button" data-act="tall" aria-label="${esc(t('panel.grow'))}"></button>
  <div class="phd" style="--c:var(--acc)"><span class="mono">il</span><div><h2>${esc(t('project.title'))}</h2><small>${esc(t('project.stats', { nodes: G.nodes.length, wires: nw, w: S.W, h: S.H, bits: caps?.half ? '16-bit' : '8-bit' }))}</small></div><div class="pact"><button class="ib only-m" type="button" data-act="close" aria-label="${esc(t('common.close'))}">${IC.x}</button></div></div>
- <h3>${esc(t('project.quality'))}</h3><div class="seg" data-res="q">${QUALITY_NAMES.map((x, i) => `<button type="button" data-v="${i}" aria-pressed="${S.res.q === i}">${x}</button>`).join('')}</div>
+ <h3>${esc(t('project.quality'))}</h3><div class="seg" data-res="q">${QUALITY_NAMES.slice(0, LIVE_QUALITIES)
+   .map((x, i) => `<button type="button" data-v="${i}" aria-pressed="${S.res.q === i}">${x}</button>`)
+   .join('')}</div>
  <h3>${esc(t('project.aspect'))}</h3><div class="seg" data-res="a">${ASPECT_NAMES.map((x, i) => `<button type="button" data-v="${i}" aria-pressed="${S.res.a === i}">${x}</button>`).join('')}</div>
  <h3>${esc(t('project.language'))}</h3><div class="seg" data-lang>${langs.map(([k, v]) => `<button type="button" data-v="${k}" aria-pressed="${document.documentElement.lang === k}">${v}</button>`).join('')}</div>
  <h3>${esc(t('project.examples'))}</h3><div class="tpls">${TEMPLATES.map((tp, i) => `<button type="button" data-act="tpl" data-i="${i}"><b>${esc(t(`tpl.${tp.key}.name`))}</b><small>${esc(t(`tpl.${tp.key}.desc`))}</small></button>`).join('')}</div>
@@ -216,6 +218,7 @@ function linkMenu(n: GraphNode, k: string, x: number, y: number): void {
     ['dokunma', t('link.touch_x'), t('link.touch'), { eksen: 0 }],
     ['dokunma', t('link.touch_y'), '', { eksen: 1 }],
     ['ses', t('nodes.ses.name'), t('link.audio'), {}],
+    ['frekans', t('nodes.frekans.name'), t('link.band'), {}],
   ];
   for (const [type, label, sub, ps] of quick)
     items.push({
@@ -225,6 +228,8 @@ function linkMenu(n: GraphNode, k: string, x: number, y: number): void {
         const L = lay(n.type);
         const [x2, y2] = freeSpot(n.x - NODE_W - 30, n.y + L.h + 40, type);
         const m = addNode(type, x2, y2, ps);
+        const snd = type === 'frekans' ? G.nodes.find((o) => o.type === 'ses') : undefined;
+        if (snd) connect(snd.id, m.id, 0); // varsa projedeki Ses modülünü dinlesin
         if (connect(m.id, n.id, k)) {
           commit();
           renderPanel();

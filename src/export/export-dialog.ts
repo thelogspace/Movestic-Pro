@@ -1,9 +1,11 @@
-import { $, esc } from '../core/dom';
+import { $, COARSE, esc } from '../core/dom';
 import { t } from '../core/i18n';
+import { gl } from '../core/gl/context';
 import { ASPECT_NAMES, QUALITY_NAMES, S, invalidate, resolutionFor } from '../core/state';
 import { KEYS, LS } from '../core/storage';
 import { ui } from '../core/bus';
 import { hasLiveAudio, rewindAudio } from '../core/audio-bus';
+import { clockHasTrack } from '../core/media-clock';
 import { applyRes } from '../graph/project';
 import { IC } from '../editor/icons';
 import { toast } from '../editor/toast';
@@ -14,24 +16,34 @@ import {
   estimateBytes,
   exportFileName,
   formatBytes,
+  frameCount,
+  frameName,
+  framesFolderName,
   pickMime,
   progressAt,
   videoBitrate,
   type ExportSettings,
 } from './export-plan';
 import { canRecord, startCapture, type Capture } from './recorder';
+import { renderFrames } from './frames';
+import { ZIP_MAX_BYTES, ZipWriter } from './zip';
 
 /**
- * Final dışa aktarma: sınırlı süre, seçilen çözünürlük ve kare hızı, ses dahil.
- * Kayıt gerçek zamanlıdır; bitince dosya doğrudan indirilir (mobilde paylaşım da sunulur).
+ * Final dışa aktarma. İki kip:
+ *  - Video: gerçek zamanlı kayıt (MP4/WebM), ses dahil; seçilen süre kadar sürer.
+ *  - Kare kare: sabit zaman adımıyla çizilen kayıpsız PNG dizisi (+ WAV ses); klasöre ya da ZIP'e yazılır.
  */
 type Phase = 'setup' | 'run' | 'done';
+type Result =
+  { kind: 'file'; blob: Blob; name: string; title: string } | { kind: 'folder'; name: string; frames: number };
 let phase: Phase = 'setup';
 let cfg: ExportSettings = clampSettings(readSaved());
 let cap: Capture | null = null;
 let t0 = 0;
 let prev: { q: number; playing: boolean } | null = null;
-let result: { blob: Blob; name: string } | null = null;
+let result: Result | null = null;
+/** kare kare iş: iptal bayrağı */
+let job: { cancel: boolean } | null = null;
 
 /* hızlı kayıt (önizleme düğmesi) */
 let quick: Capture | null = null;
@@ -39,6 +51,30 @@ let quickT0 = 0;
 
 const box = () => $('#exp');
 const glc = () => $<HTMLCanvasElement>('#glc');
+
+type DirPicker = (o?: { id?: string; mode?: 'readwrite' }) => Promise<FileSystemDirectoryHandle>;
+const dirPicker = (): DirPicker | null => {
+  const f = (window as unknown as { showDirectoryPicker?: DirPicker }).showDirectoryPicker;
+  return typeof f === 'function' ? f.bind(window) : null;
+};
+
+/** Kare kare çıktıda cihazın kaldırabildiği en yüksek kalite indeksi (mobilde 1080p). */
+function maxFrameQ(): number {
+  if (COARSE) return EXPORT_LIMITS.maxQ;
+  const dims = gl.getParameter(gl.MAX_VIEWPORT_DIMS) as Int32Array;
+  const lim = Math.min(
+    gl.getParameter(gl.MAX_TEXTURE_SIZE) as number,
+    gl.getParameter(gl.MAX_RENDERBUFFER_SIZE) as number,
+    dims[0] ?? 0,
+    dims[1] ?? 0,
+  );
+  let q: number = EXPORT_LIMITS.maxQ;
+  for (let i = q + 1; i <= EXPORT_LIMITS.maxFrameQ; i++) {
+    const [w, h] = resolutionFor(i, S.res.a);
+    if (Math.max(w, h) <= lim) q = i;
+  }
+  return q;
+}
 
 function readSaved(): Partial<ExportSettings> | null {
   try {
@@ -48,13 +84,30 @@ function readSaved(): Partial<ExportSettings> | null {
   }
 }
 
+function save(): void {
+  cfg = clampSettings(cfg, maxFrameQ());
+  LS.set(KEYS.export, JSON.stringify(cfg));
+}
+
 const seg = (k: string, items: [number, string][], cur: number) =>
   `<div class="seg" data-k="${k}">${items
     .map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="${v === cur}">${esc(l)}</button>`)
     .join('')}</div>`;
 
+const toZip = () => cfg.dest === 1 || !dirPicker();
+
 function summary(): string {
   const [w, h] = resolutionFor(cfg.q, S.res.a);
+  if (cfg.mode === 1) {
+    const audio = cfg.audio && clockHasTrack();
+    return t('export.frames_summary', {
+      w,
+      h,
+      fps: cfg.fps,
+      n: frameCount(cfg),
+      size: formatBytes(estimateBytes({ ...cfg, audio }, w, h)),
+    });
+  }
   const audio = cfg.audio && hasLiveAudio();
   const { ext } = pickMime(
     (x) => (typeof MediaRecorder === 'function' ? MediaRecorder.isTypeSupported(x) : false),
@@ -70,56 +123,102 @@ function summary(): string {
   });
 }
 
+const row = (k: 'audio' | 'fromStart', label: string, sub: string, on: boolean) =>
+  `<label class="exrow"><span>${esc(label)}<small>${esc(sub)}</small></span><input class="tog" type="checkbox" data-k="${k}"${on ? ' checked' : ''}></label>`;
+
+function setupHtml(): string {
+  const frames = cfg.mode === 1;
+  const topQ = frames ? maxFrameQ() : EXPORT_LIMITS.maxQ;
+  const rates: readonly number[] = frames ? EXPORT_LIMITS.frameFps : EXPORT_LIMITS.fps;
+  let h = '';
+  if (canRecord())
+    h += seg(
+      'mode',
+      [
+        [0, t('export.mode_video')],
+        [1, t('export.mode_frames')],
+      ],
+      cfg.mode,
+    );
+  h +=
+    `<h3>${esc(t('export.duration'))}</h3>${seg(
+      'sec',
+      EXPORT_LIMITS.durations.map((s) => [s, t('export.sec', { n: s })]),
+      cfg.sec,
+    )}` +
+    `<h3>${esc(t('export.resolution'))} <small>${esc(ASPECT_NAMES[S.res.a] ?? '')}</small></h3>${seg(
+      'q',
+      QUALITY_NAMES.slice(0, topQ + 1).map((x, i) => [i, x]),
+      cfg.q,
+    )}` +
+    `<h3>${esc(t('export.fps'))}</h3>${seg(
+      'fps',
+      rates.map((f) => [f, `${f} fps`]),
+      cfg.fps,
+    )}`;
+  if (!frames)
+    h += `<h3>${esc(t('export.quality'))}</h3>${seg(
+      'hq',
+      [
+        [0, t('export.q_std')],
+        [1, t('export.q_high')],
+      ],
+      cfg.hq ? 1 : 0,
+    )}`;
+  if (frames) {
+    const ok = clockHasTrack();
+    h += row('audio', t('export.audio_wav'), ok ? t('export.audio_wav_on') : t('export.audio_wav_none'), cfg.audio);
+  } else {
+    const ok = hasLiveAudio();
+    h += row('audio', t('export.audio'), ok ? t('export.audio_on') : t('export.audio_none'), cfg.audio);
+  }
+  h += row('fromStart', t('export.from_start'), t('export.from_start_sub'), cfg.fromStart);
+  if (frames && dirPicker())
+    h += `<h3>${esc(t('export.dest'))}</h3>${seg(
+      'dest',
+      [
+        [0, t('export.dest_folder')],
+        [1, t('export.dest_zip')],
+      ],
+      cfg.dest,
+    )}`;
+  let note = frames ? t('export.frames_note') : t('export.note');
+  if (frames && toZip()) {
+    const [w, hh] = resolutionFor(cfg.q, S.res.a);
+    if (estimateBytes(cfg, w, hh) > ZIP_MAX_BYTES * 0.85) note = t('export.zip_big') + ' ' + note;
+  }
+  h +=
+    `<p class="exsum">${esc(summary())}</p><p class="exnote">${esc(note)}</p>` +
+    `<button class="exgo" type="button" data-act="go">${frames ? IC.down : IC.rec}<span>${esc(
+      t(frames ? 'export.start_frames' : 'export.start'),
+    )}</span></button>`;
+  return h;
+}
+
 function render(): void {
   const el = box().querySelector<HTMLElement>('.expbody');
   if (!el) return;
   el.dataset.phase = phase;
   if (phase === 'setup') {
-    const audioOk = hasLiveAudio();
-    el.innerHTML =
-      `<h3>${esc(t('export.duration'))}</h3>${seg(
-        'sec',
-        EXPORT_LIMITS.durations.map((s) => [s, t('export.sec', { n: s })]),
-        cfg.sec,
-      )}` +
-      `<h3>${esc(t('export.resolution'))} <small>${esc(ASPECT_NAMES[S.res.a] ?? '')}</small></h3>${seg(
-        'q',
-        QUALITY_NAMES.map((x, i) => [i, x]),
-        cfg.q,
-      )}` +
-      `<h3>${esc(t('export.fps'))}</h3>${seg(
-        'fps',
-        EXPORT_LIMITS.fps.map((f) => [f, `${f} fps`]),
-        cfg.fps,
-      )}` +
-      `<h3>${esc(t('export.quality'))}</h3>${seg(
-        'hq',
-        [
-          [0, t('export.q_std')],
-          [1, t('export.q_high')],
-        ],
-        cfg.hq ? 1 : 0,
-      )}` +
-      `<label class="exrow"><span>${esc(t('export.audio'))}<small>${esc(
-        audioOk ? t('export.audio_on') : t('export.audio_none'),
-      )}</small></span><input class="tog" type="checkbox" data-k="audio"${cfg.audio ? ' checked' : ''}></label>` +
-      `<label class="exrow"><span>${esc(t('export.from_start'))}<small>${esc(
-        t('export.from_start_sub'),
-      )}</small></span><input class="tog" type="checkbox" data-k="fromStart"${cfg.fromStart ? ' checked' : ''}></label>` +
-      `<p class="exsum">${esc(summary())}</p><p class="exnote">${esc(t('export.note'))}</p>` +
-      `<button class="exgo" type="button" data-act="go">${IC.rec}<span>${esc(t('export.start'))}</span></button>`;
+    el.innerHTML = setupHtml();
   } else if (phase === 'run') {
+    const frames = !!job;
     el.innerHTML =
-      `<p class="exstat">${esc(t('export.recording'))}</p><div class="exbar"><i></i></div>` +
-      `<p class="exleft"></p><p class="exnote">${esc(t('export.keep_open'))}</p>` +
+      `<p class="exstat">${esc(t(frames ? 'export.rendering' : 'export.recording'))}</p><div class="exbar"><i></i></div>` +
+      `<p class="exleft"></p><p class="exnote">${esc(t(frames ? 'export.frames_keep' : 'export.keep_open'))}</p>` +
       `<button class="exsec" type="button" data-act="cancel">${esc(t('export.cancel'))}</button>`;
-  } else if (result) {
+  } else if (result?.kind === 'file') {
     const share = canShare(result.blob, result.name);
     el.innerHTML =
-      `<p class="exdone">${IC.check}<b>${esc(t('export.done'))}</b></p>` +
+      `<p class="exdone">${IC.check}<b>${esc(result.title)}</b></p>` +
       `<p class="exsum">${esc(result.name)} · ${esc(formatBytes(result.blob.size))}</p>` +
       `<button class="exgo" type="button" data-act="again">${IC.down}<span>${esc(t('export.download_again'))}</span></button>` +
       (share ? `<button class="exsec" type="button" data-act="share">${esc(t('export.share'))}</button>` : '') +
+      `<button class="exsec" type="button" data-act="new">${esc(t('export.new'))}</button>`;
+  } else if (result?.kind === 'folder') {
+    el.innerHTML =
+      `<p class="exdone">${IC.check}<b>${esc(t('export.done_folder'))}</b></p>` +
+      `<p class="exsum">${esc(result.name)} · ${esc(t('export.frames_n', { n: result.frames }))}</p>` +
       `<button class="exsec" type="button" data-act="new">${esc(t('export.new'))}</button>`;
   }
 }
@@ -134,10 +233,8 @@ function canShare(blob: Blob, name: string): boolean {
 }
 
 export function openExport(): void {
-  if (!canRecord()) {
-    toast(t('toast.rec_unsupported'));
-    return;
-  }
+  if (!canRecord()) cfg.mode = 1; // video kaydı yok: kare kare her tarayıcıda çalışır
+  cfg = clampSettings(cfg, maxFrameQ());
   if (quick) void stopQuick();
   if (phase === 'done') phase = 'setup';
   box().hidden = false;
@@ -152,6 +249,7 @@ function closeExport(): void {
 
 function restoreState(): void {
   S.exporting = false;
+  S.offline = false;
   if (prev) {
     if (S.res.q !== prev.q) {
       S.res.q = prev.q;
@@ -164,12 +262,20 @@ function restoreState(): void {
   invalidate();
 }
 
-function begin(): void {
+function applyExportRes(): void {
   prev = { q: S.res.q, playing: S.playing };
   if (cfg.q !== S.res.q) {
     S.res.q = cfg.q;
     applyRes();
   }
+}
+
+function begin(): void {
+  if (cfg.mode === 1) {
+    void beginFrames();
+    return;
+  }
+  applyExportRes();
   if (cfg.fromStart) {
     S.time = 0;
     S.timeW = 0;
@@ -190,6 +296,102 @@ function begin(): void {
   render();
 }
 
+/** Bilgi dosyası UTF-8 imiyle başlar: eski metin düzenleyiciler de Türkçe harfleri doğru gösterir. */
+const BOM = String.fromCharCode(0xfeff);
+
+async function writeTo(dir: FileSystemDirectoryHandle, name: string, blob: Blob): Promise<void> {
+  const fh = await dir.getFileHandle(name, { create: true });
+  const w = await fh.createWritable();
+  await w.write(blob);
+  await w.close();
+}
+
+/** Kare kare dışa aktarma: hedef seçilir (klasör izni tıklamayla birlikte istenmeli), sonra kareler çizilir. */
+async function beginFrames(): Promise<void> {
+  const [w, h] = resolutionFor(cfg.q, S.res.a);
+  const name = framesFolderName(new Date(), w, h, cfg.fps);
+  let dir: FileSystemDirectoryHandle | null = null;
+  const pick = toZip() ? null : dirPicker();
+  if (pick) {
+    try {
+      const root = await pick({ id: 'ilmek-frames', mode: 'readwrite' });
+      dir = await root.getDirectoryHandle(name, { create: true });
+    } catch (e) {
+      if (!(e instanceof DOMException && e.name === 'AbortError')) toast(t('export.folder_fail'), null, null, 5000);
+      return;
+    }
+  }
+  const zip = dir ? null : new ZipWriter();
+  const target = dir;
+  const write = target
+    ? (nm: string, b: Blob) => writeTo(target, nm, b)
+    : async (nm: string, b: Blob) => zip?.add(nm, new Uint8Array(await b.arrayBuffer()));
+  const me = (job = { cancel: false });
+  applyExportRes();
+  ui.updPlay();
+  phase = 'run';
+  render();
+  const start = performance.now();
+  let failed: string | null = null;
+  try {
+    const r = await renderFrames({
+      fps: cfg.fps,
+      sec: cfg.sec,
+      fromStart: cfg.fromStart,
+      audio: cfg.audio,
+      write,
+      cancelled: () => me.cancel,
+      progress: (i, n) => frameProgress(i, n, start),
+    });
+    if (!me.cancel) {
+      const info = [
+        t('export.info_title'),
+        t('export.info_res', { w: S.W, h: S.H }),
+        t('export.info_fps', { fps: cfg.fps }),
+        t('export.info_frames', { n: r.frames, last: frameName(r.frames - 1) }),
+        r.audioRate ? t('export.info_audio', { rate: r.audioRate }) : t('export.info_noaudio'),
+        '',
+        t('export.info_howto', { fps: cfg.fps }),
+        '',
+      ].join('\r\n');
+      await write(t('export.info_file'), new Blob([BOM + info], { type: 'text/plain;charset=utf-8' }));
+      if (zip) {
+        const blob = zip.finish();
+        const file = name + '.zip';
+        result = { kind: 'file', blob, name: file, title: t('export.done_zip') };
+        saveFile(file, blob);
+      } else result = { kind: 'folder', name, frames: r.frames };
+    }
+  } catch (e) {
+    failed = e instanceof Error && e.message === 'zip-size' ? t('export.zip_big') : t('export.frames_fail');
+  }
+  job = null;
+  restoreState();
+  if (me.cancel || failed) {
+    phase = 'setup';
+    render();
+    if (failed) toast(failed, null, null, 6000);
+    else if (dir) toast(t('export.cancel_partial'), null, null, 5000);
+    return;
+  }
+  phase = 'done';
+  if (box().hidden) toast(t('export.done_frames_toast'), null, null, 6000);
+  render();
+}
+
+function frameProgress(i: number, n: number, start: number): void {
+  const bar = box().querySelector<HTMLElement>('.exbar i');
+  if (bar) bar.style.width = ((i / n) * 100).toFixed(1) + '%';
+  const l = box().querySelector<HTMLElement>('.exleft');
+  if (!l) return;
+  const el = (performance.now() - start) / 1000;
+  const left = i > 2 ? Math.ceil((el / i) * (n - i)) : null;
+  l.textContent = t('export.frame_of', { i, n }) + (left !== null ? ' · ' + t('export.eta', { t: fmtDur(left) }) : '');
+}
+
+const fmtDur = (s: number): string =>
+  s >= 60 ? t('export.min_sec', { m: Math.floor(s / 60), s: s % 60 }) : t('export.sec', { n: s });
+
 async function finish(): Promise<void> {
   const c = cap;
   if (!c) return;
@@ -197,7 +399,7 @@ async function finish(): Promise<void> {
   const name = exportFileName(new Date(), c.ext, S.W, S.H, cfg.sec);
   const blob = await c.stop();
   restoreState();
-  result = { blob, name };
+  result = { kind: 'file', blob, name, title: t('export.done') };
   saveFile(name, blob); // doğrudan teslim
   phase = 'done';
   if (box().hidden) toast(t('export.done_toast', { name }), null, null, 6000);
@@ -205,6 +407,10 @@ async function finish(): Promise<void> {
 }
 
 function cancel(reason?: string): void {
+  if (job) {
+    job.cancel = true; // çizici döngüyü bitirir, beginFrames toparlar
+    return;
+  }
   cap?.cancel();
   cap = null;
   restoreState();
@@ -254,7 +460,7 @@ export function toggleQuickRec(): void {
     void stopQuick();
     return;
   }
-  if (cap) return;
+  if (cap || job) return;
   const c = startCapture(glc(), { fps: 30, bitrate: videoBitrate(S.W, S.H, 30, true), audio: true });
   if (!c) {
     toast(t(canRecord() ? 'toast.rec_fail' : 'toast.rec_unsupported'));
@@ -286,12 +492,13 @@ export function initExport(): void {
     if (tg === el) return closeExport();
     const sb = tg.closest<HTMLElement>('.seg button[data-v]');
     if (sb && phase === 'setup') {
-      const k = sb.parentElement?.dataset.k as keyof ExportSettings | undefined;
+      const k = sb.parentElement?.dataset.k;
       const v = Number(sb.dataset.v);
       if (k === 'hq') cfg.hq = v === 1;
+      else if (k === 'mode') cfg.mode = v === 1 ? 1 : 0;
+      else if (k === 'dest') cfg.dest = v === 1 ? 1 : 0;
       else if (k === 'sec' || k === 'q' || k === 'fps') cfg[k] = v;
-      cfg = clampSettings(cfg);
-      LS.set(KEYS.export, JSON.stringify(cfg));
+      save();
       render();
       return;
     }
@@ -299,8 +506,8 @@ export function initExport(): void {
     if (act === 'close') closeExport();
     else if (act === 'go') begin();
     else if (act === 'cancel') cancel();
-    else if (act === 'again' && result) saveFile(result.name, result.blob);
-    else if (act === 'share' && result) {
+    else if (act === 'again' && result?.kind === 'file') saveFile(result.name, result.blob);
+    else if (act === 'share' && result?.kind === 'file') {
       const f = new File([result.blob], result.name, { type: result.blob.type });
       void navigator.share({ files: [f] }).catch(() => {});
     } else if (act === 'new') {
@@ -313,12 +520,12 @@ export function initExport(): void {
     const k = c.dataset.k;
     if (k === 'audio' || k === 'fromStart') {
       cfg[k] = c.checked;
-      LS.set(KEYS.export, JSON.stringify(cfg));
+      save();
       render();
     }
   });
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden && cap) cancel(t('export.cancel_hidden'));
+    if (document.hidden && cap) cancel(t('export.cancel_hidden')); // kare kare çizim arka planda da sürer
   });
   addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && !box().hidden) closeExport();

@@ -271,6 +271,26 @@
     "cam_slitscan": {
       "name": "Kamera Zaman Yarığı",
       "desc": "Her satır biraz daha geçmişten: kendini kıvır"
+    },
+    "fireworks_show": {
+      "name": "Havai Fişek Gösterisi",
+      "desc": "Yükselen izli roketler tepede renkli kıvılcımlara patlar (alt yayıcı)"
+    },
+    "comets": {
+      "name": "Kuyruklu Yıldızlar",
+      "desc": "Uzun ışık izleri ve arkasında toz bırakan, türbülanslı yıldızlar"
+    },
+    "flow_lines": {
+      "name": "Akış Çizgileri",
+      "desc": "Binlerce parçacığın izleriyle çizilen kıvrımlı akış alanı"
+    },
+    "spark_rain": {
+      "name": "Kıvılcım Yağmuru",
+      "desc": "Zemine çarpıp seken, kor bırakan taşlama kıvılcımları"
+    },
+    "band_react": {
+      "name": "Frekansa Tepki",
+      "desc": "Bas vuruşları şekli büyütür, tizler döndürür; spektrum halkası aynı sesi dinler"
     }
   },
   "viewer": {
@@ -332,7 +352,8 @@
     "touch_x": "Dokunma X",
     "touch_y": "Dokunma Y",
     "audio": "Ses seviyesi",
-    "ramp": "Zaman rampası"
+    "ramp": "Zaman rampası",
+    "band": "Bas, orta, tiz…"
   },
   "panel": {
     "add_after": "Sonrasına modül ekle",
@@ -414,7 +435,9 @@
     "alan": "Alanlar",
     "cizim": "Çizim",
     "sekilcek": "Şekle çek",
-    "adimlar": "Adımlar"
+    "adimlar": "Adımlar",
+    "iz": "İzler",
+    "alt": "Alt yayıcı"
   },
   "shared": {
     "p": {
@@ -666,7 +689,22 @@
         "hedef": "Çekim gücü",
         "hboy": "Şekil boyutu",
         "hesik": "Şekil eşiği",
-        "hgirdap": "Girdap"
+        "hgirdap": "Girdap",
+        "iz": "İz bırak",
+        "izuzun": "İz uzunluğu (nokta)",
+        "izaralik": "Nokta aralığı (kare)",
+        "izkal": "İz kalınlığı",
+        "izsol": "Kuyrukta solma",
+        "izsiv": "Sivrilme",
+        "altmod": "Alt parçacık",
+        "altadet": "Ana başına sayı",
+        "altoran": "Oran (/sn)",
+        "althiz": "Hız",
+        "altmiras": "Hız mirası",
+        "altomur": "Ömür (sn)",
+        "altboyut": "Boyut çarpanı",
+        "altrenkmod": "Renk",
+        "altrenk": "Alt renk"
       },
       "o": {
         "yayici": ["Nokta", "Küre", "Kutu", "Halka", "Çizgi", "Görüntü"],
@@ -682,14 +720,22 @@
           "Palet ömür boyunca",
           "Görüntüden"
         ],
-        "sayi": ["4 bin", "16 bin", "65 bin", "262 bin"]
+        "sayi": ["4 bin", "16 bin", "65 bin", "262 bin"],
+        "altmod": ["Kapalı", "Yol boyunca", "Ölünce patlar", "Doğunca saçılır"],
+        "altadet": ["1", "4", "16", "64", "144"],
+        "altrenkmod": ["Ana parçacıkla aynı", "Rastgele", "Tek renk"]
       },
       "h": {
         "esik": "Görüntü yayıcıda yalnızca bu parlaklığın üstündeki yerlerden parçacık doğar.",
         "onisit": "Açılışta simülasyonu önceden çalıştırır; sahne dolu başlar.",
         "turb": "Kıvrımlı akış alanı (curl gürültüsü).",
         "sayi": "Aynı anda yaşayabilecek en çok parçacık. Mobilde düşük tut.",
-        "hedef": "Üçüncü girişe bağlanan görüntünün (ör. Yazı) şekline parçacıkları çeker. 0 kapalı; bir Zaman ya da LFO modülüyle canlandır."
+        "hedef": "Üçüncü girişe bağlanan görüntünün (ör. Yazı) şekline parçacıkları çeker. 0 kapalı; bir Zaman ya da LFO modülüyle canlandır.",
+        "iz": "Her parçacık son konumlarından geçen bir şerit çizer. Uzun iz ve çok parçacık GPU'yu yorar; mobilde kısa tut.",
+        "izaralik": "Büyük değer aynı nokta sayısıyla daha uzun (ama daha köşeli) iz verir.",
+        "altmod": "Her ana parçacık kendi küçük parçacıklarını üretir: kıvılcım, duman izi, havai fişek patlaması.",
+        "altadet": "Ana parçacık başına ayrılan alt parçacık yuvası. Parçacık sınırı yüksekse otomatik azaltılır.",
+        "altmiras": "Alt parçacığın, ana parçacığın hızından aldığı pay."
       },
       "act": {
         "sifirla": "Simülasyonu sıfırla"
@@ -1191,7 +1237,7 @@
     },
     "spektrum": {
       "name": "Spektrum",
-      "desc": "Çalan sesin frekanslarını çubuk, ayna, daire ya da dalga çizgisi olarak çizer. Ses modülüyle çalışır.",
+      "desc": "Sesin frekanslarını çubuk, ayna, daire ya da dalga çizgisi olarak çizer. Girişine bir Ses modülü bağlarsan yalnızca onu dinler; bağlamazsan en son başlayan sesi.",
       "p": {
         "mod": "Görünüm",
         "adet": "Çubuk sayısı",
@@ -1204,7 +1250,8 @@
       },
       "o": {
         "mod": ["Çubuklar", "Ayna çubuklar", "Daire", "Dalga çizgisi"]
-      }
+      },
+      "in": ["Ses modülü"]
     },
     "tepkime": {
       "name": "Tepkime-Yayılım",
@@ -1475,6 +1522,43 @@
       "h": {
         "kay": "Adımlar arasında yumuşak geçiş."
       }
+    },
+    "frekans": {
+      "name": "Frekans",
+      "desc": "Sesin seçtiğin frekans aralığını (bas, orta, tiz…) 0–1 sayıya çevirir: sürekli seviye ya da vuruş darbesi. Çıkışını boyut, konum, renk gibi herhangi bir ayara bağla.",
+      "in": ["Ses modülü"],
+      "p": {
+        "bant": "Bant",
+        "alt": "Alt sınır (Hz)",
+        "ust": "Üst sınır (Hz)",
+        "mod": "Çıkış",
+        "kaz": "Kazanç",
+        "esik": "Eşik",
+        "atak": "Yükselme (sn)",
+        "birak": "Bırakma (sn)",
+        "hass": "Hassasiyet",
+        "son": "Sönme (sn)"
+      },
+      "o": {
+        "bant": [
+          "Alt bas 20–60 Hz",
+          "Bas 60–250 Hz",
+          "Alt orta 250–500 Hz",
+          "Orta 0,5–2 kHz",
+          "Üst orta 2–4 kHz",
+          "Parlaklık 4–6 kHz",
+          "Tiz 6–16 kHz",
+          "Özel"
+        ],
+        "mod": ["Seviye", "Vuruş"]
+      },
+      "h": {
+        "mod": "Seviye: bandın sürekli gücü. Vuruş: banttaki ani yükselişlerde 1'e sıçrayıp sönen darbe (davul, bas vuruşu).",
+        "esik": "Bu seviyenin altı 0 sayılır; sessiz anlardaki gürültüyü bastırır.",
+        "atak": "Değerin yükselirken ne kadar hızlı tepki verdiği. 0 anında.",
+        "birak": "Değerin inerken ne kadar yavaş söndüğü.",
+        "hass": "Yüksek değer daha küçük vuruşları da yakalar."
+      }
     }
   },
   "export": {
@@ -1505,11 +1589,44 @@
     "download_again": "Tekrar indir",
     "share": "Paylaş",
     "new": "Yeni dışa aktarma",
-    "cancel_hidden": "Dışa aktarma iptal edildi: sekme arka plana geçti."
+    "cancel_hidden": "Dışa aktarma iptal edildi: sekme arka plana geçti.",
+    "mode_video": "Video (gerçek zamanlı)",
+    "mode_frames": "Kare kare · kayıpsız",
+    "audio_wav": "Sesi WAV olarak ekle",
+    "audio_wav_on": "Müzik ayrı bir WAV dosyasına yazılır; sese tepki veren modüller her karede doğru çalışır",
+    "audio_wav_none": "Ses modülünde çalan bir müzik dosyası yok; eklenecek ses yok",
+    "dest": "Hedef",
+    "dest_folder": "Klasöre yaz",
+    "dest_zip": "ZIP indir",
+    "frames_summary": "{w}×{h} · {fps} fps · {n} kare · ~{size} · PNG",
+    "frames_note": "Her kare sabit zaman adımıyla tek tek çizilir: gerçek zamandan yavaş sürebilir ama sonuç takılmasız ve kayıpsızdır. Kurgu programlarına görüntü dizisi olarak alınır.",
+    "zip_big": "Uyarı: ZIP 4 GB sınırını aşabilir; süreyi ya da çözünürlüğü düşür veya klasöre yaz.",
+    "start_frames": "Kareleri çiz ve kaydet",
+    "rendering": "Kareler çiziliyor…",
+    "frames_keep": "Sekme arka planda da çalışmaya devam eder; yalnızca kapatma.",
+    "done_folder": "Kareler klasöre yazıldı",
+    "frames_n": "{n} kare",
+    "done_zip": "ZIP indirildi",
+    "folder_fail": "Klasöre yazma izni alınamadı.",
+    "frames_fail": "Kare kare dışa aktarma başarısız oldu.",
+    "cancel_partial": "İptal edildi; o ana kadar yazılan kareler klasörde duruyor.",
+    "done_frames_toast": "Kare kare dışa aktarma bitti.",
+    "frame_of": "Kare {i} / {n}",
+    "eta": "~{t} kaldı",
+    "min_sec": "{m} dk {s} sn",
+    "info_title": "ilmek — kare kare dışa aktarma",
+    "info_res": "Çözünürlük: {w}×{h}",
+    "info_fps": "Kare hızı: {fps} fps",
+    "info_frames": "Kareler: kare_00000.png … {last} ({n} kare)",
+    "info_audio": "Ses: ses.wav ({rate} Hz, görüntüyle aynı süre)",
+    "info_noaudio": "Ses: yok",
+    "info_howto": "Kurgu programında \"görüntü dizisi\" (image sequence) olarak içe aktar ve kare hızını {fps} yap. Sesi aynı başlangıca hizala.",
+    "info_file": "bilgi.txt"
   },
   "hint": {
     "audio": "Ses dosyası seç ya da mikrofonu başlat, sonra çıkışını bir ayara bağla.",
-    "spectrum": "Spektrum, çalan Ses modülünü dinler. Projeye bir Ses modülü ekleyip başlat."
+    "spectrum": "Spektrum, girişine bağlı Ses modülünü dinler (bağlı değilse en son başlayan sesi). Projeye bir Ses modülü ekleyip başlat.",
+    "band": "Girişine bir Ses modülü bağla (bağlamazsan en son başlayan sesi dinler); çıkışını canlandırmak istediğin ayara bağla."
   },
   "out": {
     "title": "ilmek · çıkış",

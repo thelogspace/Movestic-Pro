@@ -1,4 +1,4 @@
-import type { GraphNode, NodeDef, Params, Runtime } from '../../core/types';
+import type { GraphNode, NodeDef, Params, Runtime, Target } from '../../core/types';
 import { gl, caps, QUAD, EMPTY } from '../../core/gl/context';
 import { progCustom, u1, u3, u3v, ui, type Program } from '../../core/gl/program';
 import { VSQ } from '../../core/gl/glsl-common';
@@ -13,15 +13,36 @@ import { A, B, C, Grp, I, N, S } from '../../graph/params';
 import { P, inTex, sel, tgt } from '../../graph/evaluate';
 import { local } from '../../graph/local-state';
 import { cameraParams, drawSprites, setCamera } from '../../shared/sprites/sprite-draw';
-import { RENDER_FS, RENDER_VS, UPDATE_FS } from './particle-shaders';
+import { RENDER_FS, RENDER_VS, SUB_FS, TRAIL_REC_FS, TRAIL_VS, UPDATE_FS } from './particle-shaders';
 
 /** Durum dokusu kenarı: 64² = 4K … 512² = 262K parçacık. */
 export const SIM_SIZES = [64, 128, 256, 512] as const;
+/** Ana parçacık başına alt parçacık yuvası: kenar (1, 2, 4, 8, 12) → 1, 4, 16, 64, 144. */
+export const SUB_EDGES = [1, 2, 4, 8, 12] as const;
 const MAX_PRERUN_STEPS = 60;
+
+/** Alt doku kenarı: ana kenar × alt kenar, cihaz sınırına kırpılır. Saf fonksiyon. */
+export function subEdge(size: number, want: number, max: number): number {
+  return Math.max(1, Math.min(want, Math.floor(max / size)));
+}
 
 interface Buffers {
   tex: WebGLTexture[];
   fb: WebGLFramebuffer;
+}
+interface Sub {
+  k: number;
+  size: number;
+  buf: [Buffers, Buffers];
+  cur: number;
+}
+interface Trail {
+  tex: WebGLTexture;
+  fb: WebGLFramebuffer;
+  layers: number;
+  head: number;
+  filled: number;
+  tick: number;
 }
 interface Sim {
   size: number;
@@ -34,6 +55,8 @@ interface Sim {
   fired: boolean;
   frame: number;
   prev: [number, number, number];
+  sub: Sub | null;
+  trail: Trail | null;
 }
 interface PState {
   sim: Sim | null;
@@ -67,12 +90,29 @@ function makeBuffers(size: number): Buffers {
   return { tex, fb };
 }
 
+function freeBuffers(b: Buffers): void {
+  b.tex.forEach((x) => gl.deleteTexture(x));
+  gl.deleteFramebuffer(b.fb);
+}
+
+function freeSub(s: Sim): void {
+  if (s.sub) s.sub.buf.forEach(freeBuffers);
+  s.sub = null;
+}
+
+function freeTrail(s: Sim): void {
+  if (s.trail) {
+    gl.deleteTexture(s.trail.tex);
+    gl.deleteFramebuffer(s.trail.fb);
+  }
+  s.trail = null;
+}
+
 function freeSim(s: Sim | null): void {
   if (!s) return;
-  for (const b of s.buf) {
-    b.tex.forEach((x) => gl.deleteTexture(x));
-    gl.deleteFramebuffer(b.fb);
-  }
+  s.buf.forEach(freeBuffers);
+  freeSub(s);
+  freeTrail(s);
 }
 
 function newSim(size: number, n: GraphNode): Sim {
@@ -87,7 +127,39 @@ function newSim(size: number, n: GraphNode): Sim {
     fired: false,
     frame: 0,
     prev: emitterPos(n),
+    sub: null,
+    trail: null,
   };
+}
+
+function makeTrail(size: number, layers: number): Trail {
+  const internal = caps.stateInternal;
+  const tex = gl.createTexture();
+  const fb = gl.createFramebuffer();
+  if (internal === null || !tex || !fb) throw new Error(t('err.no_float'));
+  gl.bindTexture(gl.TEXTURE_2D_ARRAY, tex);
+  gl.texImage3D(gl.TEXTURE_2D_ARRAY, 0, internal, size, size, layers, 0, gl.RGBA, caps.stateType, null);
+  gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.bindTexture(gl.TEXTURE_2D_ARRAY, null);
+  return { tex, fb, layers, head: layers - 1, filled: 0, tick: 0 };
+}
+
+/** Alt doku kenarı üst sınırı (cihaz; mobilde düşük). */
+let maxSub = 0;
+
+/** İz ve alt yayıcı ayarlarına göre ek tamponları kurar / bırakır. */
+function syncExtras(s: Sim, n: GraphNode): void {
+  const layers = sel(n, 'iz') ? Math.round(P(n, 'izuzun')) - 1 : 0;
+  if (!layers || (s.trail && s.trail.layers !== layers)) freeTrail(s);
+  if (layers > 0 && !s.trail) s.trail = makeTrail(s.size, layers);
+  const mode = sel(n, 'altmod');
+  maxSub ||= Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE) as number, COARSE ? 512 : 1024);
+  const k = mode ? subEdge(s.size, SUB_EDGES[sel(n, 'altadet')] ?? 4, maxSub) : 0;
+  if (!k || (s.sub && s.sub.k !== k)) freeSub(s);
+  if (k && !s.sub) s.sub = { k, size: s.size * k, buf: [makeBuffers(s.size * k), makeBuffers(s.size * k)], cur: 0 };
 }
 
 function emitterPos(n: GraphNode): [number, number, number] {
@@ -100,12 +172,59 @@ const updateProg = (): Program =>
     () => VSQ,
     () => UPDATE_FS,
   );
+const subProg = (): Program =>
+  progCustom(
+    '_psub',
+    () => VSQ,
+    () => SUB_FS,
+  );
+const recProg = (): Program =>
+  progCustom(
+    '_ptrec',
+    () => VSQ,
+    () => TRAIL_REC_FS,
+  );
 const renderProg = (): Program =>
   progCustom(
     '_prender',
     () => RENDER_VS,
     () => RENDER_FS,
   );
+const trailProg = (): Program =>
+  progCustom(
+    '_ptrail',
+    () => TRAIL_VS,
+    () => RENDER_FS,
+  );
+
+function bindTex(unit: number, tex: WebGLTexture | null | undefined, target: number = gl.TEXTURE_2D): void {
+  gl.activeTexture(gl.TEXTURE0 + unit);
+  gl.bindTexture(target, tex ?? null);
+}
+
+/** Ana ve alt parçacıkların ortak kuvvet uniform'ları. */
+function setPhysics(pg: Program, n: GraphNode, dt: number, time: number): void {
+  u1(pg, 'uDt', dt);
+  u1(pg, 'uTime', time);
+  u3v(pg, 'uEmPos', emitterPos(n));
+  u3(pg, 'uGravity', 0, -P(n, 'yercek'), 0);
+  u3(pg, 'uWind', P(n, 'ruzx'), P(n, 'ruzy'), 0);
+  u1(pg, 'uDrag', P(n, 'surt'));
+  u1(pg, 'uTurb', P(n, 'turb'));
+  u1(pg, 'uTurbScale', P(n, 'turbolc'));
+  u1(pg, 'uTurbSpeed', P(n, 'turbhiz'));
+  u1(pg, 'uVortex', P(n, 'girdap'));
+  u1(pg, 'uAttract', P(n, 'cekim'));
+  u3(pg, 'uAttractPos', P(n, 'cx'), P(n, 'cy'), 0);
+  u1(pg, 'uFloor', sel(n, 'zemin'));
+  u1(pg, 'uFloorY', P(n, 'zeminy'));
+  u1(pg, 'uBounce', P(n, 'sekme'));
+}
+
+function seed(pg: Program, v: number): void {
+  const l = pg.loc('uSeed');
+  if (l) gl.uniform1ui(l, v >>> 0);
+}
 
 /** Bir simülasyon adımı: doğum sayısını hesaplar, güncelleme geçişini çalıştırır, tamponları değiştirir. */
 function step(s: Sim, n: GraphNode, dt: number, img: WebGLTexture | null, target: WebGLTexture | null): void {
@@ -133,19 +252,14 @@ function step(s: Sim, n: GraphNode, dt: number, img: WebGLTexture | null, target
   gl.bindFramebuffer(gl.FRAMEBUFFER, dst.fb);
   gl.viewport(0, 0, s.size, s.size);
   gl.useProgram(pg.p);
-  src.tex.forEach((tx, i) => {
-    gl.activeTexture(gl.TEXTURE0 + i);
-    gl.bindTexture(gl.TEXTURE_2D, tx);
-  });
+  src.tex.forEach((tx, i) => bindTex(i, tx));
   ui(pg, 'uA', 0);
   ui(pg, 'uB', 1);
   ui(pg, 'uC', 2);
-  gl.activeTexture(gl.TEXTURE3);
-  gl.bindTexture(gl.TEXTURE_2D, img ?? EMPTY);
+  bindTex(3, img ?? EMPTY);
   ui(pg, 'uImg', 3);
   u1(pg, 'uHasImg', img ? 1 : 0);
-  gl.activeTexture(gl.TEXTURE4);
-  gl.bindTexture(gl.TEXTURE_2D, target ?? EMPTY);
+  bindTex(4, target ?? EMPTY);
   ui(pg, 'uTgt', 4);
   u1(pg, 'uHasTgt', target ? 1 : 0);
   u1(pg, 'uTgtK', P(n, 'hedef'));
@@ -156,17 +270,14 @@ function step(s: Sim, n: GraphNode, dt: number, img: WebGLTexture | null, target
   ui(pg, 'uTotal', total);
   ui(pg, 'uSpawnStart', s.head);
   ui(pg, 'uSpawnCount', spawn);
-  const l = pg.loc('uSeed');
-  if (l) gl.uniform1ui(l, (s.frame++ * 7919 + Math.round(P(n, 'tohum') * 1013)) >>> 0);
-  u1(pg, 'uDt', dt);
-  u1(pg, 'uTime', s.time);
+  seed(pg, s.frame++ * 7919 + Math.round(P(n, 'tohum') * 1013));
+  setPhysics(pg, n, dt, s.time);
   u1(pg, 'uImgTh', P(n, 'esik'));
   u1(pg, 'uAspect', STATE.W / STATE.H);
   const em = sel(n, 'yayici');
   ui(pg, 'uEmType', em === 5 && !img ? 1 : em);
   ui(pg, 'uDirType', sel(n, 'yon'));
   const cur = emitterPos(n);
-  u3v(pg, 'uEmPos', cur);
   u3v(pg, 'uEmPrev', s.prev);
   s.prev = cur;
   const ya = P(n, 'yaci') * DEG;
@@ -178,23 +289,61 @@ function step(s: Sim, n: GraphNode, dt: number, img: WebGLTexture | null, target
   u1(pg, 'uSpeedRand', P(n, 'hizrast'));
   u1(pg, 'uLife', P(n, 'omur'));
   u1(pg, 'uLifeRand', P(n, 'omurrast'));
-  u3(pg, 'uGravity', 0, -P(n, 'yercek'), 0);
-  u3(pg, 'uWind', P(n, 'ruzx'), P(n, 'ruzy'), 0);
-  u1(pg, 'uDrag', P(n, 'surt'));
-  u1(pg, 'uTurb', P(n, 'turb'));
-  u1(pg, 'uTurbScale', P(n, 'turbolc'));
-  u1(pg, 'uTurbSpeed', P(n, 'turbhiz'));
-  u1(pg, 'uVortex', P(n, 'girdap'));
-  u1(pg, 'uAttract', P(n, 'cekim'));
-  u3(pg, 'uAttractPos', P(n, 'cx'), P(n, 'cy'), 0);
-  u1(pg, 'uFloor', sel(n, 'zemin'));
-  u1(pg, 'uFloorY', P(n, 'zeminy'));
-  u1(pg, 'uBounce', P(n, 'sekme'));
   gl.bindVertexArray(QUAD);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
   s.head = (s.head + spawn) % total;
   s.time += dt;
   s.cur = 1 - s.cur;
+  if (s.sub) subStep(s, s.sub, n, dt);
+  if (s.trail && s.trail.tick++ % Math.max(1, Math.round(P(n, 'izaralik'))) === 0) recordTrail(s, s.trail);
+}
+
+/** Alt parçacıklar: ana durumun yeni ve önceki hâline bakarak doğar, aynı kuvvetlerle hareket eder. */
+function subStep(s: Sim, sub: Sub, n: GraphNode, dt: number): void {
+  const src = sub.buf[sub.cur] as Buffers;
+  const dst = sub.buf[1 - sub.cur] as Buffers;
+  const par = s.buf[s.cur] as Buffers;
+  const prv = s.buf[1 - s.cur] as Buffers;
+  const pg = subProg();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, dst.fb);
+  gl.viewport(0, 0, sub.size, sub.size);
+  gl.useProgram(pg.p);
+  src.tex.forEach((tx, i) => bindTex(i, tx));
+  par.tex.forEach((tx, i) => bindTex(3 + i, tx));
+  bindTex(6, prv.tex[0]);
+  bindTex(7, prv.tex[1]);
+  ['uA', 'uB', 'uC', 'uPA', 'uPB', 'uPC', 'uQA', 'uQB'].forEach((k, i) => ui(pg, k, i));
+  ui(pg, 'uK', sub.k);
+  ui(pg, 'uMode', sel(n, 'altmod'));
+  seed(pg, s.frame * 2654435761 + 97);
+  setPhysics(pg, n, dt, s.time);
+  u1(pg, 'uRate', P(n, 'altoran'));
+  u1(pg, 'uSubSpeed', P(n, 'althiz'));
+  u1(pg, 'uInherit', P(n, 'altmiras'));
+  u1(pg, 'uSubLife', P(n, 'altomur'));
+  u1(pg, 'uColSeed', sel(n, 'altrenkmod') === 0 ? 1 : 0);
+  gl.bindVertexArray(QUAD);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  sub.cur = 1 - sub.cur;
+}
+
+/** Şimdiki konumları iz halka tamponunun sıradaki katmanına yazar. */
+function recordTrail(s: Sim, tr: Trail): void {
+  tr.head = (tr.head + 1) % tr.layers;
+  const pg = recProg();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, tr.fb);
+  gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, tr.tex, 0, tr.head);
+  gl.viewport(0, 0, s.size, s.size);
+  gl.useProgram(pg.p);
+  const cur = s.buf[s.cur] as Buffers;
+  bindTex(0, cur.tex[0]);
+  bindTex(1, cur.tex[1]);
+  ui(pg, 'uA', 0);
+  ui(pg, 'uB', 1);
+  u1(pg, 'uSimTime', s.time);
+  gl.bindVertexArray(QUAD);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  tr.filled = Math.min(tr.filled + 1, tr.layers);
 }
 
 const PAL = new Float32Array(15);
@@ -202,6 +351,73 @@ const is =
   (k: string, ...v: number[]) =>
   (p: Params) =>
     v.includes(Number(p[k]));
+const on = (k: string) => (p: Params) => Number(p[k]) > 0;
+
+/** getParticle için görünüm uniform'ları (ana ya da alt durum). */
+function setLook(pg: Program, n: GraphNode, buf: Buffers, size: number, sizeMul: number, solid: string | null): void {
+  buf.tex.forEach((tx, i) => bindTex(i, tx));
+  ui(pg, 'uA', 0);
+  ui(pg, 'uB', 1);
+  ui(pg, 'uC', 2);
+  ui(pg, 'uS', size);
+  u1(pg, 'uSize', P(n, 'boyut') * 0.002 * sizeMul);
+  u1(pg, 'uSizeRand', P(n, 'boyutrast'));
+  u1(pg, 'uOpacity', P(n, 'opak'));
+  ui(pg, 'uSizeLife', sel(n, 'boyutomur'));
+  ui(pg, 'uOpLife', sel(n, 'opakomur'));
+  ui(pg, 'uColMode', solid ? 0 : sel(n, 'renkmod'));
+  u3v(pg, 'uC1', rgb(solid ?? n.p.renk1));
+  u3v(pg, 'uC2', rgb(n.p.renk2));
+  const pl = pg.loc('uPal');
+  if (pl) gl.uniform3fv(pl, paletteInto(PAL, sel(n, 'palet')));
+}
+
+/** Katmanlar: izler → alt parçacıklar → ana parçacıklar (ilk çizim hedefi temizler). */
+function render(s: Sim, n: GraphNode, tg: Target, sprite: WebGLTexture | null): void {
+  const additive = sel(n, 'karisim') === 0;
+  const mb = P(n, 'hb') * 0.08;
+  const cur = s.buf[s.cur] as Buffers;
+  let clear = true;
+  const tr = s.trail;
+  if (tr && tr.filled > 0) {
+    const pg = trailProg();
+    gl.useProgram(pg.p);
+    setLook(pg, n, cur, s.size, 1, null);
+    setCamera(pg, n, tg, 0);
+    bindTex(5, tr.tex, gl.TEXTURE_2D_ARRAY);
+    ui(pg, 'uH', 5);
+    ui(pg, 'uSeg', tr.layers);
+    ui(pg, 'uHead', tr.head);
+    ui(pg, 'uFilled', tr.filled);
+    ui(pg, 'uLayers', tr.layers);
+    u1(pg, 'uSimTime', s.time);
+    u1(pg, 'uTrailW', P(n, 'izkal'));
+    u1(pg, 'uFade', P(n, 'izsol'));
+    u1(pg, 'uTaper', P(n, 'izsiv'));
+    drawSprites(pg, tg, s.size * s.size * tr.layers, 8, additive, null, clear);
+    bindTex(5, null, gl.TEXTURE_2D_ARRAY);
+    clear = false;
+  }
+  const pg = renderProg();
+  gl.useProgram(pg.p);
+  const sub = s.sub;
+  if (sub) {
+    setLook(
+      pg,
+      n,
+      sub.buf[sub.cur] as Buffers,
+      sub.size,
+      P(n, 'altboyut'),
+      sel(n, 'altrenkmod') === 2 ? String(n.p.altrenk ?? '#ffffff') : null,
+    );
+    setCamera(pg, n, tg, mb);
+    drawSprites(pg, tg, sub.size * sub.size, sel(n, 'sekil'), additive, sprite, clear);
+    clear = false;
+  }
+  setLook(pg, n, cur, s.size, 1, null);
+  setCamera(pg, n, tg, mb);
+  drawSprites(pg, tg, s.size * s.size, sel(n, 'sekil'), additive, sprite, clear);
+}
 
 export const particles: NodeDef = {
   key: 'parcacik',
@@ -264,6 +480,23 @@ export const particles: NodeDef = {
     N('hboy', 0.1, 3, 1, 0.01, (p) => Number(p.hedef) > 0),
     N('hesik', 0, 1, 0.2, 0.01, (p) => Number(p.hedef) > 0),
     N('hgirdap', -3, 3, 0, 0.01, (p) => Number(p.hedef) > 0),
+    Grp('iz'),
+    B('iz'),
+    N('izuzun', 3, COARSE ? 16 : 32, 12, 1, on('iz')),
+    N('izaralik', 1, 6, 1, 1, on('iz')),
+    N('izkal', 0.1, 3, 0.7, 0.05, on('iz')),
+    N('izsol', 0, 1, 1, 0.01, on('iz')),
+    N('izsiv', 0, 1, 0.8, 0.01, on('iz')),
+    Grp('alt'),
+    S('altmod', 4),
+    S('altadet', SUB_EDGES.length, 2, on('altmod')),
+    N('altoran', 0, 60, 12, 0.5, is('altmod', 1)),
+    N('althiz', 0, 5, 0.6, 0.01, on('altmod')),
+    N('altmiras', 0, 1, 0.25, 0.01, on('altmod')),
+    N('altomur', 0.1, 8, 1.2, 0.05, on('altmod')),
+    N('altboyut', 0.05, 3, 0.5, 0.01, on('altmod')),
+    S('altrenkmod', 3, 0, on('altmod')),
+    C('altrenk', '#ffffff', (p) => Number(p.altmod) > 0 && Number(p.altrenkmod) === 2),
     Grp('sim', true),
     S('sayi', 4, COARSE ? 1 : 2),
     N('onisit', 0, 4, 1, 0.1),
@@ -284,36 +517,15 @@ export const particles: NodeDef = {
       st.reset = false;
       const sim = newSim(size, n);
       st.sim = sim;
+      syncExtras(sim, n);
       const pre = Math.min(Math.round(P(n, 'onisit') * 30), MAX_PRERUN_STEPS);
       for (let i = 0; i < pre; i++) step(sim, n, 1 / 30, img, target);
     }
     const sim = st.sim;
+    syncExtras(sim, n);
     if (STATE.playing && STATE.dt > 0) step(sim, n, STATE.dt, img, target);
-
     const tg = tgt(rt, 'o');
-    const pg = renderProg();
-    gl.useProgram(pg.p);
-    const cur = sim.buf[sim.cur] as Buffers;
-    cur.tex.forEach((tx, i) => {
-      gl.activeTexture(gl.TEXTURE0 + i);
-      gl.bindTexture(gl.TEXTURE_2D, tx);
-    });
-    ui(pg, 'uA', 0);
-    ui(pg, 'uB', 1);
-    ui(pg, 'uC', 2);
-    ui(pg, 'uS', sim.size);
-    u1(pg, 'uSize', P(n, 'boyut') * 0.002);
-    u1(pg, 'uSizeRand', P(n, 'boyutrast'));
-    u1(pg, 'uOpacity', P(n, 'opak'));
-    ui(pg, 'uSizeLife', sel(n, 'boyutomur'));
-    ui(pg, 'uOpLife', sel(n, 'opakomur'));
-    ui(pg, 'uColMode', sel(n, 'renkmod'));
-    u3v(pg, 'uC1', rgb(n.p.renk1));
-    u3v(pg, 'uC2', rgb(n.p.renk2));
-    const pl = pg.loc('uPal');
-    if (pl) gl.uniform3fv(pl, paletteInto(PAL, sel(n, 'palet')));
-    setCamera(pg, n, tg, P(n, 'hb') * 0.08);
-    drawSprites(pg, tg, sim.size * sim.size, sel(n, 'sekil'), sel(n, 'karisim') === 0, inTex(n, 1));
+    render(sim, n, tg, inTex(n, 1));
     rt.out = tg.tex;
   },
   act(_n, rt) {

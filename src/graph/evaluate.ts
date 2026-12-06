@@ -37,6 +37,11 @@ export function inNum(n: GraphNode, i: number): number | null {
   return s ? s.val : null;
 }
 
+/** i. girişe bağlı modülün kimliği (bağlı değilse null). */
+export function inSource(n: GraphNode, i: number): string | null {
+  return IDX.inWire.get(n.id + '|' + i)?.a ?? null;
+}
+
 /** Modülün adlandırılmış hedef dokusu; çözünürlük değişince yeniden kurulur. */
 export function tgt(rt: Runtime, name: string, depth = false): Target {
   let t = rt.tg[name];

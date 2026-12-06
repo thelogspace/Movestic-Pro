@@ -2,9 +2,9 @@ import type { NodeDef, Params, Runtime } from '../../core/types';
 import { gl } from '../../core/gl/context';
 import { prog, ui as uInt } from '../../core/gl/program';
 import { setSampling } from '../../core/gl/target';
-import { liveAnalyser } from '../../core/audio-bus';
-import { C, N, S } from '../../graph/params';
-import { P, pass, tgt } from '../../graph/evaluate';
+import { analyserOf, liveAnalyser, readFreq, readWave } from '../../core/audio-bus';
+import { C, I, N, S } from '../../graph/params';
+import { P, inSource, pass, tgt } from '../../graph/evaluate';
 import { local } from '../../graph/local-state';
 
 const BINS = 512;
@@ -32,7 +32,7 @@ export const spectrum: NodeDef = {
   cat: 'src',
   ab: 'Sp',
   isNew: true,
-  ins: [],
+  ins: [I('num')],
   out: 'img',
   hint: 'hint.spectrum',
   ps: [
@@ -60,11 +60,12 @@ void main(){vec3 col=vec3(0);float a=0.;
  a=clamp(a,0.,1.);o=vec4(col*a,a);}`,
   run(n, rt) {
     const s = st(rt);
-    const an = liveAnalyser();
+    const src = inSource(n, 0); // bağlı Ses modülü; bağlı değilse en son başlayan ses
+    const an = src ? analyserOf(src) : liveAnalyser();
     const k = P(n, 'yum');
     if (an) {
-      an.getByteFrequencyData(s.fb);
-      an.getByteTimeDomainData(s.wb);
+      readFreq(an, s.fb);
+      readWave(an, s.wb);
     } else {
       s.fb.fill(0);
       s.wb.fill(128);

@@ -271,6 +271,26 @@
     "cam_slitscan": {
       "name": "Camera Slit-scan",
       "desc": "Each row a little further in the past: bend yourself"
+    },
+    "fireworks_show": {
+      "name": "Fireworks Show",
+      "desc": "Rockets with trails burst into colored sparks at the top (sub-emitter)"
+    },
+    "comets": {
+      "name": "Comets",
+      "desc": "Turbulent stars with long light trails, shedding dust behind them"
+    },
+    "flow_lines": {
+      "name": "Flow Lines",
+      "desc": "A curling flow field drawn by the trails of thousands of particles"
+    },
+    "spark_rain": {
+      "name": "Spark Rain",
+      "desc": "Grinder sparks that hit the floor, bounce and leave embers"
+    },
+    "band_react": {
+      "name": "Frequency Reactive",
+      "desc": "Bass hits grow the shape, highs rotate it; the spectrum ring listens to the same audio"
     }
   },
   "viewer": {
@@ -332,7 +352,8 @@
     "touch_x": "Touch X",
     "touch_y": "Touch Y",
     "audio": "Audio level",
-    "ramp": "Time ramp"
+    "ramp": "Time ramp",
+    "band": "Bass, mids, highs…"
   },
   "panel": {
     "add_after": "Add a module after",
@@ -414,7 +435,9 @@
     "alan": "Fields",
     "cizim": "Rendering",
     "sekilcek": "Form to shape",
-    "adimlar": "Steps"
+    "adimlar": "Steps",
+    "iz": "Trails",
+    "alt": "Sub-emitter"
   },
   "shared": {
     "p": {
@@ -666,7 +689,22 @@
         "hedef": "Pull strength",
         "hboy": "Shape size",
         "hesik": "Shape threshold",
-        "hgirdap": "Swirl"
+        "hgirdap": "Swirl",
+        "iz": "Leave trails",
+        "izuzun": "Trail length (points)",
+        "izaralik": "Point spacing (frames)",
+        "izkal": "Trail width",
+        "izsol": "Tail fade",
+        "izsiv": "Taper",
+        "altmod": "Sub-particles",
+        "altadet": "Per particle",
+        "altoran": "Rate (/s)",
+        "althiz": "Speed",
+        "altmiras": "Inherit velocity",
+        "altomur": "Life (s)",
+        "altboyut": "Size multiplier",
+        "altrenkmod": "Color",
+        "altrenk": "Sub color"
       },
       "o": {
         "yayici": ["Point", "Sphere", "Box", "Ring", "Line", "Image"],
@@ -675,14 +713,22 @@
         "boyutomur": ["Constant", "Shrink", "Grow", "Swell", "Twinkle"],
         "opakomur": ["Constant", "Fade out", "Fade in and out", "Blink"],
         "renkmod": ["Single", "Over life", "Random of two", "Random from palette", "Palette over life", "From image"],
-        "sayi": ["4K", "16K", "65K", "262K"]
+        "sayi": ["4K", "16K", "65K", "262K"],
+        "altmod": ["Off", "Along the path", "Burst on death", "Scatter on birth"],
+        "altadet": ["1", "4", "16", "64", "144"],
+        "altrenkmod": ["Same as parent", "Random", "Solid color"]
       },
       "h": {
         "esik": "With an image emitter, particles are only born where brightness is above this.",
         "onisit": "Runs the simulation ahead on start so the scene begins full.",
         "turb": "A swirling flow field (curl noise).",
         "sayi": "The most particles alive at once. Keep it low on mobile.",
-        "hedef": "Pulls particles into the shape of the image on the third input (e.g. Text). 0 is off; animate it with a Time or LFO module."
+        "hedef": "Pulls particles into the shape of the image on the third input (e.g. Text). 0 is off; animate it with a Time or LFO module.",
+        "iz": "Each particle draws a ribbon through its recent positions. Long trails with many particles are GPU-heavy; keep them short on mobile.",
+        "izaralik": "Higher values give longer (but more angular) trails with the same point count.",
+        "altmod": "Each particle spawns its own small particles: sparks, smoke trails, firework bursts.",
+        "altadet": "Sub-particle slots reserved per parent. Reduced automatically when the particle limit is high.",
+        "altmiras": "How much of the parent's velocity a sub-particle inherits."
       },
       "act": {
         "sifirla": "Reset simulation"
@@ -1184,7 +1230,7 @@
     },
     "spektrum": {
       "name": "Spectrum",
-      "desc": "Draws the playing audio's frequencies as bars, mirrored bars, a ring or a waveform. Works with the Audio module.",
+      "desc": "Draws the audio's frequencies as bars, mirrored bars, a ring or a wave line. Connect an Audio module to its input to listen to that one only; otherwise it listens to the most recently started audio.",
       "p": {
         "mod": "Look",
         "adet": "Bars",
@@ -1197,7 +1243,8 @@
       },
       "o": {
         "mod": ["Bars", "Mirrored bars", "Ring", "Waveform"]
-      }
+      },
+      "in": ["Audio module"]
     },
     "tepkime": {
       "name": "Reaction-Diffusion",
@@ -1468,6 +1515,43 @@
       "h": {
         "kay": "Smooth transition between steps."
       }
+    },
+    "frekans": {
+      "name": "Frequency",
+      "desc": "Turns a frequency range of the audio (bass, mids, highs…) into a 0–1 number: a continuous level or a beat pulse. Connect its output to any setting such as size, position or color.",
+      "in": ["Audio module"],
+      "p": {
+        "bant": "Band",
+        "alt": "Low limit (Hz)",
+        "ust": "High limit (Hz)",
+        "mod": "Output",
+        "kaz": "Gain",
+        "esik": "Threshold",
+        "atak": "Attack (s)",
+        "birak": "Release (s)",
+        "hass": "Sensitivity",
+        "son": "Decay (s)"
+      },
+      "o": {
+        "bant": [
+          "Sub bass 20–60 Hz",
+          "Bass 60–250 Hz",
+          "Low mids 250–500 Hz",
+          "Mids 0.5–2 kHz",
+          "High mids 2–4 kHz",
+          "Presence 4–6 kHz",
+          "Highs 6–16 kHz",
+          "Custom"
+        ],
+        "mod": ["Level", "Beat"]
+      },
+      "h": {
+        "mod": "Level: the continuous energy of the band. Beat: a pulse that jumps to 1 on sudden rises in the band and decays (drums, kick).",
+        "esik": "Anything below this counts as 0; suppresses noise in quiet parts.",
+        "atak": "How fast the value reacts while rising. 0 is instant.",
+        "birak": "How slowly the value falls.",
+        "hass": "Higher values also catch smaller hits."
+      }
     }
   },
   "export": {
@@ -1498,11 +1582,44 @@
     "download_again": "Download again",
     "share": "Share",
     "new": "New export",
-    "cancel_hidden": "Export cancelled: the tab went to the background."
+    "cancel_hidden": "Export cancelled: the tab went to the background.",
+    "mode_video": "Video (real time)",
+    "mode_frames": "Frame by frame · lossless",
+    "audio_wav": "Add audio as WAV",
+    "audio_wav_on": "Music is written to a separate WAV file; audio-reactive modules are exact on every frame",
+    "audio_wav_none": "No music file is playing in an Audio module; there is no audio to add",
+    "dest": "Destination",
+    "dest_folder": "Write to folder",
+    "dest_zip": "Download ZIP",
+    "frames_summary": "{w}×{h} · {fps} fps · {n} frames · ~{size} · PNG",
+    "frames_note": "Each frame is rendered one by one with a fixed time step: it may take longer than real time, but the result is stutter-free and lossless. Import it into editing software as an image sequence.",
+    "zip_big": "Warning: the ZIP may exceed the 4 GB limit; shorten the duration, lower the resolution or write to a folder.",
+    "start_frames": "Render and save frames",
+    "rendering": "Rendering frames…",
+    "frames_keep": "Keeps running in a background tab; just don't close it.",
+    "done_folder": "Frames written to the folder",
+    "frames_n": "{n} frames",
+    "done_zip": "ZIP downloaded",
+    "folder_fail": "Could not get permission to write to the folder.",
+    "frames_fail": "Frame-by-frame export failed.",
+    "cancel_partial": "Cancelled; the frames written so far stay in the folder.",
+    "done_frames_toast": "Frame-by-frame export finished.",
+    "frame_of": "Frame {i} / {n}",
+    "eta": "~{t} left",
+    "min_sec": "{m} min {s} s",
+    "info_title": "ilmek — frame-by-frame export",
+    "info_res": "Resolution: {w}×{h}",
+    "info_fps": "Frame rate: {fps} fps",
+    "info_frames": "Frames: kare_00000.png … {last} ({n} frames)",
+    "info_audio": "Audio: ses.wav ({rate} Hz, same length as the picture)",
+    "info_noaudio": "Audio: none",
+    "info_howto": "Import into your editing software as an \"image sequence\" and set the frame rate to {fps}. Align the audio to the same start.",
+    "info_file": "info.txt"
   },
   "hint": {
     "audio": "Pick an audio file or start the microphone, then connect its output to a setting.",
-    "spectrum": "Spectrum listens to a playing Audio module. Add one to the project and start it."
+    "spectrum": "Spectrum listens to the Audio module connected to its input (or the most recently started audio). Add an Audio module to the project and start it.",
+    "band": "Connect an Audio module to its input (otherwise it listens to the most recently started audio); connect its output to the setting you want to animate."
   },
   "out": {
     "title": "ilmek · output",

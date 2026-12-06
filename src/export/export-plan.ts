@@ -8,13 +8,24 @@ export const EXPORT_LIMITS = {
   /** hazır süreler (sn) */
   durations: [5, 10, 15, 30, 60] as const,
   fps: [30, 60] as const,
+  /** kare kare (kayıpsız) çıktı: sinema/yayın kare hızları */
+  frameFps: [24, 25, 30, 50, 60] as const,
   /** kalite indeksleri: 360p … 1080p (core/state QUALITY) */
   maxQ: 3,
+  /** kare kare çıktı 4K'ya kadar (cihaz izin verirse) */
+  maxFrameQ: 5,
   /** hızlı kayıt (önizleme düğmesi) en çok bu kadar sürer */
   quickMaxSec: 60,
 } as const;
 
+/** 0: gerçek zamanlı video (MP4/WebM)   1: kare kare PNG dizisi (kayıpsız) */
+export type ExportMode = 0 | 1;
+/** Kare kare hedefi — 0: seçilen klasöre yaz   1: ZIP indir */
+export type FrameDest = 0 | 1;
+
 export interface ExportSettings {
+  mode: ExportMode;
+  dest: FrameDest;
   sec: number;
   /** QUALITY indeksi */
   q: number;
@@ -26,20 +37,36 @@ export interface ExportSettings {
   fromStart: boolean;
 }
 
-export const DEFAULT_EXPORT: ExportSettings = { sec: 10, q: 2, fps: 30, hq: true, audio: true, fromStart: true };
+export const DEFAULT_EXPORT: ExportSettings = {
+  mode: 0,
+  dest: 0,
+  sec: 10,
+  q: 2,
+  fps: 30,
+  hq: true,
+  audio: true,
+  fromStart: true,
+};
 
 const clampInt = (v: unknown, lo: number, hi: number, fb: number): number => {
   const x = Math.round(Number(v));
   return Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : fb;
 };
 
-/** Dışarıdan gelen ayarları sınırların içine çeker. */
-export function clampSettings(s: Partial<ExportSettings> | null | undefined): ExportSettings {
+/** Dışarıdan gelen ayarları sınırların içine çeker. maxFrameQ: cihazın kare kare çıktıda izin verdiği en yüksek kalite. */
+export function clampSettings(
+  s: Partial<ExportSettings> | null | undefined,
+  maxFrameQ: number = EXPORT_LIMITS.maxFrameQ,
+): ExportSettings {
   const d = DEFAULT_EXPORT;
-  const fps = EXPORT_LIMITS.fps.includes(Number(s?.fps) as 30 | 60) ? Number(s?.fps) : d.fps;
+  const mode: ExportMode = s?.mode === 1 ? 1 : 0;
+  const rates: readonly number[] = mode === 1 ? EXPORT_LIMITS.frameFps : EXPORT_LIMITS.fps;
+  const fps = rates.includes(Number(s?.fps)) ? Number(s?.fps) : d.fps;
   return {
+    mode,
+    dest: s?.dest === 1 ? 1 : 0,
     sec: clampInt(s?.sec, EXPORT_LIMITS.minSec, EXPORT_LIMITS.maxSec, d.sec),
-    q: clampInt(s?.q, 0, EXPORT_LIMITS.maxQ, d.q),
+    q: clampInt(s?.q, 0, mode === 1 ? Math.min(maxFrameQ, EXPORT_LIMITS.maxFrameQ) : EXPORT_LIMITS.maxQ, d.q),
     fps,
     hq: s?.hq ?? d.hq,
     audio: s?.audio ?? d.audio,
@@ -54,8 +81,9 @@ export function videoBitrate(w: number, h: number, fps: number, hq: boolean): nu
 }
 export const AUDIO_BITRATE = 160_000;
 
-/** Tahmini dosya boyutu (bayt). */
+/** Tahmini dosya boyutu (bayt). Kare kare: PNG kabaca piksel başına ~1.4 bayt (içeriğe göre çok değişir). */
 export function estimateBytes(s: ExportSettings, w: number, h: number): number {
+  if (s.mode === 1) return Math.round(frameCount(s) * w * h * 1.4 + (s.audio ? s.sec * 48000 * 4 : 0));
   const bits = (videoBitrate(w, h, s.fps, s.hq) + (s.audio ? AUDIO_BITRATE : 0)) * s.sec;
   return Math.round(bits / 8);
 }
@@ -111,4 +139,15 @@ export function progressAt(elapsedMs: number, sec: number): { p: number; left: n
   const total = Math.max(sec, 0.001) * 1000;
   const p = Math.min(1, Math.max(0, elapsedMs / total));
   return { p, left: Math.max(0, Math.ceil((total - elapsedMs) / 1000)) };
+}
+
+/** Kare kare çıktıdaki kare sayısı. */
+export const frameCount = (s: Pick<ExportSettings, 'sec' | 'fps'>): number => Math.round(s.sec * s.fps);
+
+/** Kare dosya adı: kare_00000.png … (kurgu programları sıralı diziyi tanır). */
+export const frameName = (i: number): string => `kare_${String(i).padStart(5, '0')}.png`;
+
+/** Kare kare klasör / ZIP adı. */
+export function framesFolderName(d: Date, w: number, h: number, fps: number): string {
+  return exportFileName(d, '', w, h, 0).replace(/-0s\.$/, '') + `-${fps}fps-png`;
 }

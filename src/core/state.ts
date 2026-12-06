@@ -1,9 +1,10 @@
 import type { GraphNode, Runtime, Wire } from './types';
 import { COARSE } from './dom';
 
-/** Çıkış çözünürlüğü seçenekleri. */
-export const QUALITY = [360, 540, 720, 1080] as const;
-export const QUALITY_NAMES = ['360p', '540p', '720p', '1080p'] as const;
+/** Çıkış çözünürlüğü seçenekleri. İlk LIVE_QUALITIES tanesi canlı önizleme içindir; üstü yalnızca kare kare çıktıda. */
+export const QUALITY = [360, 540, 720, 1080, 1440, 2160] as const;
+export const QUALITY_NAMES = ['360p', '540p', '720p', '1080p', '1440p', '4K'] as const;
+export const LIVE_QUALITIES = 4;
 export const ASPECTS: ReadonlyArray<readonly [number, number]> = [
   [16, 9],
   [1, 1],
@@ -38,6 +39,8 @@ export const S = {
   playing: true,
   /** dışa aktarma sürüyor: küçük önizlemeler ve panel güncellemesi atlanır */
   exporting: false,
+  /** kare kare (çevrimdışı) çizim sürüyor: döngü zamanı ilerletmez, kareleri dışa aktarma çizer */
+  offline: false,
   /** çıkış penceresi açık: Çıkış modülü önizlenmese de hesaplanır */
   liveOut: false,
   /** duraklatıldığında yeniden çizim gerekiyor mu */

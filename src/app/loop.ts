@@ -41,6 +41,7 @@ function frame(): void {
   const real = Math.max((now - last) / 1000, 0);
   const dt = Math.min(real, 0.1);
   last = now;
+  if (S.offline) return; // kare kare dışa aktarma kendi zamanını sürer
   exportTick(now); // süre sınırı duraklatılmışken de işler
   if (!S.playing && !S.dirty) return;
   S.dirty = false;

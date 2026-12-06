@@ -1,4 +1,4 @@
-import { ASPECTS, G, IDX, QUALITY, RT, S, newRuntime, resolutionFor } from '../core/state';
+import { ASPECTS, G, IDX, LIVE_QUALITIES, RT, S, newRuntime, resolutionFor } from '../core/state';
 import { ui } from '../core/bus';
 import { clamp } from '../core/math';
 import { killTarget } from '../core/gl/target';
@@ -42,7 +42,7 @@ export function normalize(input: unknown, defs: Record<string, NodeDef> = T, fal
     app: 'ilmek',
     v: PROJECT_VERSION,
     res: {
-      q: res ? clamp(Number(res.q) | 0, 0, QUALITY.length - 1) : fallbackQ,
+      q: res ? clamp(Number(res.q) | 0, 0, LIVE_QUALITIES - 1) : fallbackQ,
       a: res ? clamp(Number(res.a) | 0, 0, ASPECTS.length - 1) : 0,
     },
     nodes: [],

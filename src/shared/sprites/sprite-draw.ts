@@ -59,8 +59,8 @@ function cornerVao(): WebGLVertexArrayObject | null {
 }
 
 /**
- * Örnekli dörtgenleri hedefe çizer. Hedef saydam temizlenir; sprite dokusu birim 3'e bağlanır.
- * additive: toplamalı ışık; değilse premultiplied normal karışım.
+ * Örnekli dörtgenleri hedefe çizer. clear ise hedef önce saydam temizlenir (aynı hedefe katmanlı çizim için false);
+ * sprite dokusu birim 3'e bağlanır. additive: toplamalı ışık; değilse premultiplied normal karışım.
  */
 export function drawSprites(
   pg: Program,
@@ -69,11 +69,14 @@ export function drawSprites(
   shape: number,
   additive: boolean,
   sprite: WebGLTexture | null,
+  clear = true,
 ): void {
   gl.bindFramebuffer(gl.FRAMEBUFFER, tg.fb);
   gl.viewport(0, 0, tg.w, tg.h);
-  gl.clearColor(0, 0, 0, 0);
-  gl.clear(gl.COLOR_BUFFER_BIT);
+  if (clear) {
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+  }
   if (count <= 0) return;
   ui(pg, 'uShape', shape);
   gl.activeTexture(gl.TEXTURE3);

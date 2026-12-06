@@ -5,7 +5,19 @@ import { t } from '../../core/i18n';
 import { A, F, N, S } from '../../graph/params';
 import { P, sel } from '../../graph/evaluate';
 import { local } from '../../graph/local-state';
-import { audioCtx, onRewind, routeToOutput, setAnalyser, setLive, unroute } from '../../core/audio-bus';
+import {
+  audioCtx,
+  onRewind,
+  overrideAnalyser,
+  readFreq,
+  routeToOutput,
+  setAnalyser,
+  setLive,
+  setNodeAnalyser,
+  unroute,
+} from '../../core/audio-bus';
+import { addClocked } from '../../core/media-clock';
+import { OfflineAnalyser, windowAt } from '../../core/fft';
 
 interface AudioState {
   ac: AudioContext | null;
@@ -19,6 +31,14 @@ interface AudioState {
   live: boolean;
   v: number;
   off: (() => void) | null;
+  /** kare kare çizim: çözülmüş ses, başlangıç saniyesi, şimdiki saniye */
+  pcm: { url: string; buf: AudioBuffer } | null;
+  clk: (() => void) | null;
+  offT0: number;
+  offT: number;
+  offOn: boolean;
+  /** modül kimliği (düğüm başına çözümleyici kaydı) */
+  nid: string;
 }
 const st = (rt: Runtime) =>
   local<AudioState>(rt, () => ({
@@ -33,7 +53,80 @@ const st = (rt: Runtime) =>
     live: false,
     v: 0,
     off: null,
+    pcm: null,
+    clk: null,
+    offT0: 0,
+    offT: 0,
+    offOn: false,
+    nid: '',
   }));
+
+async function decode(s: AudioState): Promise<AudioBuffer | null> {
+  if (!s.url || !s.ac) return null;
+  if (s.pcm?.url === s.url) return s.pcm.buf;
+  const data = await (await fetch(s.url)).arrayBuffer();
+  const buf = await s.ac.decodeAudioData(data);
+  s.pcm = { url: s.url, buf };
+  return buf;
+}
+
+/**
+ * Kare kare dışa aktarma: müzik duraklatılır; Ses ve Spektrum modülleri her karede çözülmüş sesin
+ * o anına ait çözümlemeyi okur. Böylece sese tepki, çizim hızından bağımsız ve kayıtla birebir aynı olur.
+ */
+function clocked(s: AudioState): () => void {
+  let oa: OfflineAnalyser | null = null;
+  let win = new Float32Array(1024);
+  let fb = new Uint8Array(512);
+  let wb = new Uint8Array(1024);
+  let at = Number.NaN;
+  return addClocked({
+    async begin() {
+      if (!s.live || !s.au || !s.an || s.stream) return; // mikrofon canlıdır, sarılamaz
+      const buf = await decode(s);
+      if (!buf) return;
+      s.au.pause();
+      s.offT0 = s.offT = s.au.currentTime;
+      const an = s.an;
+      oa = new OfflineAnalyser(an.fftSize, an.smoothingTimeConstant, an.minDecibels, an.maxDecibels);
+      win = new Float32Array(an.fftSize);
+      fb = new Uint8Array(an.frequencyBinCount);
+      wb = new Uint8Array(an.fftSize);
+      at = Number.NaN;
+      const chs = Array.from({ length: Math.min(2, buf.numberOfChannels) }, (_, i) => buf.getChannelData(i));
+      overrideAnalyser(an, (freq, wave) => {
+        if (at !== s.offT && oa) {
+          at = s.offT;
+          windowAt(chs, buf.sampleRate, s.offT, win);
+          oa.analyse(win, fb, wb);
+        }
+        if (freq) freq.set(fb.subarray(0, freq.length));
+        if (wave) wave.set(wb.subarray(0, wave.length));
+      });
+      s.offOn = true;
+    },
+    seek(elapsed) {
+      s.offT = s.offT0 + elapsed;
+      return Promise.resolve();
+    },
+    end() {
+      if (!s.offOn) return;
+      s.offOn = false;
+      if (s.an) overrideAnalyser(s.an, null);
+      if (s.au && s.live) {
+        const d = s.au.duration;
+        if (d > 0) s.au.currentTime = s.offT % d;
+        void s.au.play().catch(() => {});
+      }
+    },
+    track() {
+      return s.offOn && s.pcm ? { buffer: s.pcm.buf, t0: s.offT0 } : null;
+    },
+    hasTrack() {
+      return s.live && !s.stream && !!s.url;
+    },
+  });
+}
 
 /** Frekans bantları (FFT kutu aralığı): genel, bas, orta, tiz */
 const BANDS: readonly (readonly [number, number])[] = [
@@ -47,6 +140,7 @@ function stop(s: AudioState): void {
   s.live = false;
   setLive(s, false);
   setAnalyser(s, null);
+  if (s.nid) setNodeAnalyser(s.nid, null);
   s.au?.pause();
   if (s.stream) s.stream.getTracks().forEach((tr) => tr.stop());
   s.stream = null;
@@ -85,7 +179,9 @@ async function start(n: GraphNode, rt: Runtime): Promise<void> {
       setLive(s, true);
     }
     s.live = true;
+    s.nid = n.id;
     setAnalyser(s, s.an);
+    setNodeAnalyser(n.id, s.an);
     ui.renderPanel();
   } catch {
     ui.toast(t(sel(n, 'kaynak') === 0 ? 'toast.mic_fail' : 'toast.audio_fail'), null, null, 5200);
@@ -104,7 +200,7 @@ export const audioLevel: NodeDef = {
     const s = st(rt);
     let lv = 0;
     if (s.live && s.an && s.buf) {
-      s.an.getByteFrequencyData(s.buf);
+      readFreq(s.an, s.buf);
       const [a, b] = BANDS[sel(n, 'bant')] ?? [1, 300];
       let sum = 0;
       for (let i = a; i < b; i++) sum += s.buf[i] ?? 0;
@@ -130,6 +226,7 @@ export const audioLevel: NodeDef = {
     s.off ??= onRewind(() => {
       if (s.au && s.live) s.au.currentTime = 0;
     });
+    s.clk ??= clocked(s);
     const a = (s.au ??= new Audio());
     a.src = s.url;
     a.loop = true;
@@ -149,6 +246,9 @@ export const audioLevel: NodeDef = {
     if (s.url) URL.revokeObjectURL(s.url);
     s.off?.();
     s.off = null;
+    s.clk?.();
+    s.clk = null;
+    s.pcm = null;
     if (s.msrc) unroute(s.msrc);
     s.src?.disconnect();
     s.an?.disconnect();

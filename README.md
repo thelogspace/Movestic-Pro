@@ -7,13 +7,13 @@ Tarayıcıda çalışan, TouchDesigner tarzı düğüm tabanlı görsel üretim 
 ## Öne çıkanlar
 
 - **Yazı modülü:** kendi SDF glif atlası; harf / kelime / satır bazında 15 giriş animasyonu (daktilo, maskeden çıkış, 3D çevirme, şifre çözme, dağınıktan toplama…), sıra (baştan, sondan, ortadan, rastgele), örtüşme, 6 yumuşatma eğrisi, döngü / bir kez / elle zamanlama; dalga, titreme, nabız; yay ve dalga yolu, kayan yazı; kontur, ışıma, gölge, geçişli dolgu.
-- **Parçacık modülü:** GPU simülasyonu (262 bine kadar parçacık); nokta, küre, kutu, halka, çizgi ve **görüntü** yayıcılar; sürekli ya da patlama doğum; yerçekimi, rüzgâr, hava direnci, kıvrımlı türbülans, girdap, çekim, zemin sekmesi; ömür boyunca boyut, opaklık ve renk; 8 parçacık şekli, hareket bulanıklığı, alan derinliği, 3B yörünge kamera; ön ısıtma; **şekle toplanma** (Hedef şekil girişi: parçacıklar bir yazı ya da görüntünün parlak bölgesine yay kuvvetiyle çekilir, girdap ve sertlik ayarlı).
+- **Parçacık modülü:** GPU simülasyonu (262 bine kadar parçacık); nokta, küre, kutu, halka, çizgi ve **görüntü** yayıcılar; sürekli ya da patlama doğum; yerçekimi, rüzgâr, hava direnci, kıvrımlı türbülans, girdap, çekim, zemin sekmesi; ömür boyunca boyut, opaklık ve renk; 8 parçacık şekli, hareket bulanıklığı, alan derinliği, 3B yörünge kamera; ön ısıtma; **iz bırakma** (her parçacık son konumlarından geçen, kalınlığı / solması / sivrilmesi ayarlı şerit); **alt yayıcı** (her parçacık yol boyunca kıvılcım bırakır, ölünce patlar ya da doğunca saçılır; parçacık başına 1–144 alt parçacık, hız mirası, ayrı ömür, boyut ve renk); **şekle toplanma** (Hedef şekil girişi: parçacıklar bir yazı ya da görüntünün parlak bölgesine yay kuvvetiyle çekilir, girdap ve sertlik ayarlı).
 - **Nokta Bulutu modülü:** ızgara, küre, simit, silindir, galaksi, sarmal (DNA), küp yüzeyi, rastgele; katman haritası (renk, boyut, yükseklik, kesme), fraktal alan, dağılma, bükülme, küresel alan, dalga; nokta ya da çizgi çizimi.
 - **Zaman modülü:** geçen süreyi 0–1 rampaya çevirir (döngü, gidip gel, bir kez) ve herhangi bir ayarı sürer.
 - **Kaynaklar:** gradyan, gürültü, şekil, desen, görsel / video, kamera; **Hücre** (Voronoi: kenar, çatlak, ışıyan çekirdek), **Fraktal** (Julia / Mandelbrot, üstel yakınlaşma), **Işın Sahnesi** (uzaklık alanıyla 3B tünel, küre alanı, gyroid, simitler, kutu şehri), **Spektrum** (sesi çubuk, ayna, daire ya da dalga çizgisi olarak çizer), **Tepkime-Yayılım** (mercan, labirent, hücre bölünmesi simülasyonu; yazıdan büyür, önizlemede fırçayla çizilir).
 - **Efektler:** renk ayarı, renk haritası, bulanıklık, dönüştür, kaleydoskop, dalgalandır, geri besleme, karıştır, piksel, kenar, RGB bozulma, parlama, luma anahtarı, hareket bulanıklığı, raster, polar, sinema; **Yer Değiştir** (haritayla / gürültüyle kaydırma), **Zaman Tüneli** (kare belleği: gecikme, yankı izi, yarık tarama, zaman haritası), **Mercek** (fıçı bozulması, renk sapması), **Dither** (Bayer / gürültü / çizgi, 1-bit), **Karakter** (ASCII), **Analog TV** (tarama, eğrilik, iz kayması), **Işık Hüzmesi**, **Maskele** (A/B/maske), **Kabartma** (ışıklı yüzey), **Ayna / Döşe**.
-- **Sayı modülleri (CHOP benzeri):** LFO, kaydırıcı, dokunma, matematik, zaman, ses, tetik, yumuşat; **Ritim** (BPM saati, vuruşa dokunarak tempo), **MIDI** (Web MIDI, "Öğren" ile eşleme), **Klavye** (basılıyken / aç-kapa / vuruş), **Rastgele** (gürültü, tut-bırak, yürüyüş), **Adımlayıcı** (8 adımlı dizi, saate bağlanır).
-- **Örnek galerisi:** 54 örnek, 8 kategori (Yazı, Parçacık, Nokta bulutu, Generatif, Efekt, Ses ve müzik, Canlı / VJ, 3D), arama, küçük görseller ve gereksinim etiketleri (ses dosyası, kamera, MIDI, klavye…).
+- **Sayı modülleri (CHOP benzeri):** LFO, kaydırıcı, dokunma, matematik, zaman, ses, tetik, yumuşat; **Ritim** (BPM saati, vuruşa dokunarak tempo), **MIDI** (Web MIDI, "Öğren" ile eşleme), **Klavye** (basılıyken / aç-kapa / vuruş), **Rastgele** (gürültü, tut-bırak, yürüyüş), **Adımlayıcı** (8 adımlı dizi, saate bağlanır), **Frekans** (bağlı Ses modülünün bas / orta / tiz ya da Hz cinsinden özel bandını seviye veya vuruş darbesi olarak 0–1 sayıya çevirir; yükselme, bırakma, eşik, hassasiyet). Her sayı modülünün çıkışı, herhangi bir ayarın yanındaki bağlantı simgesiyle o ayara alt–üst aralığıyla bağlanır (ör. bas vuruşu → parçacık boyutu, tiz → konum). Spektrum ve Frekans, girişlerine bağlanan Ses modülünü dinler; birden çok ses kaynağı ayrı ayrı kullanılabilir.
+- **Örnek galerisi:** 59 örnek, 8 kategori (Yazı, Parçacık, Nokta bulutu, Generatif, Efekt, Ses ve müzik, Canlı / VJ, 3D), arama, küçük görseller ve gereksinim etiketleri (ses dosyası, kamera, MIDI, klavye…).
 
 ## Ekrana gönder (canlı çıkış)
 
@@ -26,7 +26,9 @@ Tarayıcıda çalışan, TouchDesigner tarzı düğüm tabanlı görsel üretim 
 
 ## Final dışa aktarma
 
-Üst çubuktaki vurgulu **Dışa aktar** düğmesi (ya da Ctrl+E):
+Üst çubuktaki vurgulu **Dışa aktar** düğmesi (ya da Ctrl+E) iki kip sunar.
+
+### Video (gerçek zamanlı)
 
 | Ayar       | Seçenekler                                                  |
 | ---------- | ----------------------------------------------------------- |
@@ -38,6 +40,20 @@ Tarayıcıda çalışan, TouchDesigner tarzı düğüm tabanlı görsel üretim 
 | Baştan     | Zamanı ve sesi 0'a sarar                                    |
 
 Kayıt gerçek zamanlıdır; süre dolunca dosya (örn. `ilmek-20261206-153012-1280x720-10s.mp4`, desteklenmiyorsa `.webm`) doğrudan indirilir, mobilde paylaşım da sunulur. Kayıt sırasında sekme önde kalmalı; arka plana alınırsa kayıt iptal edilir. Önizlemedeki kırmızı düğme hızlı kayıttır (en çok 60 sn, sesli).
+
+### Kare kare · kayıpsız
+
+Zaman sabit adımlarla ilerler; her kare tek tek çizilip **kayıpsız PNG** olarak yazılır. Cihaz yavaş olsa da sonuç takılmasızdır; parçacıklar ve geri besleme her seferinde aynı adımla çalışır.
+
+| Ayar       | Seçenekler                                                                         |
+| ---------- | ---------------------------------------------------------------------------------- |
+| Süre       | 5 / 10 / 15 / 30 / 60 sn                                                           |
+| Çözünürlük | 360p … 1080p, masaüstünde ekran kartı izin verirse 1440p ve 4K                     |
+| Kare hızı  | 24 / 25 / 30 / 50 / 60 fps                                                         |
+| Ses        | Ses modülündeki müzik ayrı `ses.wav` olarak yazılır (görüntüyle aynı süre)         |
+| Hedef      | Chrome / Edge masaüstünde seçilen klasöre doğrudan; diğerlerinde ZIP (en çok 4 GB) |
+
+Çıktı: `kare_00000.png …`, `ses.wav`, `bilgi.txt`. Kurgu programlarına "görüntü dizisi" olarak alınır. Videolar her karede proje zamanına sarılır; Ses ve Spektrum modülleri müziği o karenin anından çözümler (tarayıcı çözümleyicisiyle aynı ölçek), yani sese tepki kayıtla birebir aynıdır. Mikrofon ve kamera canlı kaynaklardır, kare kare sarılamaz.
 
 ## Çalıştırma
 
