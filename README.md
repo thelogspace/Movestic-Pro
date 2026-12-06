@@ -2,6 +2,8 @@
 
 Tarayıcıda çalışan, TouchDesigner tarzı düğüm tabanlı görsel üretim aracı. WebGL2 + TypeScript, harici çalışma zamanı bağımlılığı yok (yazı tipi, kütüphane, API indirmez). Masaüstü ve mobilde çalışır; arayüz Türkçe ve İngilizce.
 
+**Canlı sürüm:** https://thelogspace.github.io/Movestic-Pro/ — `main` dalına her yüklemede otomatik denetlenip yayınlanır (`.github/workflows/pages.yml`).
+
 ## Öne çıkanlar
 
 - **Yazı modülü:** kendi SDF glif atlası; harf / kelime / satır bazında 15 giriş animasyonu (daktilo, maskeden çıkış, 3D çevirme, şifre çözme, dağınıktan toplama…), sıra (baştan, sondan, ortadan, rastgele), örtüşme, 6 yumuşatma eğrisi, döngü / bir kez / elle zamanlama; dalga, titreme, nabız; yay ve dalga yolu, kayan yazı; kontur, ışıma, gölge, geçişli dolgu.
