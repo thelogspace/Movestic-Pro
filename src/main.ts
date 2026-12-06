@@ -1,0 +1,135 @@
+import './styles/base.css';
+import './styles/layout.css';
+import './styles/graph.css';
+import './styles/side.css';
+import './styles/overlay.css';
+
+// Modül tanımlarını en başta kaydet (graph/defs.ts tablosunu doldurur).
+import './graph/registry';
+import { $ } from './core/dom';
+import { initI18n, setLang, t, translateDom } from './core/i18n';
+import { ui } from './core/bus';
+import { G, RT, S, invalidate } from './core/state';
+import { KEYS, LS } from './core/storage';
+import { createContext } from './core/gl/context';
+import { applyRes, restore, serialize } from './graph/project';
+import { commit } from './graph/history';
+import { addNode, connect } from './graph/model';
+import { T } from './graph/defs';
+import { IC } from './editor/icons';
+import { toast } from './editor/toast';
+import { initPopover } from './editor/popover';
+import { initPicker, openPicker } from './editor/picker';
+import { initInteraction } from './editor/interaction';
+import { initPanel, onLanguage, renderPanel, select } from './editor/panel';
+import {
+  drawWires,
+  fit,
+  initNodeView,
+  mount,
+  refreshPorts,
+  remountAll,
+  setNodeError,
+  unmount,
+} from './editor/node-view';
+import { initTopbar, updPlay, updUndo } from './editor/topbar';
+import { initExport } from './export/export-dialog';
+import { initGallery } from './templates/gallery';
+import { createFrom } from './editor/actions';
+import { TEMPLATES, loadTemplate } from './templates/templates';
+import { initViewer, onResolution, updViewChip } from './viewer/viewer';
+import { initLoop } from './app/loop';
+
+function wireBus(): void {
+  ui.renderPanel = renderPanel;
+  ui.select = select;
+  ui.toast = toast;
+  ui.mount = mount;
+  ui.unmount = unmount;
+  ui.remountAll = remountAll;
+  ui.refreshPorts = refreshPorts;
+  ui.drawWires = drawWires;
+  ui.setNodeError = setNodeError;
+  ui.updUndo = updUndo;
+  ui.updPlay = updPlay;
+  ui.onResolution = onResolution;
+  ui.fit = () => requestAnimationFrame(fit);
+}
+
+function noWebGL(): void {
+  const m = $('#vmsg');
+  m.hidden = false;
+  m.textContent = t('viewer.no_webgl');
+  $('#panel').innerHTML = `<p class="pdesc">${t('viewer.no_webgl')}</p>`;
+}
+
+function loadSaved(): unknown {
+  const s = LS.get(KEYS.project);
+  if (!s) return null;
+  try {
+    const g = JSON.parse(s) as { nodes?: unknown[] };
+    return g && Array.isArray(g.nodes) && g.nodes.length ? g : null;
+  } catch {
+    return null;
+  }
+}
+
+function start(): void {
+  initI18n();
+  translateDom();
+  const glc = $<HTMLCanvasElement>('#glc');
+  if (!createContext(glc)) return noWebGL();
+  wireBus();
+  glc.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault();
+    toast(t('toast.context_lost'), null, null, 10000);
+  });
+
+  initPopover();
+  initNodeView();
+  initPicker();
+  initInteraction();
+  initPanel();
+  initExport();
+  initGallery();
+  initViewer();
+  initTopbar();
+  onLanguage((code) => {
+    setLang(code, true);
+    translateDom();
+    $('#fab').innerHTML = `${IC.plus}<span>${t('top.add')}</span>`;
+    remountAll();
+    renderPanel();
+    updViewChip();
+    invalidate();
+  });
+
+  applyRes();
+  updViewChip();
+  restore(loadSaved() ?? TEMPLATES[0]?.g() ?? { nodes: [], wires: [] }, true);
+  requestAnimationFrame(fit);
+  commit();
+  if (!LS.get(KEYS.tips)) $('#tips').hidden = false;
+
+  // Yalnızca geliştirme / uçtan uca test derlemesinde test kancası.
+  if (import.meta.env.DEV || import.meta.env.MODE === 'e2e') {
+    (window as unknown as Record<string, unknown>).__ilmek = {
+      G,
+      T,
+      RT,
+      S,
+      addNode,
+      connect,
+      commit,
+      serialize,
+      select,
+      openPicker,
+      createFrom,
+      loadTemplate,
+      TEMPLATES,
+    };
+  }
+  initLoop();
+}
+
+start();

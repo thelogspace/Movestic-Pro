@@ -1,0 +1,1554 @@
+{
+  "common": {
+    "close": "Close",
+    "save": "Save",
+    "undo": "Undo"
+  },
+  "html": {
+    "examples": "Examples",
+    "time": "Time",
+    "restart": "Rewind time (Home)",
+    "undo": "Undo (Ctrl+Z)",
+    "redo": "Redo (Ctrl+Shift+Z)",
+    "play": "Play / pause (Space)",
+    "menu": "File and settings",
+    "graph": "Module area",
+    "cbar": "Tap a target module · tap empty space: new module",
+    "cancel": "Cancel",
+    "tips_title": "Quick start",
+    "tips_items": "<li>Add with <b>+ Module</b> or double-tap empty space.</li><li>Drag from the dot on a module's right and drop it <b>onto</b> another module.</li><li>The <b>+</b> next to the selected module inserts a new one after it.</li><li>The wave button next to a setting animates it with an LFO, audio, time or touch.</li><li>Try the <b>Text</b>, <b>Particles</b> and <b>Point Cloud</b> modules from the Examples menu.</li>",
+    "tips_ok": "Got it",
+    "fit": "Show all (F)",
+    "view_mode": "Preview the output or the selected module",
+    "shot": "Save image (PNG)",
+    "rec": "Record video",
+    "fullscreen": "Fullscreen",
+    "picker": "Add module",
+    "search": "Search modules…",
+    "close": "Close",
+    "export": "Export",
+    "export_title": "Export the final video (Ctrl+E)",
+    "out": "Send to display (projector / second screen)"
+  },
+  "top": {
+    "add": "Module"
+  },
+  "menu": {
+    "settings": "Project settings",
+    "settings_sub": "quality, aspect ratio, language, help",
+    "new": "New empty project",
+    "new_sub": "you can undo this",
+    "download": "Download project",
+    "download_sub": ".json file",
+    "open": "Open project",
+    "open_sub": "choose a .json file",
+    "png": "Save image",
+    "png_sub": "PNG of the preview",
+    "tips": "Quick start tips",
+    "export": "Final export",
+    "export_sub": "video with audio, duration and quality",
+    "out": "Send to display",
+    "out_sub": "projector, second screen, fullscreen output"
+  },
+  "tpl": {
+    "title": "Example projects",
+    "kinetic": {
+      "name": "Kinetic Type",
+      "desc": "A title revealed letter by letter from a mask, gradient backdrop"
+    },
+    "decode": {
+      "name": "Decode",
+      "desc": "Terminal text resolving out of random characters"
+    },
+    "neon": {
+      "name": "Neon Sign",
+      "desc": "Glowing text that flickers on"
+    },
+    "text_particles": {
+      "name": "Text to Particles",
+      "desc": "Particles born from the shape of text, swept by turbulence"
+    },
+    "storm": {
+      "name": "Particle Storm",
+      "desc": "3D camera, turbulence, vortex and depth of field"
+    },
+    "fireworks": {
+      "name": "Fireworks",
+      "desc": "Bursts, gravity, air drag and trails"
+    },
+    "cloud_wave": {
+      "name": "Point Cloud Wave",
+      "desc": "A line grid driven by a fractal field and a ripple"
+    },
+    "cloud_image": {
+      "name": "Image Point Cloud",
+      "desc": "Image brightness pushes points forward; swap in your own file"
+    },
+    "cloud_text": {
+      "name": "Text Point Cloud",
+      "desc": "A 3D point field cut out by a text map"
+    },
+    "render3d": {
+      "name": "3D Render",
+      "desc": "Torus ring, noise texture, feedback trails"
+    },
+    "tunnel": {
+      "name": "Neon Tunnel",
+      "desc": "A breathing hexagon in endless feedback"
+    },
+    "kaleido": {
+      "name": "Kaleidoscope",
+      "desc": "Colored noise, warping and mirrors"
+    },
+    "text_glitch": {
+      "name": "Text + Glitch",
+      "desc": "Bouncing, glitching text over a wavy pattern"
+    },
+    "photo": {
+      "name": "Photo Effect",
+      "desc": "Neon edges and LED pixels on a sample image"
+    },
+    "audio": {
+      "name": "Audio Dance",
+      "desc": "A cube grid that grows with music; pick a file in the Audio module"
+    },
+    "empty": {
+      "name": "Empty project",
+      "desc": "Only an Output module"
+    },
+    "shape_form": {
+      "name": "Particles Forming a Shape",
+      "desc": "Particles gather into the text and scatter again (driven by a Time module)"
+    },
+    "music_video": {
+      "name": "Music Video",
+      "desc": "Bass hits trigger particle bursts, motion blur and glow; pick music in the Audio module"
+    },
+    "halftone": {
+      "name": "Halftone Poster",
+      "desc": "Screen print dots, falling letters and film texture"
+    },
+    "hyperspace": {
+      "name": "Hyperspace",
+      "desc": "A tunnel from a polar transform and zoom blur"
+    },
+    "cine_title": {
+      "name": "Cinematic Title",
+      "desc": "Galaxy cloud, text resolving from blur, letterbox bars"
+    },
+    "dna": {
+      "name": "DNA Helix",
+      "desc": "A spinning double-helix point cloud"
+    },
+    "voronoi_glass": {
+      "name": "Glass Cells",
+      "desc": "Swaying cells with glowing edges seen through a lens"
+    },
+    "stained": {
+      "name": "Stained Glass",
+      "desc": "Colored cells, lead lines, light pouring from above"
+    },
+    "julia": {
+      "name": "Julia Fractal",
+      "desc": "A slowly turning fractal that breathes on its own"
+    },
+    "mandel_zoom": {
+      "name": "Endless Dive",
+      "desc": "Zooms 2¹¹× into the Mandelbrot set and back"
+    },
+    "kaleido_fractal": {
+      "name": "Fractal Kaleidoscope",
+      "desc": "A Julia fractal in an eight-slice kaleidoscope"
+    },
+    "coral": {
+      "name": "Coral Text",
+      "desc": "Coral growing out of text, with embossed lighting"
+    },
+    "maze": {
+      "name": "Growing Maze",
+      "desc": "A self-growing maze; drag on the preview to draw"
+    },
+    "ray_tunnel": {
+      "name": "Endless Tunnel",
+      "desc": "Flight through a rippled 3D tunnel with lens aberration"
+    },
+    "gyroid": {
+      "name": "Gyroid",
+      "desc": "Slow flight between foggy gyroid surfaces"
+    },
+    "orbs": {
+      "name": "Torus Field",
+      "desc": "Cinematic flight among spinning metal tori"
+    },
+    "box_city": {
+      "name": "Box City",
+      "desc": "An endless box grid with light rays"
+    },
+    "step_seq": {
+      "name": "Step Sequence",
+      "desc": "3D cubes pulsing from a sequencer on a beat clock"
+    },
+    "slitscan": {
+      "name": "Time Slit",
+      "desc": "Rotating text, slit-scanned from the center into the past"
+    },
+    "echo_trails": {
+      "name": "Echo Trails",
+      "desc": "A wandering star with fading copies behind it"
+    },
+    "ascii_cloud": {
+      "name": "ASCII Galaxy",
+      "desc": "A spinning point cloud galaxy drawn in characters"
+    },
+    "dither_poster": {
+      "name": "1-Bit Poster",
+      "desc": "Noise and text, two-color Bayer dither"
+    },
+    "mirror_pattern": {
+      "name": "Mirror Pattern",
+      "desc": "A scrolling wave pattern with mirrored tiles"
+    },
+    "random_glitch": {
+      "name": "Random Glitch",
+      "desc": "Glitches jumping on sample-and-hold random values"
+    },
+    "vhs_title": {
+      "name": "VHS Title",
+      "desc": "Tape look: scanlines, tracking jitter, noise"
+    },
+    "god_rays": {
+      "name": "God Rays",
+      "desc": "Light streaming from text; move the source on the preview"
+    },
+    "liquid_text": {
+      "name": "Liquid Text",
+      "desc": "Glowing text rippling with noise"
+    },
+    "emboss_metal": {
+      "name": "Metal Text",
+      "desc": "An embossed, shiny metal title"
+    },
+    "matte_reveal": {
+      "name": "Fire Text",
+      "desc": "Flowing fire seen through the letters"
+    },
+    "particle_rays": {
+      "name": "Particle Rays",
+      "desc": "Light rays streaming from turbulent particles"
+    },
+    "lens_galaxy": {
+      "name": "Lens Galaxy",
+      "desc": "A glowing galaxy bent by a lens"
+    },
+    "spectrum_bars": {
+      "name": "Spectrum Bars",
+      "desc": "Mirrored spectrum bars leaving feedback trails"
+    },
+    "spectrum_ring": {
+      "name": "Spectrum Ring",
+      "desc": "A rotating spectrum ring that grows on the bass"
+    },
+    "wave_line": {
+      "name": "Waveform",
+      "desc": "The audio waveform with fading echo trails"
+    },
+    "bpm_pulse": {
+      "name": "BPM Pulse",
+      "desc": "A ring beating to a 124 BPM clock; color changes per bar"
+    },
+    "key_vj": {
+      "name": "Keyboard VJ",
+      "desc": "1: flash · 2: kaleidoscope toggle · 3: glitch while held"
+    },
+    "midi_desk": {
+      "name": "MIDI Desk",
+      "desc": "CC 1-2-3: feedback zoom, slice count, color"
+    },
+    "ascii_cam": {
+      "name": "ASCII Camera",
+      "desc": "The camera in green characters on an old screen"
+    },
+    "cam_slitscan": {
+      "name": "Camera Slit-scan",
+      "desc": "Each row a little further in the past: bend yourself"
+    }
+  },
+  "viewer": {
+    "output": "Output",
+    "selected": "Selected",
+    "empty": "Preview is empty. Add an Output module.",
+    "no_image": "No image reaches the output yet",
+    "no_webgl": "This browser does not support WebGL2. Open it in a recent Chrome, Safari, Edge or Firefox.",
+    "rec": "Record video",
+    "rec_stop": "Stop recording"
+  },
+  "toast": {
+    "cam_fail": "Could not open the camera. Check the browser permission.",
+    "mic_fail": "Could not open the microphone. Check the browser permission.",
+    "audio_fail": "Could not play the audio file.",
+    "context_lost": "Graphics context lost; reload the page",
+    "cycle": "This connection would create a loop",
+    "defaults": "Settings reset to defaults",
+    "deleted": "{name} deleted",
+    "feedback_reset": "Trail cleared",
+    "image_fail": "Could not open the image",
+    "inserted": "{name} added",
+    "loaded": "{name} loaded",
+    "not_project": "This file is not an ilmek project",
+    "opened": "Project opened",
+    "pick_audio": "Pick an audio file first",
+    "pick_to_preview": "Select a module to preview it",
+    "rec_fail": "Could not start recording",
+    "rec_unsupported": "This browser cannot record video",
+    "save_fail": "Could not save the file",
+    "sim_reset": "Simulation reset",
+    "unlinked": "Connection removed",
+    "video_ready": "{n}-second video ready",
+    "video_ready_one": "{n}-second video ready",
+    "video_ready_other": "{n}-second video ready",
+    "video_saved": "{n} s video downloaded ({size})",
+    "rec_started": "Recording (up to {n} s). Press again to stop.",
+    "bpm": "Tempo: {n} BPM",
+    "midi_unsupported": "This browser has no MIDI support (use Chrome, Edge or Firefox).",
+    "midi_ready": "MIDI ready: {n} device(s)",
+    "midi_fail": "MIDI permission was not granted",
+    "midi_note": "Note {n} (channel {ch}) mapped",
+    "midi_cc": "Control {n} (channel {ch}) mapped"
+  },
+  "connect": {
+    "expects": "This input expects {type}",
+    "input": "Input {name}",
+    "no_input": "{name} has no {type} input",
+    "no_params": "{name} has no settings to animate",
+    "taken": "Input was taken; the old connection was replaced",
+    "which": "{a} → {b}: which input?"
+  },
+  "link": {
+    "title": "Animate {name}",
+    "new": "With a new module",
+    "lfo": "LFO (oscillator)",
+    "slider": "Slider",
+    "touch": "Touch",
+    "touch_x": "Touch X",
+    "touch_y": "Touch Y",
+    "audio": "Audio level",
+    "ramp": "Time ramp"
+  },
+  "panel": {
+    "add_after": "Add a module after",
+    "add_source": "Add source",
+    "animate": "Animate",
+    "current": "Current",
+    "defaults": "Defaults",
+    "del": "Delete",
+    "dup": "Duplicate",
+    "error": "Error: {msg}",
+    "grow": "Expand panel",
+    "inputs": "Inputs",
+    "none": "None",
+    "pick_file": "Choose file",
+    "sample_image": "Sample image",
+    "settings": "Settings",
+    "type_value": "Type a value",
+    "unlink": "Remove connection",
+    "view": "Show in preview"
+  },
+  "picker": {
+    "all": "All",
+    "chain": "Add after {name}",
+    "empty": "No modules for “{q}”",
+    "free": "Add module",
+    "from": "Connect to the output of {name}",
+    "new": "New",
+    "to": "Connect to {name} · {input}"
+  },
+  "project": {
+    "title": "Project",
+    "stats": "{nodes} modules · {wires} connections · {w}×{h} · {bits}",
+    "quality": "Quality",
+    "aspect": "Aspect ratio",
+    "language": "Language",
+    "examples": "Example projects",
+    "howto": "How to use",
+    "howto_items": [
+      "Add with <b>+ Module</b>. Double-tapping or long-pressing empty space also opens it.",
+      "Drag from the dot on a module's right and drop it <b>anywhere</b> on another module. Drop on empty space to pick a new connected module.",
+      "Just tap the dot to enter connect mode, then tap the target module.",
+      "The <b>+</b> next to the selected module inserts in between: with Noise → Output, choosing + Blur gives Noise → Blur → Output.",
+      "The <b>wave</b> button next to a setting links it to an LFO, audio, time or touch.",
+      "Tap the dot in the middle of a connection to remove it."
+    ],
+    "keys": "Shortcuts",
+    "keys_text": "<kbd>Space</kbd> play/pause · <kbd>Home</kbd> rewind · <kbd>Ctrl+E</kbd> export · <kbd>Tab</kbd> add module · <kbd>Ctrl+Z</kbd> undo · <kbd>Ctrl+D</kbd> duplicate · <kbd>Del</kbd> delete · <kbd>F</kbd> show all"
+  },
+  "err": {
+    "no_float": "This device does not support floating-point textures; particles cannot run."
+  },
+  "cats": {
+    "src": "Source",
+    "txt": "Text",
+    "pt": "Particles",
+    "fx": "Effect",
+    "d3": "3D",
+    "num": "Number",
+    "out": "Output"
+  },
+  "ports": {
+    "img": "an image",
+    "num": "a number",
+    "geo": "geometry"
+  },
+  "groups": {
+    "metin": "Text",
+    "gorunum": "Look",
+    "animasyon": "Animation",
+    "hareket": "Motion",
+    "yol": "Path",
+    "yayici": "Emitter",
+    "parcacik": "Particle",
+    "fizik": "Physics",
+    "sim": "Simulation",
+    "kamera": "Camera",
+    "taban": "Base form",
+    "harita": "Layer map",
+    "alan": "Fields",
+    "cizim": "Rendering",
+    "sekilcek": "Form to shape",
+    "adimlar": "Steps"
+  },
+  "shared": {
+    "p": {
+      "kmes": "Camera distance",
+      "kyor": "Orbit speed",
+      "kaci": "Camera angle",
+      "kyuk": "Camera height",
+      "kfov": "Field of view",
+      "dof": "Depth of field",
+      "odak": "Focus distance",
+      "px": "Position X",
+      "py": "Position Y",
+      "renk": "Color",
+      "c1": "Color 1",
+      "c2": "Color 2",
+      "boy": "Size",
+      "hiz": "Speed",
+      "yum": "Smoothing",
+      "renk1": "Color 1",
+      "renk2": "Color 2",
+      "opak": "Opacity",
+      "boyut": "Size",
+      "hb": "Motion blur",
+      "sekil": "Shape",
+      "palet": "Palette",
+      "karisim": "Blending"
+    },
+    "o": {
+      "sekil": ["Soft", "Glow", "Disc", "Ring", "Star", "Square", "Hexagon", "Texture"],
+      "palet": ["Neon", "Sunset", "Ocean", "Fire", "Forest"],
+      "karisim": ["Add", "Normal"]
+    },
+    "h": {
+      "dof": "Points away from the focus distance get blurred.",
+      "hb": "Stretches fast-moving points along their motion."
+    }
+  },
+  "nodes": {
+    "gradyan": {
+      "name": "Gradient",
+      "desc": "A linear, radial or angular blend between two colors.",
+      "p": {
+        "tip": "Type",
+        "ang": "Angle",
+        "rep": "Repeat",
+        "spd": "Flow speed"
+      },
+      "o": {
+        "tip": ["Linear", "Radial", "Angular", "Diamond"]
+      }
+    },
+    "gurultu": {
+      "name": "Noise",
+      "desc": "Living, flowing natural texture: clouds, turbulence, ridges or cells.",
+      "p": {
+        "tip": "Type",
+        "olc": "Scale",
+        "spd": "Speed",
+        "okt": "Detail",
+        "kon": "Contrast",
+        "renk": "Colored",
+        "seed": "Seed"
+      },
+      "o": {
+        "tip": ["Clouds", "Turbulence", "Ridges", "Cells"]
+      }
+    },
+    "sekil": {
+      "name": "Shape",
+      "desc": "Circle, square, ring, polygon or star on a transparent background.",
+      "p": {
+        "sek": "Shape",
+        "don": "Rotate",
+        "ken": "Sides",
+        "kal": "Thickness",
+        "cizgi": "Outline only",
+        "yum": "Softness"
+      },
+      "o": {
+        "sek": ["Circle", "Square", "Ring", "Polygon", "Star"]
+      }
+    },
+    "desen": {
+      "name": "Pattern",
+      "desc": "Moving stripes, checkers, dots, grid or waves.",
+      "p": {
+        "tip": "Type",
+        "sik": "Frequency",
+        "ang": "Angle",
+        "kal": "Thickness",
+        "spd": "Scroll speed"
+      },
+      "o": {
+        "tip": ["Stripes", "Checkers", "Dots", "Grid", "Waves"]
+      }
+    },
+    "gorsel": {
+      "name": "Image / Video",
+      "desc": "Use your own photo or video. A sample image is loaded to start.",
+      "p": {
+        "dosya": "File",
+        "fit": "Fit",
+        "ayna": "Mirror",
+        "ses": "Video sound"
+      },
+      "o": {
+        "fit": ["Fill", "Fit"]
+      },
+      "h": {
+        "ses": "Turns on sound for video files; it plays and goes into recordings."
+      }
+    },
+    "kamera": {
+      "name": "Camera",
+      "desc": "The device camera. Allow access if the browser asks.",
+      "p": {
+        "bas": "Camera",
+        "yon": "Camera",
+        "fit": "Fit",
+        "ayna": "Mirror"
+      },
+      "o": {
+        "yon": ["Front", "Back"],
+        "fit": ["Fill", "Fit"]
+      },
+      "act_start": "Start camera",
+      "act_stop": "Stop camera"
+    },
+    "yazi": {
+      "name": "Text",
+      "desc": "Animated text per letter, word or line: 15 entrance animations, wave, jitter, paths and marquee.",
+      "p": {
+        "yazi": "Text",
+        "font": "Typeface",
+        "aralik": "Letter spacing",
+        "satir": "Line spacing",
+        "hiza": "Alignment",
+        "dolgu": "Fill",
+        "renk2": "Second color",
+        "kontur": "Outline",
+        "krenk": "Outline color",
+        "ksadece": "Outline only",
+        "isima": "Glow",
+        "golge": "Shadow",
+        "anim": "Animation",
+        "zaman": "Timing",
+        "sure": "Duration (s)",
+        "bekle": "Hold (s)",
+        "ilerleme": "Progress",
+        "birim": "Unit",
+        "sira": "Order",
+        "ortus": "Overlap",
+        "yumus": "Easing",
+        "guc": "Strength",
+        "cikis": "Exit order",
+        "imlec": "Cursor",
+        "bas": "Animation",
+        "dalga": "Wave",
+        "titre": "Jitter",
+        "nabiz": "Pulse",
+        "shiz": "Motion speed",
+        "sfaz": "Phase offset",
+        "yol": "Path",
+        "egri": "Curvature",
+        "kay": "Marquee"
+      },
+      "o": {
+        "font": ["Bold", "Serif", "Mono", "Poster", "Script", "Light"],
+        "hiza": ["Left", "Center", "Right"],
+        "dolgu": ["Solid", "Across letters", "Vertical", "Rainbow"],
+        "anim": [
+          "None",
+          "Typewriter",
+          "Fade",
+          "Slide up",
+          "Mask reveal",
+          "Drop",
+          "Pop",
+          "Spin",
+          "3D flip",
+          "Scatter in",
+          "Blur in",
+          "Decode",
+          "Flicker on",
+          "Zoom",
+          "Stretch"
+        ],
+        "zaman": ["Loop", "Once", "Manual"],
+        "birim": ["Letter", "Word", "Line", "All"],
+        "sira": ["From start", "From end", "From center", "From edges", "Random"],
+        "yumus": ["Smooth", "Linear", "Expo", "Back", "Elastic", "Bounce"],
+        "cikis": ["Reverse", "Same"],
+        "yol": ["Straight", "Arc", "Wave"]
+      },
+      "h": {
+        "ortus": "0: units one after another, 1: all at once.",
+        "ilerleme": "Animation position in manual timing. Can be driven by a number module.",
+        "kay": "Scrolls the text along its path (marquee).",
+        "guc": "Distance and angle strength of the animation."
+      },
+      "act": {
+        "bas": "Replay"
+      }
+    },
+    "parcacik": {
+      "name": "Particles",
+      "desc": "GPU particle system: emitters, turbulence, vortex, attractor, bounce, life curves and a 3D camera.",
+      "in": ["Emitter image", "Texture", "Target shape"],
+      "p": {
+        "yayici": "Emitter",
+        "emit": "Birth",
+        "oran": "Rate (/s)",
+        "patlama": "Burst count",
+        "aralik": "Burst interval (s)",
+        "ex": "Position X",
+        "ey": "Position Y",
+        "ez": "Position Z",
+        "eboy": "Emitter size",
+        "esik": "Image threshold",
+        "yon": "Direction",
+        "yaci": "Direction angle",
+        "yegim": "Tilt",
+        "yayilim": "Spread",
+        "hizrast": "Speed random",
+        "omur": "Life (s)",
+        "omurrast": "Life random",
+        "boyutrast": "Size random",
+        "boyutomur": "Size over life",
+        "opakomur": "Opacity over life",
+        "renkmod": "Color",
+        "yercek": "Gravity",
+        "ruzx": "Wind X",
+        "ruzy": "Wind Y",
+        "surt": "Air drag",
+        "turb": "Turbulence",
+        "turbolc": "Turbulence scale",
+        "turbhiz": "Turbulence speed",
+        "girdap": "Vortex",
+        "cekim": "Attractor",
+        "cx": "Attractor X",
+        "cy": "Attractor Y",
+        "zemin": "Floor",
+        "zeminy": "Floor height",
+        "sekme": "Bounce",
+        "sayi": "Particle limit",
+        "onisit": "Pre-run (s)",
+        "tohum": "Seed",
+        "sifirla": "Simulation",
+        "hedef": "Pull strength",
+        "hboy": "Shape size",
+        "hesik": "Shape threshold",
+        "hgirdap": "Swirl"
+      },
+      "o": {
+        "yayici": ["Point", "Sphere", "Box", "Ring", "Line", "Image"],
+        "emit": ["Continuous", "Bursts", "Single burst"],
+        "yon": ["All directions", "Cone", "Outward", "Disc"],
+        "boyutomur": ["Constant", "Shrink", "Grow", "Swell", "Twinkle"],
+        "opakomur": ["Constant", "Fade out", "Fade in and out", "Blink"],
+        "renkmod": ["Single", "Over life", "Random of two", "Random from palette", "Palette over life", "From image"],
+        "sayi": ["4K", "16K", "65K", "262K"]
+      },
+      "h": {
+        "esik": "With an image emitter, particles are only born where brightness is above this.",
+        "onisit": "Runs the simulation ahead on start so the scene begins full.",
+        "turb": "A swirling flow field (curl noise).",
+        "sayi": "The most particles alive at once. Keep it low on mobile.",
+        "hedef": "Pulls particles into the shape of the image on the third input (e.g. Text). 0 is off; animate it with a Time or LFO module."
+      },
+      "act": {
+        "sifirla": "Reset simulation"
+      }
+    },
+    "bulut": {
+      "name": "Point Cloud",
+      "desc": "Grid, sphere, torus, galaxy… Shape thousands of points with layer maps and fractal fields.",
+      "in": ["Layer map", "Texture"],
+      "p": {
+        "form": "Form",
+        "nx": "Points X",
+        "ny": "Points Y",
+        "nz": "Layers",
+        "genx": "Width",
+        "geny": "Height",
+        "genz": "Depth",
+        "rx": "Angle X",
+        "ry": "Angle Y",
+        "rz": "Angle Z",
+        "dhiz": "Spin speed",
+        "mrenk": "Color from map",
+        "mboyut": "Size from map",
+        "myer": "Height from map",
+        "mkes": "Cutout from map",
+        "fgen": "Fractal amount",
+        "folc": "Fractal scale",
+        "fhiz": "Fractal speed",
+        "fakis": "Flow",
+        "fokt": "Detail",
+        "dagil": "Disperse",
+        "bukul": "Twist",
+        "kures": "Spherical field",
+        "ksx": "Field X",
+        "ksy": "Field Y",
+        "ksr": "Field radius",
+        "dalgag": "Ripple",
+        "dalgaf": "Ripple frequency",
+        "dalgah": "Ripple speed",
+        "cizim": "Draw as",
+        "renkmod": "Color",
+        "hb": "Motion stretch"
+      },
+      "o": {
+        "form": ["Grid", "Sphere", "Torus", "Cylinder", "Galaxy", "Random", "Helix", "Cube surface"],
+        "cizim": ["Points", "Lines"],
+        "renkmod": ["Single", "Vertical", "Depth", "Palette"]
+      },
+      "h": {
+        "mkes": "No points are drawn where the map is darker than this.",
+        "kures": "Pushes points out of a sphere.",
+        "myer": "Bright parts of the map come forward."
+      }
+    },
+    "renkayar": {
+      "name": "Color Adjust",
+      "desc": "Brightness, contrast, saturation, hue and invert.",
+      "p": {
+        "par": "Brightness",
+        "kon": "Contrast",
+        "doy": "Saturation",
+        "ton": "Hue",
+        "gam": "Gamma",
+        "ters": "Invert"
+      }
+    },
+    "renkharita": {
+      "name": "Color Map",
+      "desc": "Turns grayscale into a ready-made palette. Looks great after Noise.",
+      "p": {
+        "pal": "Palette",
+        "kay": "Offset",
+        "tek": "Repeat",
+        "hiz": "Flow speed",
+        "karis": "Mix",
+        "c1": "Color 1 (two colors)",
+        "c2": "Color 2 (two colors)"
+      },
+      "o": {
+        "pal": ["Neon", "Sunset", "Ocean", "Fire", "Forest", "Two colors", "Rainbow"]
+      }
+    },
+    "bulanik": {
+      "name": "Blur",
+      "desc": "Soft Gaussian blur.",
+      "p": {
+        "rad": "Amount"
+      }
+    },
+    "donustur": {
+      "name": "Transform",
+      "desc": "Move, rotate, scale; optionally tile or mirror.",
+      "p": {
+        "olc": "Scale",
+        "don": "Angle",
+        "dhiz": "Spin speed",
+        "tek": "Edges"
+      },
+      "o": {
+        "tek": ["Empty", "Tile", "Mirror"]
+      }
+    },
+    "kaleydo": {
+      "name": "Kaleidoscope",
+      "desc": "Slices the image and mirrors it.",
+      "p": {
+        "dil": "Slices",
+        "don": "Angle",
+        "hiz": "Spin speed",
+        "zoom": "Zoom"
+      }
+    },
+    "dalga": {
+      "name": "Warp",
+      "desc": "Bends the image with waves, noise, a swirl or a fisheye. A map can be connected to the second input.",
+      "in": ["Image", "Map"],
+      "p": {
+        "tip": "Type",
+        "mik": "Amount",
+        "sik": "Frequency"
+      },
+      "o": {
+        "tip": ["Wave", "Noise", "Swirl", "Fisheye"]
+      }
+    },
+    "geribesleme": {
+      "name": "Feedback",
+      "desc": "Zooms and rotates the previous frame to leave trails. The heart of tunnel and trail effects.",
+      "p": {
+        "son": "Persistence",
+        "zoom": "Zoom",
+        "don": "Rotation",
+        "kx": "Shift X",
+        "ky": "Shift Y",
+        "ton": "Hue drift",
+        "mod": "Combine",
+        "sifirla": "Trail"
+      },
+      "o": {
+        "mod": ["Add", "Max", "Over"]
+      },
+      "act": {
+        "sifirla": "Reset"
+      }
+    },
+    "karistir": {
+      "name": "Blend",
+      "desc": "Combines two images. An image on the third input acts as a mask.",
+      "in": ["A", "B", "Mask"],
+      "p": {
+        "mod": "Mode",
+        "mik": "Amount"
+      },
+      "o": {
+        "mod": ["Mix", "Add", "Multiply", "Screen", "Difference", "B over"]
+      }
+    },
+    "piksel": {
+      "name": "Pixelate",
+      "desc": "Big pixels, LED dots or posterized colors.",
+      "p": {
+        "boy": "Pixel size",
+        "sek": "Style",
+        "sev": "Color levels"
+      },
+      "o": {
+        "sek": ["Square", "Dot", "Line"]
+      }
+    },
+    "kenar": {
+      "name": "Edges",
+      "desc": "Finds edges: white lines, original color or neon.",
+      "p": {
+        "guc": "Strength",
+        "mod": "Color",
+        "esik": "Threshold",
+        "karis": "Add original"
+      },
+      "o": {
+        "mod": ["White", "Original", "Neon"]
+      }
+    },
+    "rgb": {
+      "name": "RGB / Glitch",
+      "desc": "Shifts color channels; adds glitch, scanlines and grain.",
+      "p": {
+        "mik": "Shift",
+        "ang": "Direction",
+        "rad": "From center",
+        "gli": "Glitch",
+        "tar": "Scanlines",
+        "gren": "Grain"
+      }
+    },
+    "parlama": {
+      "name": "Glow",
+      "desc": "Adds a halo of light to bright areas.",
+      "p": {
+        "esik": "Threshold",
+        "rad": "Spread",
+        "guc": "Strength"
+      }
+    },
+    "geometri": {
+      "name": "Geometry",
+      "desc": "Cube, sphere, torus… Optionally copy into a grid, circle or spiral. Connect to a Render module.",
+      "p": {
+        "sek": "Shape",
+        "rx": "Angle X",
+        "ry": "Angle Y",
+        "rz": "Angle Z",
+        "dhiz": "Spin speed",
+        "cesit": "Color variety",
+        "kopya": "Copies",
+        "diz": "Layout",
+        "yay": "Spread",
+        "dalga": "Wave"
+      },
+      "o": {
+        "sek": ["Cube", "Sphere", "Torus", "Cylinder", "Cone", "Plane"],
+        "diz": ["Grid", "Circle", "Spiral", "Random"]
+      }
+    },
+    "render": {
+      "name": "Render",
+      "desc": "Draws connected geometry into a lit 3D scene. An image can be connected as a texture.",
+      "in": ["Geo 1", "Geo 2", "Geo 3", "Texture"],
+      "p": {
+        "gol": "Shading",
+        "mes": "Camera distance",
+        "yor": "Orbit speed",
+        "aci": "Camera angle",
+        "yuk": "Camera height",
+        "fov": "Field of view",
+        "isik": "Light direction",
+        "irenk": "Light color",
+        "ort": "Ambient light",
+        "kenar": "Rim light",
+        "sis": "Fog",
+        "arka": "Background",
+        "seffaf": "Transparent background"
+      },
+      "o": {
+        "gol": ["Lit", "Toon", "Normals", "Chrome", "Flat"]
+      }
+    },
+    "lfo": {
+      "name": "LFO",
+      "desc": "A value that keeps oscillating between 0 and 1. Link it to a setting to make it breathe.",
+      "p": {
+        "dalga": "Wave",
+        "hiz": "Speed (Hz)",
+        "faz": "Phase"
+      },
+      "o": {
+        "dalga": ["Sine", "Triangle", "Saw", "Square", "Random"]
+      }
+    },
+    "kaydirici": {
+      "name": "Slider",
+      "desc": "A hand-set value. You can also drag the bar inside the module.",
+      "p": {
+        "deger": "Value"
+      }
+    },
+    "dokunma": {
+      "name": "Touch",
+      "desc": "Finger or mouse position over the preview (0–1).",
+      "p": {
+        "eksen": "Axis"
+      },
+      "o": {
+        "eksen": ["X", "Y", "Pressed"]
+      }
+    },
+    "matematik": {
+      "name": "Math",
+      "desc": "Combines two numbers. Without connections the A and B settings are used.",
+      "in": ["A", "B"],
+      "p": {
+        "op": "Operation",
+        "a": "A",
+        "b": "B"
+      },
+      "o": {
+        "op": ["A + B", "A − B", "A × B", "A ÷ B", "Min", "Max", "1 − A", "|A − B|"]
+      }
+    },
+    "zaman": {
+      "name": "Time",
+      "desc": "Turns elapsed time into a 0–1 ramp: loop, ping-pong or once. Drives settings such as text progress.",
+      "p": {
+        "sure": "Duration (s)",
+        "mod": "Mode",
+        "yumus": "Easing",
+        "gecik": "Delay (s)",
+        "bas": "Ramp"
+      },
+      "o": {
+        "mod": ["Loop", "Ping-pong", "Once"],
+        "yumus": ["Smooth", "Linear", "Expo", "Back", "Elastic", "Bounce"]
+      },
+      "act": {
+        "bas": "Restart"
+      }
+    },
+    "ses": {
+      "name": "Audio",
+      "desc": "A level (0–1) that reacts to music or the microphone.",
+      "p": {
+        "kaynak": "Source",
+        "dosya": "Audio file",
+        "bas": "Audio",
+        "bant": "Band",
+        "kaz": "Gain"
+      },
+      "o": {
+        "kaynak": ["Microphone", "File"],
+        "bant": ["Overall", "Bass", "Mid", "Treble"]
+      },
+      "act_start": "Start",
+      "act_stop": "Stop"
+    },
+    "cikis": {
+      "name": "Output",
+      "desc": "The final image shown in the preview. Recording and fullscreen use it.",
+      "p": {
+        "bg": "Color behind transparency"
+      }
+    },
+    "esik": {
+      "name": "Threshold",
+      "desc": "A mask, black-and-white or two-color image from brightness or a color channel (luma key).",
+      "p": {
+        "mod": "Output",
+        "kanal": "Channel",
+        "esik": "Threshold",
+        "yum": "Softness",
+        "ters": "Invert",
+        "c1": "Dark color",
+        "c2": "Light color"
+      },
+      "o": {
+        "mod": ["Mask", "Black & white", "Two colors"],
+        "kanal": ["Brightness", "Red", "Green", "Blue"]
+      }
+    },
+    "hizbul": {
+      "name": "Motion Blur",
+      "desc": "Zoom, spin or directional motion blur.",
+      "p": {
+        "tip": "Type",
+        "mik": "Amount",
+        "ang": "Direction",
+        "cx": "Center X",
+        "cy": "Center Y"
+      },
+      "o": {
+        "tip": ["Zoom", "Spin", "Directional"]
+      }
+    },
+    "raster": {
+      "name": "Halftone",
+      "desc": "Newspaper/poster print: dots, lines or squares that grow with brightness.",
+      "p": {
+        "mod": "Style",
+        "boy": "Cell size",
+        "ang": "Angle",
+        "kon": "Contrast",
+        "renkli": "Image color",
+        "ters": "Invert",
+        "c1": "Ink",
+        "c2": "Paper"
+      },
+      "o": {
+        "mod": ["Dots", "Lines", "Squares"]
+      }
+    },
+    "polar": {
+      "name": "Polar",
+      "desc": "Wraps a flat image into a circle or unrolls a circle into a strip. Great for tunnels and rings.",
+      "p": {
+        "yon": "Direction",
+        "don": "Rotate",
+        "tek": "Repeat",
+        "zoom": "Zoom",
+        "hiz": "Spin speed"
+      },
+      "o": {
+        "yon": ["Wrap to circle", "Unroll to strip"]
+      }
+    },
+    "sinema": {
+      "name": "Cinematic",
+      "desc": "Vignette, film grain, letterbox bars, color temperature, chromatic aberration and faded blacks.",
+      "p": {
+        "vin": "Vignette",
+        "gren": "Film grain",
+        "serit": "Letterbox",
+        "isi": "Warmth",
+        "kroma": "Chromatic aberration",
+        "sol": "Faded blacks",
+        "kon": "Contrast",
+        "doy": "Saturation"
+      }
+    },
+    "tetik": {
+      "name": "Trigger",
+      "desc": "When the input crosses a threshold, outputs an envelope, a step counter or a new random value. Pair with Audio to react to beats.",
+      "in": ["Input"],
+      "p": {
+        "mod": "Output",
+        "esik": "Threshold",
+        "atak": "Attack (s)",
+        "birak": "Release (s)",
+        "adim": "Steps",
+        "tetikle": "Trigger"
+      },
+      "o": {
+        "mod": ["Envelope", "Counter", "Random"]
+      },
+      "act": {
+        "tetikle": "Trigger now"
+      }
+    },
+    "yumusat": {
+      "name": "Smooth",
+      "desc": "Follows a number with lag or a spring; softens jumps or adds bounce.",
+      "in": ["Input"],
+      "p": {
+        "mod": "Mode",
+        "deger": "Value (if unlinked)",
+        "sure": "Lag (s)",
+        "sert": "Stiffness",
+        "sonum": "Damping"
+      },
+      "o": {
+        "mod": ["Lag", "Spring"]
+      }
+    },
+    "hucre": {
+      "name": "Cells",
+      "desc": "Voronoi cell pattern: flat cells, edges, cracks or glowing cores. Points sway over time.",
+      "p": {
+        "mod": "Look",
+        "olc": "Scale",
+        "hiz": "Sway speed",
+        "jit": "Jitter",
+        "kal": "Edge width",
+        "renkli": "Color per cell",
+        "c1": "Background",
+        "c2": "Color"
+      },
+      "o": {
+        "mod": ["Flat cells", "Edges", "Crackle", "Glowing cores"]
+      }
+    },
+    "fraktal": {
+      "name": "Fractal",
+      "desc": "Julia or Mandelbrot set. Zoom is exponential: connect a Time module for an endless dive.",
+      "p": {
+        "tip": "Set",
+        "zoom": "Zoom (2ⁿ)",
+        "px": "Center X",
+        "py": "Center Y",
+        "jre": "Constant (real)",
+        "jim": "Constant (imag.)",
+        "hiz": "Liveliness",
+        "iter": "Detail (steps)",
+        "ton": "Hue",
+        "tek": "Color repeat",
+        "don": "Rotate"
+      },
+      "o": {
+        "tip": ["Julia", "Mandelbrot"]
+      },
+      "h": {
+        "zoom": "Each +1 zooms in 2×. Very deep zooms may look grainy."
+      }
+    },
+    "isinsahne": {
+      "name": "Raymarch Scene",
+      "desc": "Endless 3D scene drawn with distance fields: tunnel, sphere field, gyroid, tori, box city. The camera flies forward.",
+      "p": {
+        "sek": "Scene",
+        "hiz": "Flight speed",
+        "don": "Roll",
+        "olc": "Shape scale",
+        "sis": "Fog",
+        "isik": "Specular",
+        "ton": "Hue shift with depth",
+        "parla": "Glow",
+        "c1": "Color",
+        "c2": "Fog / background"
+      },
+      "o": {
+        "sek": ["Tunnel", "Sphere field", "Gyroid", "Torus field", "Box city"]
+      }
+    },
+    "spektrum": {
+      "name": "Spectrum",
+      "desc": "Draws the playing audio's frequencies as bars, mirrored bars, a ring or a waveform. Works with the Audio module.",
+      "p": {
+        "mod": "Look",
+        "adet": "Bars",
+        "kaz": "Gain",
+        "yuk": "Height",
+        "kal": "Thickness",
+        "yum": "Smoothing",
+        "c1": "Color 1",
+        "c2": "Color 2"
+      },
+      "o": {
+        "mod": ["Bars", "Mirrored bars", "Ring", "Waveform"]
+      }
+    },
+    "tepkime": {
+      "name": "Reaction-Diffusion",
+      "desc": "Simulation that grows coral, maze and cell-division patterns by itself. Bright input areas seed it; drag on the preview to draw.",
+      "in": ["Seed"],
+      "p": {
+        "hazir": "Pattern",
+        "fb": "Feed",
+        "kb": "Kill",
+        "adim": "Steps per frame",
+        "coz": "Resolution",
+        "besle": "Seed from input",
+        "firca": "Draw on preview",
+        "c1": "Background",
+        "c2": "Color",
+        "kes": "Sharpness",
+        "sifirla": "Reset"
+      },
+      "o": {
+        "hazir": ["Coral", "Maze", "Cell division", "Worms", "Waves", "Custom"],
+        "coz": ["Quarter", "Half", "Full"]
+      },
+      "act": {
+        "sifirla": "Reseed"
+      },
+      "h": {
+        "adim": "More steps grow faster but cost more GPU.",
+        "coz": "Half or Quarter is recommended on mobile."
+      }
+    },
+    "kaydir": {
+      "name": "Displace",
+      "desc": "Shifts pixels by the map on the second input. Without a map it uses live noise (liquid, heat haze).",
+      "in": ["Image", "Map"],
+      "p": {
+        "mod": "Map reading",
+        "mik": "Amount",
+        "ang": "Direction",
+        "olc": "Noise scale",
+        "hiz": "Noise speed",
+        "tek": "Edges"
+      },
+      "o": {
+        "mod": ["Red-green vector", "Luminance (one direction)", "Luminance slope"],
+        "tek": ["Transparent", "Tile", "Mirror"]
+      }
+    },
+    "gecikme": {
+      "name": "Time Machine",
+      "desc": "Keeps recent frames in memory: delay, echo trails, slit-scan (each row from a different moment) or time shift by a map.",
+      "in": ["Image", "Time map"],
+      "p": {
+        "mod": "Mode",
+        "gec": "Delay (frames)",
+        "yanki": "Echo count",
+        "aralik": "Echo spacing (frames)",
+        "son": "Fade",
+        "yon": "Scan direction",
+        "menzil": "Time range (frames)",
+        "coz": "Memory resolution"
+      },
+      "o": {
+        "mod": ["Delay", "Echo trails", "Slit-scan", "Time map"],
+        "yon": ["Vertical", "Horizontal", "From center"],
+        "coz": ["Half", "Full"]
+      },
+      "h": {
+        "menzil": "Top to bottom (or center to edge) reaches this many frames back."
+      }
+    },
+    "mercek": {
+      "name": "Lens",
+      "desc": "Barrel / pincushion distortion, per-channel chromatic aberration, zoom and vignette.",
+      "p": {
+        "boz": "Distortion",
+        "kroma": "Chromatic aberration",
+        "zoom": "Zoom",
+        "vin": "Vignette",
+        "cx": "Center X",
+        "cy": "Center Y"
+      }
+    },
+    "dither": {
+      "name": "Dither",
+      "desc": "Reduces the image to a few colors with ordered (Bayer), noise or line patterns. Retro, 1-bit, print look.",
+      "p": {
+        "mod": "Pattern",
+        "sev": "Levels",
+        "boy": "Pixel size",
+        "renk": "Color",
+        "kon": "Contrast",
+        "par": "Brightness",
+        "c1": "Ink",
+        "c2": "Paper"
+      },
+      "o": {
+        "mod": ["Bayer", "Noise", "Lines"],
+        "renk": ["Color", "Black & white", "Two colors"]
+      }
+    },
+    "ascii": {
+      "name": "ASCII",
+      "desc": "Redraws the image with characters picked by brightness (ASCII art).",
+      "p": {
+        "boy": "Cell size",
+        "kon": "Contrast",
+        "renkli": "Use image colors",
+        "ters": "Invert",
+        "c1": "Text color",
+        "c2": "Background"
+      }
+    },
+    "analog": {
+      "name": "Analog TV",
+      "desc": "Old screen and tape look: scanlines, screen curvature, tracking jitter, noise band, color bleed.",
+      "p": {
+        "tar": "Scanlines",
+        "egri": "Curvature",
+        "titre": "Tracking jitter",
+        "bant": "Noise band",
+        "kay": "Color bleed",
+        "gren": "Grain",
+        "vin": "Vignette"
+      }
+    },
+    "huzme": {
+      "name": "Light Rays",
+      "desc": "Light shafts streaming from bright areas toward a center. Connect the center to a Touch module.",
+      "p": {
+        "esik": "Threshold",
+        "guc": "Strength",
+        "uzun": "Length",
+        "cx": "Source X",
+        "cy": "Source Y",
+        "renk": "Light color",
+        "karis": "Original image"
+      }
+    },
+    "maske": {
+      "name": "Matte",
+      "desc": "Shows A where the mask is bright and B where it is dark (transparent if B is empty). Use it to show an image through text.",
+      "in": ["A", "B", "Mask"],
+      "p": {
+        "mod": "Read mask by",
+        "esik": "Threshold",
+        "yum": "Softness",
+        "ters": "Invert"
+      },
+      "o": {
+        "mod": ["Luminance", "Alpha", "Strongest channel"]
+      }
+    },
+    "kabartma": {
+      "name": "Emboss",
+      "desc": "Treats brightness as height: gray emboss or a lit, glossy metal surface. A slight blur before it rounds the edges.",
+      "p": {
+        "mod": "Look",
+        "guc": "Depth",
+        "ang": "Light direction",
+        "yuk": "Light height",
+        "par": "Specular",
+        "gen": "Sample width",
+        "renkli": "Use image colors"
+      },
+      "o": {
+        "mod": ["Gray emboss", "Lit surface"]
+      }
+    },
+    "aynala": {
+      "name": "Mirror / Tile",
+      "desc": "Horizontal, vertical or quad mirror; plain or mirrored tiling with brick offset and scrolling.",
+      "p": {
+        "mod": "Mode",
+        "tekrar": "Repeat",
+        "ofs": "Brick offset",
+        "kx": "Scroll X",
+        "ky": "Scroll Y"
+      },
+      "o": {
+        "mod": ["Horizontal mirror", "Vertical mirror", "Quad mirror", "Tile", "Mirrored tile"]
+      }
+    },
+    "ritim": {
+      "name": "Beat",
+      "desc": "BPM clock: beat envelope, beat / bar phase, counter or square wave. Tap a few times on the beat to sync with music.",
+      "p": {
+        "bpm": "Tempo (BPM)",
+        "mod": "Output",
+        "carpan": "Rate",
+        "olcu": "Beats per bar",
+        "son": "Decay (beats)",
+        "tap": "Tap tempo"
+      },
+      "o": {
+        "mod": ["Beat envelope", "Beat phase", "Bar phase", "Counter", "Square wave"],
+        "carpan": ["¼×", "½×", "1×", "2×", "4×"]
+      },
+      "act": {
+        "tap": "Tap tempo"
+      }
+    },
+    "midi": {
+      "name": "MIDI",
+      "desc": "Turns a knob, fader or note on a MIDI controller into a 0–1 value. Press \"Learn\" and move something on the controller.",
+      "p": {
+        "tip": "Message",
+        "kanal": "Channel (0 = all)",
+        "no": "Number",
+        "yum": "Smoothing",
+        "ogren": "Learn",
+        "bagla": "Connect"
+      },
+      "o": {
+        "tip": ["Control (CC)", "Note"]
+      },
+      "act": {
+        "ogren": "Learn",
+        "bagla": "Connect MIDI devices"
+      },
+      "act_wait": "Move something on the controller…"
+    },
+    "klavye": {
+      "name": "Keyboard",
+      "desc": "Gives 1 while a key is held, a toggle, or a decaying hit. For triggering effects in a live show.",
+      "p": {
+        "tus": "Key",
+        "mod": "Behavior",
+        "birak": "Decay (s)",
+        "yum": "Smoothing"
+      },
+      "o": {
+        "mod": ["While held", "Toggle", "Hit (decays)"]
+      },
+      "h": {
+        "tus": "A single letter or digit. Ignored while typing in a text field."
+      }
+    },
+    "rastgele": {
+      "name": "Random",
+      "desc": "Smooth noise, sample & hold (a new value each step) or random walk. Between 0 and 1.",
+      "p": {
+        "mod": "Type",
+        "hiz": "Rate",
+        "tohum": "Seed",
+        "adim": "Step size"
+      },
+      "o": {
+        "mod": ["Smooth noise", "Sample & hold", "Random walk"]
+      }
+    },
+    "adimla": {
+      "name": "Step Sequencer",
+      "desc": "8-step value sequence. With Beat or Trigger on the input it advances one step per beat; otherwise Rate steps per second.",
+      "in": ["Clock"],
+      "p": {
+        "adet": "Steps",
+        "hiz": "Rate (steps/s)",
+        "kay": "Glide",
+        "s1": "Step 1",
+        "s2": "Step 2",
+        "s3": "Step 3",
+        "s4": "Step 4",
+        "s5": "Step 5",
+        "s6": "Step 6",
+        "s7": "Step 7",
+        "s8": "Step 8"
+      },
+      "h": {
+        "kay": "Smooth transition between steps."
+      }
+    }
+  },
+  "export": {
+    "title": "Final export",
+    "duration": "Duration",
+    "sec": "{n} s",
+    "resolution": "Resolution",
+    "fps": "Frame rate",
+    "quality": "Quality",
+    "q_std": "Standard",
+    "q_high": "High",
+    "audio": "Include audio",
+    "audio_on": "Playing music and video sound go into the file",
+    "audio_none": "No audio is playing; start music in an Audio module to include it",
+    "from_start": "Start from the beginning",
+    "from_start_sub": "Time, animations and music restart at 0",
+    "summary": "{w}×{h} · {fps} fps · {sec} s · ~{size} · {fmt}",
+    "note": "Recording runs in real time, for the length you choose. Up to 60 s, 1080p.",
+    "start": "Start export",
+    "recording": "Recording…",
+    "left": "{n} s left",
+    "left_one": "{n} s left",
+    "left_other": "{n} s left",
+    "keep_open": "Keep this tab open and in front.",
+    "cancel": "Cancel",
+    "done": "Video downloaded",
+    "done_toast": "Video downloaded: {name}",
+    "download_again": "Download again",
+    "share": "Share",
+    "new": "New export",
+    "cancel_hidden": "Export cancelled: the tab went to the background."
+  },
+  "hint": {
+    "audio": "Pick an audio file or start the microphone, then connect its output to a setting.",
+    "spectrum": "Spectrum listens to a playing Audio module. Add one to the project and start it."
+  },
+  "out": {
+    "title": "ilmek · output",
+    "hint": "Double-click or F: fullscreen",
+    "blocked": "Could not open the window. Allow pop-ups in the browser.",
+    "opened": "Output window opened. Drag it to the second screen and double-click for fullscreen.",
+    "opened_screen": "Output opened on the chosen screen. Double-click in that window for fullscreen.",
+    "screen_n": "Screen {n}",
+    "primary": "primary",
+    "internal": "built-in",
+    "pick_screen": "Choose a screen",
+    "window": "Open in a separate window",
+    "window_sub": "drag it to any screen",
+    "no_api": "Screen list not available in this browser",
+    "no_api_sub": "Chrome or Edge find screens automatically",
+    "fit0": "Fit",
+    "fit0_sub": "all visible, black bars",
+    "fit1": "Fill",
+    "fit1_sub": "covers the screen, edges cropped",
+    "fit2": "Stretch",
+    "fit2_sub": "ignores aspect ratio",
+    "focus": "Go to output window",
+    "close": "Close output"
+  },
+  "gallery": {
+    "title": "Example projects",
+    "search": "Search…",
+    "none": "No examples for “{q}”",
+    "cats": {
+      "all": "All",
+      "yazi": "Text",
+      "parcacik": "Particles",
+      "bulut": "Point cloud",
+      "generatif": "Generative",
+      "efekt": "Effects",
+      "ses": "Audio & music",
+      "canli": "Live / VJ",
+      "d3": "3D"
+    },
+    "tags": {
+      "ses": "audio file",
+      "kamera": "camera",
+      "dosya": "image / video",
+      "midi": "MIDI",
+      "klavye": "keys 1-2-3",
+      "dokun": "touch / drag"
+    }
+  }
+}

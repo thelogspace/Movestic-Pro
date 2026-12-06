@@ -1,0 +1,94 @@
+import type { GraphNode, Geo, NodeDef, Runtime } from '../../core/types';
+import { DEG, TAU, hueRotate, rgb, seeded } from '../../core/math';
+import { trs, type V3 } from '../../core/gl/mat4';
+import { S as STATE, VISIBLE } from '../../core/state';
+import { C, N, S } from '../../graph/params';
+import { P, sel, tgt } from '../../graph/evaluate';
+import { renderScene } from './scene-renderer';
+
+/** Kopyaları dizer; örnek dizisi modül başına yeniden kullanılır (karede bellek ayırmaz). */
+export function buildGeo(n: GraphNode, rt: Runtime): Geo {
+  const count = Math.max(1, Math.round(P(n, 'kopya')));
+  const lay = sel(n, 'diz');
+  const sp = P(n, 'yay');
+  const wav = P(n, 'dalga');
+  const sz = P(n, 'boy');
+  const ces = P(n, 'cesit');
+  const base = rgb(n.p.renk);
+  const spin = P(n, 'dhiz') * DEG * STATE.time;
+  const rot: V3 = [P(n, 'rx') * DEG + spin * 0.6, P(n, 'ry') * DEG + spin, P(n, 'rz') * DEG];
+  const geo = (rt.geo ??= { shape: 0, inst: [], R: 1 });
+  while (geo.inst.length < count) geo.inst.push({ m: new Float32Array(16), c: [1, 1, 1] });
+  geo.inst.length = count;
+  const rnd = seeded(12345);
+  const p: V3 = [0, 0, 0];
+  for (let i = 0; i < count; i++) {
+    const it = geo.inst[i];
+    if (!it) continue;
+    p[0] = p[1] = p[2] = 0;
+    const f = count > 1 ? i / (count - 1) : 0;
+    if (count > 1) {
+      if (lay === 0) {
+        const side = Math.ceil(Math.sqrt(count));
+        const rows = Math.ceil(count / side);
+        const st = sp / Math.max(side - 1, 1);
+        p[0] = ((i % side) - (side - 1) / 2) * st;
+        p[1] = ((rows - 1) / 2 - Math.floor(i / side)) * st;
+      } else if (lay === 1) {
+        const a = (i / count) * TAU;
+        p[0] = Math.cos(a) * sp * 0.5;
+        p[2] = Math.sin(a) * sp * 0.5;
+      } else if (lay === 2) {
+        const a = f * TAU * 2.5;
+        p[0] = Math.cos(a) * sp * 0.35;
+        p[1] = (f - 0.5) * sp;
+        p[2] = Math.sin(a) * sp * 0.35;
+      } else {
+        p[0] = (rnd() - 0.5) * sp;
+        p[1] = (rnd() - 0.5) * sp;
+        p[2] = (rnd() - 0.5) * sp;
+      }
+    }
+    if (wav) p[1] += Math.sin(STATE.time * 2 + i * 0.6) * wav * 0.4;
+    trs(it.m, p, rot, sz);
+    it.c = ces ? hueRotate(base, ces * 360 * (count > 1 ? i / count : 0)) : base;
+  }
+  geo.shape = sel(n, 'sek');
+  geo.R = sz * 0.6 + (count > 1 ? sp * (lay === 3 ? 0.7 : 0.55) : 0);
+  return geo;
+}
+
+export const geometry: NodeDef = {
+  key: 'geometri',
+  cat: 'd3',
+  ab: 'Ge',
+  ins: [],
+  out: 'geo',
+  ps: [
+    S('sek', 6),
+    N('boy', 0.1, 3, 1),
+    N('rx', -180, 180, 0, 1),
+    N('ry', -180, 180, 0, 1),
+    N('rz', -180, 180, 0, 1),
+    N('dhiz', -180, 180, 30, 1),
+    C('renk', '#ff7a59'),
+    N('cesit', 0, 1, 0),
+    N('kopya', 1, 150, 1, 1),
+    S('diz', 4),
+    N('yay', 0.5, 12, 3, 0.1),
+    N('dalga', 0, 2, 0),
+  ],
+  run(n, rt) {
+    const g = buildGeo(n, rt);
+    if (VISIBLE.has(n.id) || STATE.viewTarget === n.id) {
+      const tg = tgt(rt, 'o', true);
+      renderScene(
+        tg,
+        [g],
+        { d: g.R * 2.6 + 1.2, az: 0.6, el: 0.35, fov: 45 * DEG },
+        { mode: 0, bg: [0.05, 0.045, 0.065], bgA: 1, lc: [1, 0.97, 0.92], amb: 0.25, rim: 0.5, fog: 0, la: 0.7 },
+      );
+      rt.out = tg.tex;
+    }
+  },
+};

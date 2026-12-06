@@ -1,0 +1,6 @@
+node_modules
+*.log
+dist
+dist-e2e
+# eski sürüm: dış yazı tipi bağlantısı içerdiği için depoya girmez (yerelde kalır)
+legacy

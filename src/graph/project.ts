@@ -1,0 +1,156 @@
+import { ASPECTS, G, IDX, QUALITY, RT, S, newRuntime, resolutionFor } from '../core/state';
+import { ui } from '../core/bus';
+import { clamp } from '../core/math';
+import { killTarget } from '../core/gl/target';
+import type { GraphNode, NodeDef, Params, Wire } from '../core/types';
+import { T, defOf } from './defs';
+import { hasValue } from './params';
+import { disposeRuntime, graphChanged } from './model';
+
+export const PROJECT_VERSION = 2;
+const MAX_TEXT = 2000;
+
+export interface ProjectFile {
+  app: 'ilmek';
+  v: number;
+  res: { q: number; a: number };
+  nodes: GraphNode[];
+  wires: Wire[];
+}
+
+export function serialize(): ProjectFile {
+  return {
+    app: 'ilmek',
+    v: PROJECT_VERSION,
+    res: { q: S.res.q, a: S.res.a },
+    nodes: G.nodes.map((n) => ({ id: n.id, type: n.type, x: n.x, y: n.y, p: { ...n.p } })),
+    wires: G.wires.map((w) => ({ ...w })),
+  };
+}
+
+type Loose = Record<string, unknown>;
+const obj = (v: unknown): Loose | null => (v && typeof v === 'object' ? (v as Loose) : null);
+
+/**
+ * Dışarıdan gelen (dosya, localStorage) proje verisini doğrular ve onarır. Saf fonksiyon:
+ * bilinmeyen modüller, bozuk değerler, uyumsuz ya da yinelenen bağlantılar atılır; eksik ayarlar varsayılanı alır.
+ */
+export function normalize(input: unknown, defs: Record<string, NodeDef> = T, fallbackQ = 1): ProjectFile {
+  const g = obj(input);
+  const res = obj(g?.res);
+  const out: ProjectFile = {
+    app: 'ilmek',
+    v: PROJECT_VERSION,
+    res: {
+      q: res ? clamp(Number(res.q) | 0, 0, QUALITY.length - 1) : fallbackQ,
+      a: res ? clamp(Number(res.a) | 0, 0, ASPECTS.length - 1) : 0,
+    },
+    nodes: [],
+    wires: [],
+  };
+  const ids = new Set<string>();
+  const nodes = Array.isArray(g?.nodes) ? (g.nodes as unknown[]) : [];
+  for (const raw of nodes) {
+    const n = obj(raw);
+    if (!n) continue;
+    const type = String(n.type);
+    const d = defs[type];
+    const id = n.id;
+    if (!d || typeof id !== 'string' || !/^[a-z]{2,16}\d{1,5}$/.test(id) || ids.has(id)) continue;
+    ids.add(id);
+    const src = obj(n.p) ?? {};
+    const p: Params = {};
+    for (const q of d.ps) {
+      if (!hasValue(q)) continue;
+      const v = src[q.k];
+      if (q.t === 'num') {
+        const x = Number(v);
+        p[q.k] = v !== undefined && v !== null && v !== '' && isFinite(x) ? x : q.v;
+      } else if (q.t === 'sel') p[q.k] = v === undefined ? q.v : clamp(Number(v) | 0, 0, q.count - 1);
+      else if (q.t === 'bool') p[q.k] = v === undefined ? q.v : v ? 1 : 0;
+      else if (q.t === 'col') p[q.k] = typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? v : q.v;
+      else p[q.k] = typeof v === 'string' ? v.slice(0, MAX_TEXT) : q.v;
+    }
+    out.nodes.push({ id, type, x: Number(n.x) || 0, y: Number(n.y) || 0, p });
+  }
+  const typeOf = new Map(out.nodes.map((n) => [n.id, n.type]));
+  const wires = Array.isArray(g?.wires) ? (g.wires as unknown[]) : [];
+  for (const raw of wires) {
+    const w = obj(raw);
+    if (!w) continue;
+    const a = String(w.a);
+    const b = String(w.b);
+    const ta = typeOf.get(a);
+    const tb = typeOf.get(b);
+    if (!ta || !tb || a === b) continue;
+    const da = defs[ta];
+    const db = defs[tb];
+    if (!da || !db) continue;
+    if (w.k != null) {
+      const p = db.ps.find((q) => q.k === w.k && q.t === 'num');
+      if (!p || p.t !== 'num' || da.out !== 'num') continue;
+      if (out.wires.some((x) => x.b === b && x.k === p.k)) continue;
+      const lo = Number(w.lo);
+      const hi = Number(w.hi);
+      out.wires.push({ a, b, k: p.k, lo: isFinite(lo) ? lo : p.min, hi: isFinite(hi) ? hi : p.max });
+    } else {
+      const i = Number(w.i) | 0;
+      const inp = db.ins[i];
+      if (!inp || da.out !== inp.t) continue;
+      if (out.wires.some((x) => x.k == null && x.b === b && x.i === i)) continue;
+      out.wires.push({ a, b, i });
+    }
+  }
+  return out;
+}
+
+/** Çıkış çözünürlüğünü uygular; bütün modül dokuları yeni boyutta yeniden kurulur. */
+export function applyRes(): void {
+  [S.W, S.H] = resolutionFor(S.res.q, S.res.a);
+  S.TW = Math.floor(S.W / 4);
+  S.TH = Math.floor(S.H / 4);
+  for (const rt of RT.values()) {
+    for (const k in rt.tg) {
+      const tg = rt.tg[k];
+      if (tg) killTarget(tg);
+    }
+    rt.tg = {};
+    rt.out = null;
+  }
+  ui.onResolution();
+}
+
+/** Projeyi yükler. fresh: bütün çalışma durumu (medya, simülasyonlar) sıfırlanır. */
+export function restore(input: unknown, fresh = false): void {
+  const g = normalize(input, T, S.res.q);
+  if (fresh) {
+    for (const [id, rt] of RT) {
+      ui.unmount(id);
+      disposeRuntime(IDX.byId.get(id)?.type ?? null, rt);
+    }
+    RT.clear();
+  }
+  const nt = new Map(g.nodes.map((n) => [n.id, n.type]));
+  for (const [id, rt] of RT) {
+    const old = IDX.byId.get(id);
+    if (!nt.has(id) || (old && nt.get(id) !== old.type)) {
+      ui.unmount(id);
+      disposeRuntime(old?.type ?? null, rt);
+      RT.delete(id);
+    }
+  }
+  const resChanged = g.res.q !== S.res.q || g.res.a !== S.res.a;
+  G.nodes = g.nodes;
+  G.wires = g.wires;
+  S.res.q = g.res.q;
+  S.res.a = g.res.a;
+  if (resChanged) applyRes();
+  IDX.byId = new Map(G.nodes.map((n) => [n.id, n]));
+  for (const n of G.nodes) if (!RT.has(n.id)) RT.set(n.id, newRuntime());
+  ui.remountAll();
+  graphChanged();
+  if (S.sel && !IDX.byId.has(S.sel)) S.sel = null;
+  ui.select(S.sel, true);
+}
+
+export { defOf };

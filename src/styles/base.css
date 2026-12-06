@@ -1,0 +1,109 @@
+/* VOICE   everyday creative tool; the chrome stays quiet so the visuals carry the colour
+   IDEA    a loom: every module is a stitch (ilmek), every wire a coloured thread
+   PICTURE the live graph itself, each module showing its own moving thumbnail, beside the rendered output
+   COLOUR  aubergine-charcoal ground; bone thread = image, teal = 3D, orchid = number; coral/saffron/teal/orchid family tags
+   TYPE    system UI font, 800 wordmark + 500/700 text (no web fonts: works offline)
+   LAYOUT  laptop: graph | 380px column (viewer over settings); phone: full-bleed graph, floating viewer, settings as bottom sheet */
+:root {
+  --bg: #16131b;
+  --bg2: #1f1b26;
+  --bg3: #2a2533;
+  --line: #3a3345;
+  --ink: #f1ecf6;
+  --mut: #a79fb6;
+  --img: #ece2cf;
+  --geo: #4fc1c9;
+  --num: #e58fd0;
+  --acc: #ff7a59;
+  --ar: 16/9;
+  color-scheme: dark;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+[hidden] {
+  display: none !important;
+}
+html,
+body {
+  height: 100%;
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+}
+body {
+  font:
+    15px/1.4 system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    'Helvetica Neue',
+    Arial,
+    sans-serif;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  overscroll-behavior: none;
+}
+button {
+  font: inherit;
+  color: inherit;
+}
+:focus-visible {
+  outline: 2px solid var(--acc);
+  outline-offset: 2px;
+}
+.ib {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  padding: 0;
+}
+.ib:hover {
+  background: var(--bg3);
+}
+.ib:disabled {
+  opacity: 0.35;
+  cursor: default;
+  background: none;
+}
+.ib svg,
+.chip svg,
+.wide svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ib.sm {
+  width: 32px;
+  height: 32px;
+}
+.ib.sm svg {
+  width: 16px;
+  height: 16px;
+}
+.ib[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--bg);
+}

@@ -1,0 +1,42 @@
+import { S } from '../core/state';
+import type { Params, Wire } from '../core/types';
+import type { ProjectFile } from '../graph/project';
+
+export type TNode = [key: string, type: string, x: number, y: number, p?: Params];
+export type TWire = [a: string, b: string, slot: number | string, lo?: number, hi?: number];
+
+/** Kısa anahtarlardan proje kurar; id'ler tip+sıra ile üretilir. Saf fonksiyon. */
+export function build(nodes: TNode[], wires: TWire[]): ProjectFile {
+  const g: ProjectFile = { app: 'ilmek', v: 2, res: { q: S.res.q, a: S.res.a }, nodes: [], wires: [] };
+  const ids: Record<string, string> = {};
+  const cnt: Record<string, number> = {};
+  for (const [key, type, x, y, p] of nodes) {
+    cnt[type] = (cnt[type] ?? 0) + 1;
+    const id = type + cnt[type];
+    ids[key] = id;
+    g.nodes.push({ id, type, x, y, p: p ?? {} });
+  }
+  for (const [a, b, s, lo, hi] of wires) {
+    const w: Wire = { a: ids[a] ?? a, b: ids[b] ?? b };
+    if (typeof s === 'number') w.i = s;
+    else {
+      w.k = s;
+      w.lo = lo;
+      w.hi = hi;
+    }
+    g.wires.push(w);
+  }
+  return g;
+}
+
+/** Galeri kategorileri ve gereksinim etiketleri. */
+export type TplCat = 'yazi' | 'parcacik' | 'bulut' | 'generatif' | 'efekt' | 'ses' | 'canli' | 'd3';
+export type TplTag = 'ses' | 'kamera' | 'dosya' | 'midi' | 'klavye' | 'dokun';
+export const TPL_CATS: readonly TplCat[] = ['yazi', 'parcacik', 'bulut', 'generatif', 'efekt', 'ses', 'canli', 'd3'];
+
+export interface Template {
+  key: string;
+  cat: TplCat;
+  tags?: TplTag[];
+  g: () => ProjectFile;
+}

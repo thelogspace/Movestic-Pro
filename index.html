@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#16131b" />
+    <title>ilmek</title>
+    <script type="module" src="./src/main.ts"></script>
+  </head>
+  <body>
+    <div id="app">
+      <header id="top">
+        <div class="brand" title="ilmek 2.0">
+          <svg viewBox="0 0 40 24" aria-hidden="true">
+            <path
+              d="M5 12c6 0 7-8 13-8s5 16 11 16 5-8 6-8"
+              fill="none"
+              stroke="#ece2cf"
+              stroke-width="3"
+              stroke-linecap="round"
+            />
+            <circle cx="5" cy="12" r="4" fill="#ff7a59" />
+            <circle cx="35" cy="12" r="4" fill="#4fc1c9" /></svg
+          ><span>ilmek</span>
+        </div>
+        <button class="tb" id="bTpl" type="button" data-pop data-i18n="html.examples"></button>
+        <div class="sp"></div>
+        <span id="tcode" class="tcode" data-i18n-title="html.time">0:00</span>
+        <button class="tb exp" id="bExport" type="button" data-i18n-title="html.export_title"></button>
+        <button
+          class="ib"
+          id="bRestart"
+          type="button"
+          data-i18n-title="html.restart"
+          data-i18n-aria="html.restart"
+        ></button>
+        <button class="ib" id="bUndo" type="button" data-i18n-title="html.undo" data-i18n-aria="html.undo"></button>
+        <button class="ib" id="bRedo" type="button" data-i18n-title="html.redo" data-i18n-aria="html.redo"></button>
+        <button class="ib" id="bPlay" type="button" data-i18n-title="html.play" data-i18n-aria="html.play"></button>
+        <button
+          class="ib"
+          id="bMenu"
+          type="button"
+          data-pop
+          data-i18n-title="html.menu"
+          data-i18n-aria="html.menu"
+        ></button>
+      </header>
+      <main id="main">
+        <section id="graph" data-i18n-aria="html.graph">
+          <div id="world">
+            <svg id="wires">
+              <g id="wg"></g>
+              <path id="tmpw" />
+            </svg>
+            <div id="nodes"></div>
+          </div>
+          <div id="cbar" hidden>
+            <span data-i18n="html.cbar"></span><button id="cbarX" type="button" data-i18n="html.cancel"></button>
+          </div>
+          <div id="tips" hidden>
+            <b class="t" data-i18n="html.tips_title"></b>
+            <ol data-i18n-html="html.tips_items"></ol>
+            <button id="tipsX" type="button" data-i18n="html.tips_ok"></button>
+          </div>
+          <div class="fabs">
+            <button
+              id="bFit"
+              class="ib round"
+              type="button"
+              data-i18n-title="html.fit"
+              data-i18n-aria="html.fit"
+            ></button
+            ><button id="fab" type="button"></button>
+          </div>
+        </section>
+        <aside id="side">
+          <div id="vw">
+            <canvas id="glc" width="960" height="540"></canvas>
+            <div id="vmsg" hidden></div>
+            <div class="vbar">
+              <button class="vchip" id="vMode" type="button" data-i18n-title="html.view_mode"></button>
+              <span id="fps" class="opt">— fps</span>
+              <span class="sp"></span>
+              <button
+                class="ib opt"
+                id="vShot"
+                type="button"
+                data-i18n-title="html.shot"
+                data-i18n-aria="html.shot"
+              ></button>
+              <button
+                class="ib opt"
+                id="vRec"
+                type="button"
+                data-i18n-title="html.rec"
+                data-i18n-aria="html.rec"
+              ></button>
+              <button
+                class="ib opt"
+                id="vOut"
+                type="button"
+                data-pop
+                data-i18n-title="html.out"
+                data-i18n-aria="html.out"
+              ></button>
+              <button
+                class="ib"
+                id="vFs"
+                type="button"
+                data-i18n-title="html.fullscreen"
+                data-i18n-aria="html.fullscreen"
+              ></button>
+            </div>
+          </div>
+          <div id="panel"></div>
+        </aside>
+      </main>
+    </div>
+    <div id="pk" hidden>
+      <div class="pkbox" role="dialog" data-i18n-aria="html.picker">
+        <div class="pkh">
+          <input
+            id="pkq"
+            type="search"
+            autocomplete="off"
+            data-i18n-placeholder="html.search"
+            data-i18n-aria="html.search"
+          /><button class="ib" id="pkx" type="button" data-i18n-aria="html.close"></button>
+        </div>
+        <div class="pkctx" id="pkctx" hidden></div>
+        <div class="pktabs" id="pktabs"></div>
+        <div class="pkgrid" id="pkgrid"></div>
+      </div>
+    </div>
+    <div id="pop" hidden></div>
+    <div id="toast" hidden role="status"></div>
+    <input type="file" id="fImport" accept=".json,application/json" hidden />
+    <noscript><p style="padding: 20px">ilmek needs JavaScript. / ilmek için JavaScript gerekli.</p></noscript>
+  </body>
+</html>

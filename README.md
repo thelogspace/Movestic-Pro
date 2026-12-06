@@ -1,0 +1,112 @@
+# ilmek 2.0 — düğüm tabanlı görsel üretim
+
+Tarayıcıda çalışan, TouchDesigner tarzı düğüm tabanlı görsel üretim aracı. WebGL2 + TypeScript, harici çalışma zamanı bağımlılığı yok (yazı tipi, kütüphane, API indirmez). Masaüstü ve mobilde çalışır; arayüz Türkçe ve İngilizce.
+
+## Öne çıkanlar
+
+- **Yazı modülü:** kendi SDF glif atlası; harf / kelime / satır bazında 15 giriş animasyonu (daktilo, maskeden çıkış, 3D çevirme, şifre çözme, dağınıktan toplama…), sıra (baştan, sondan, ortadan, rastgele), örtüşme, 6 yumuşatma eğrisi, döngü / bir kez / elle zamanlama; dalga, titreme, nabız; yay ve dalga yolu, kayan yazı; kontur, ışıma, gölge, geçişli dolgu.
+- **Parçacık modülü:** GPU simülasyonu (262 bine kadar parçacık); nokta, küre, kutu, halka, çizgi ve **görüntü** yayıcılar; sürekli ya da patlama doğum; yerçekimi, rüzgâr, hava direnci, kıvrımlı türbülans, girdap, çekim, zemin sekmesi; ömür boyunca boyut, opaklık ve renk; 8 parçacık şekli, hareket bulanıklığı, alan derinliği, 3B yörünge kamera; ön ısıtma; **şekle toplanma** (Hedef şekil girişi: parçacıklar bir yazı ya da görüntünün parlak bölgesine yay kuvvetiyle çekilir, girdap ve sertlik ayarlı).
+- **Nokta Bulutu modülü:** ızgara, küre, simit, silindir, galaksi, sarmal (DNA), küp yüzeyi, rastgele; katman haritası (renk, boyut, yükseklik, kesme), fraktal alan, dağılma, bükülme, küresel alan, dalga; nokta ya da çizgi çizimi.
+- **Zaman modülü:** geçen süreyi 0–1 rampaya çevirir (döngü, gidip gel, bir kez) ve herhangi bir ayarı sürer.
+- **Kaynaklar:** gradyan, gürültü, şekil, desen, görsel / video, kamera; **Hücre** (Voronoi: kenar, çatlak, ışıyan çekirdek), **Fraktal** (Julia / Mandelbrot, üstel yakınlaşma), **Işın Sahnesi** (uzaklık alanıyla 3B tünel, küre alanı, gyroid, simitler, kutu şehri), **Spektrum** (sesi çubuk, ayna, daire ya da dalga çizgisi olarak çizer), **Tepkime-Yayılım** (mercan, labirent, hücre bölünmesi simülasyonu; yazıdan büyür, önizlemede fırçayla çizilir).
+- **Efektler:** renk ayarı, renk haritası, bulanıklık, dönüştür, kaleydoskop, dalgalandır, geri besleme, karıştır, piksel, kenar, RGB bozulma, parlama, luma anahtarı, hareket bulanıklığı, raster, polar, sinema; **Yer Değiştir** (haritayla / gürültüyle kaydırma), **Zaman Tüneli** (kare belleği: gecikme, yankı izi, yarık tarama, zaman haritası), **Mercek** (fıçı bozulması, renk sapması), **Dither** (Bayer / gürültü / çizgi, 1-bit), **Karakter** (ASCII), **Analog TV** (tarama, eğrilik, iz kayması), **Işık Hüzmesi**, **Maskele** (A/B/maske), **Kabartma** (ışıklı yüzey), **Ayna / Döşe**.
+- **Sayı modülleri (CHOP benzeri):** LFO, kaydırıcı, dokunma, matematik, zaman, ses, tetik, yumuşat; **Ritim** (BPM saati, vuruşa dokunarak tempo), **MIDI** (Web MIDI, "Öğren" ile eşleme), **Klavye** (basılıyken / aç-kapa / vuruş), **Rastgele** (gürültü, tut-bırak, yürüyüş), **Adımlayıcı** (8 adımlı dizi, saate bağlanır).
+- **Örnek galerisi:** 54 örnek, 8 kategori (Yazı, Parçacık, Nokta bulutu, Generatif, Efekt, Ses ve müzik, Canlı / VJ, 3D), arama, küçük görseller ve gereksinim etiketleri (ses dosyası, kamera, MIDI, klavye…).
+
+## Ekrana gönder (canlı çıkış)
+
+Önizlemedeki ekran simgesi ya da Menü → "Ekrana gönder": Çıkış modülünün görüntüsü ayrı bir pencerede açılır; projeksiyona, ikinci ekrana ya da LED duvara taşınır, çift tıkla (ya da F) tam ekran olur. Düzenleyici kendi ekranında kalır, ayarlar canlı değişir; başka bir modülü önizlerken bile çıkış penceresi Çıkış'ı göstermeye devam eder.
+
+- Chrome / Edge'de ekranlar otomatik listelenir (Window Management API; tarayıcı bir kez izin sorar). Diğer tarayıcılarda pencere elle sürüklenir.
+- Sığdır / Doldur / Uzat seçenekleri; imleç 2,5 sn sonra gizlenir.
+- Ana sekme arka plana geçse de çıkış penceresi akmaya devam eder.
+- En iyi görüntü için proje ayarlarında çözünürlüğü ekrana yakın seç (ör. 1080p).
+
+## Final dışa aktarma
+
+Üst çubuktaki vurgulu **Dışa aktar** düğmesi (ya da Ctrl+E):
+
+| Ayar       | Seçenekler                                                  |
+| ---------- | ----------------------------------------------------------- |
+| Süre       | 5 / 10 / 15 / 30 / 60 sn (sınır: 1–60 sn)                   |
+| Çözünürlük | 360p, 540p, 720p, 1080p (kısa kenar; proje en-boy oranıyla) |
+| Kare hızı  | 30 / 60 fps                                                 |
+| Kalite     | Standart / Yüksek bit hızı                                  |
+| Ses        | Ses modülü ve videonun sesi kayda girer                     |
+| Baştan     | Zamanı ve sesi 0'a sarar                                    |
+
+Kayıt gerçek zamanlıdır; süre dolunca dosya (örn. `ilmek-20261206-153012-1280x720-10s.mp4`, desteklenmiyorsa `.webm`) doğrudan indirilir, mobilde paylaşım da sunulur. Kayıt sırasında sekme önde kalmalı; arka plana alınırsa kayıt iptal edilir. Önizlemedeki kırmızı düğme hızlı kayıttır (en çok 60 sn, sesli).
+
+## Çalıştırma
+
+En kolayı: proje klasöründeki **`baslat.cmd`** dosyasına çift tıkla. Gerekirse bağımlılıkları kurar, sunucuyu başlatır ve tarayıcıda `http://localhost:5180` adresini açar. Node.js PATH'te yoksa Pinokio içindeki Node'u (`C:\pinokio\bin\miniconda`) kullanır.
+
+Elle çalıştırmak için Node.js 18+ gerekir.
+
+```bash
+npm install
+npm run dev        # geliştirme sunucusu: http://localhost:5180 (aynı ağdaki telefondan da açılır)
+npm run build      # dist/index.html — tek dosya, çift tıklayarak açılır
+npm run check      # biçim + lint + tip + birim testleri
+```
+
+Diğer komutlar: `npm run test`, `npm run lint`, `npm run typecheck`, `npm run format`, `npm run build:e2e` (test kancalı derleme, `dist-e2e/`).
+
+Örnek galerisinin küçük görselleri uygulamanın kendi çıktısıdır: `npm run build:e2e && node scripts/thumbs.mjs` (Chrome ve puppeteer-core gerekir; yalnızca geliştirmede, çıktıya girmez) `src/templates/thumbs.ts` dosyasını yeniden üretir.
+
+Kamera ve mikrofon tarayıcıda yalnızca `localhost` ya da HTTPS üzerinden açılır.
+
+## Yapı
+
+Ayrıntılı harita: [docs/MAP.md](docs/MAP.md).
+
+```
+src/
+  main.ts            açılış: i18n, WebGL, modülleri başlatma
+  app/               çizim döngüsü
+  core/              durum, i18n, matematik, depolama, WebGL çekirdeği (core arayüzü içe aktarmaz)
+  graph/             grafik modeli, değerlendirme, proje dosyası, geri al
+  nodes/             modüller (özellik başına klasör: text, particles, point-cloud, source, effects, three-d, numbers, output)
+  shared/sprites/    parçacık ve nokta bulutunun ortak sprite çizicisi
+  editor/            düğüm alanı, panel, seçici, menüler, kısayollar
+  viewer/            önizleme, PNG, tam ekran, çıkış penceresi (ikinci ekran)
+  templates/         örnek projeler (templates.ts, more.ts), galeri, küçük görseller
+  export/            final dışa aktarma ve hızlı kayıt
+  i18n/              tr.json, en.json
+  styles/            CSS
+tests/               birim testleri (Vitest)
+legacy/              1.0 sürümünün tek dosyası (yalnızca başvuru için)
+```
+
+## Yeni modül eklemek
+
+1. `src/nodes/<özellik>/<ad>.ts` içinde bir `NodeDef` dışa aktar:
+
+```ts
+import type { NodeDef } from '../../core/types';
+import { C, N, S } from '../../graph/params';
+
+export const myEffect: NodeDef = {
+  key: 'benimefekt', // küçük harf ASCII; kayıtlı projelerde kimlik olarak kalır
+  cat: 'fx',
+  ab: 'Be',
+  ins: [{ t: 'img' }],
+  out: 'img',
+  ps: [N('mik', 0, 1, 0.5), S('mod', 2), C('renk', '#ffffff')],
+  fs: `uniform float u_mik,u_mod;uniform vec3 u_renk;
+void main(){vec4 c=texture(t0,vUv);o=c*u_mik;}`,
+};
+```
+
+2. `src/graph/registry.ts` içindeki `ALL` listesine ekle.
+3. Adı, açıklamayı, ayar adlarını ve seçenekleri `src/i18n/tr.json` ve `en.json` içine `nodes.benimefekt` altında yaz. `npm run test` eksik çeviriyi ve seçenek sayısı uyumsuzluğunu yakalar.
+
+Kurallar: `k` anahtarlı ayar shader'a `u_k` olarak otomatik gider. Girişler `t0, t1, t2`, bağlı mı bilgisi `h0, h1, h2`. Çıkış premultiplied alpha. Çok geçişli işler için `fs` yerine `run(n, rt)`; sayı modülleri `num(n, rt)` döndürür; GPU kaynakları `dispose` içinde bırakılır.
+
+## Kayıt
+
+Proje localStorage'da otomatik saklanır (`ilmek.v1`). 1.0 projeleri aynen açılır; yeni ayarlar varsayılan değerini alır. Menü → "Projeyi indir" / "Proje aç" ile `.json` dosyası.
+
+## Lisans ve bağımlılıklar
+
+Çalışma zamanında üçüncü taraf kod, yazı tipi ya da uzak API yok. Gürültü, SDF, matris ve rastgele sayı fonksiyonları projenin kendi uygulamasıdır (yayımlanmış algoritmalara dayanır). Geliştirme araçları (Vite, TypeScript, ESLint, Prettier, Vitest) yalnızca derlemede kullanılır, çıktıya girmez.

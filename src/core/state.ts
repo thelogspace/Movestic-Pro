@@ -1,0 +1,80 @@
+import type { GraphNode, Runtime, Wire } from './types';
+import { COARSE } from './dom';
+
+/** Çıkış çözünürlüğü seçenekleri. */
+export const QUALITY = [360, 540, 720, 1080] as const;
+export const QUALITY_NAMES = ['360p', '540p', '720p', '1080p'] as const;
+export const ASPECTS: ReadonlyArray<readonly [number, number]> = [
+  [16, 9],
+  [1, 1],
+  [9, 16],
+  [4, 3],
+];
+export const ASPECT_NAMES = ['16:9', '1:1', '9:16', '4:3'] as const;
+
+/** Kalite + en-boy indeksinden piksel boyutu (kısa kenar = kalite, çift sayıya yuvarlı). Saf fonksiyon. */
+export function resolutionFor(q: number, a: number): [number, number] {
+  const [aw, ah] = ASPECTS[a] ?? [16, 9];
+  const s = QUALITY[q] ?? 540;
+  if (aw >= ah) return [Math.round((s * aw) / ah / 2) * 2, s];
+  return [s, Math.round((s * ah) / aw / 2) * 2];
+}
+
+/** Uygulamanın paylaşılan, değişken durumu. Tek nesne: modüller canlı okur. */
+export const S = {
+  /** çıkış çözünürlüğü */
+  W: 960,
+  H: 540,
+  /** küçük önizleme boyutu (4×4 atlas) */
+  TW: 240,
+  TH: 135,
+  res: { q: COARSE ? 0 : 1, a: 0 },
+  /** saniye cinsinden proje zamanı; TIMEW shader'a giden sarılmış değer */
+  time: 0,
+  timeW: 0,
+  /** son karenin süresi (sn, en fazla 0.1) */
+  dt: 0,
+  frame: 0,
+  playing: true,
+  /** dışa aktarma sürüyor: küçük önizlemeler ve panel güncellemesi atlanır */
+  exporting: false,
+  /** çıkış penceresi açık: Çıkış modülü önizlenmese de hesaplanır */
+  liveOut: false,
+  /** duraklatıldığında yeniden çizim gerekiyor mu */
+  dirty: true,
+  sel: null as string | null,
+  viewMode: 'out' as 'out' | 'sel',
+  viewTarget: null as string | null,
+  view: { x: 40, y: 40, z: 1 },
+  ptr: { x: 0.5, y: 0.5, down: 0 },
+};
+
+/** Grafik: modüller ve bağlantılar. */
+export const G: { nodes: GraphNode[]; wires: Wire[] } = { nodes: [], wires: [] };
+
+/** Türetilmiş dizinler (graphChanged ile yenilenir). */
+export const IDX = {
+  byId: new Map<string, GraphNode>(),
+  /** 'hedef|giriş' → bağlantı */
+  inWire: new Map<string, Wire>(),
+  /** 'hedef|ayar' → bağlantı */
+  paramWire: new Map<string, Wire>(),
+  into: new Map<string, Wire[]>(),
+  outOf: new Map<string, Wire[]>(),
+  order: [] as GraphNode[],
+  /** kablo orta noktaları (dokunarak silmek için) */
+  mids: [] as [number, number, number][],
+};
+
+export const RT = new Map<string, Runtime>();
+export const VISIBLE = new Set<string>();
+export const NEEDED = new Set<string>();
+
+export function newRuntime(): Runtime {
+  return { el: null, ctx: null, out: null, tg: {}, val: 0, hist: new Float32Array(64), hi: 0, err: null, s: {} };
+}
+
+/** Duraklatılmışken bir sonraki karede yeniden çiz. */
+export function invalidate(): void {
+  S.dirty = true;
+}

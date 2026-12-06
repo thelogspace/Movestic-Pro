@@ -1,0 +1,136 @@
+/** Bağlantı (port) türleri: görüntü, 3D geometri, sayı. */
+export type PortType = 'img' | 'geo' | 'num';
+export type CatKey = 'src' | 'txt' | 'fx' | 'pt' | 'd3' | 'num' | 'out';
+
+/** Modül ayarlarının değerleri: sayı, seçim indeksi, açık/kapalı (0/1), renk ya da metin. */
+export type Params = Record<string, number | string>;
+
+/** Bir ayarın panelde görünüp görünmeyeceği (diğer ayarlara göre). */
+export type When = (p: Params) => boolean;
+
+interface ParamBase {
+  k: string;
+  when?: When;
+}
+export interface NumParam extends ParamBase {
+  t: 'num';
+  min: number;
+  max: number;
+  v: number;
+  step: number;
+}
+export interface SelParam extends ParamBase {
+  t: 'sel';
+  /** seçenek sayısı; adlar i18n'den gelir */
+  count: number;
+  v: number;
+}
+export interface ColParam extends ParamBase {
+  t: 'col';
+  v: string;
+}
+export interface BoolParam extends ParamBase {
+  t: 'bool';
+  v: number;
+}
+export interface TextParam extends ParamBase {
+  t: 'text';
+  v: string;
+}
+export interface FileParam extends ParamBase {
+  t: 'file';
+  acc: string;
+}
+export interface ActParam extends ParamBase {
+  t: 'act';
+}
+/** Panelde açılır başlık (AE tarzı grup). Değer taşımaz. */
+export interface GroupParam {
+  t: 'grp';
+  k: string;
+  closed?: boolean;
+}
+export type ParamDef = NumParam | SelParam | ColParam | BoolParam | TextParam | FileParam | ActParam | GroupParam;
+export type ValueParam = NumParam | SelParam | ColParam | BoolParam | TextParam;
+
+export interface InputDef {
+  t: PortType;
+}
+
+export interface GraphNode {
+  id: string;
+  type: string;
+  x: number;
+  y: number;
+  p: Params;
+}
+
+export interface Wire {
+  a: string;
+  b: string;
+  /** görüntü/geo/sayı girişi */
+  i?: number;
+  /** ayar canlandırma bağlantısı */
+  k?: string;
+  lo?: number;
+  hi?: number;
+}
+
+export interface Target {
+  tex: WebGLTexture;
+  fb: WebGLFramebuffer;
+  rb: WebGLRenderbuffer | null;
+  w: number;
+  h: number;
+}
+
+/** 3D modülünün ürettiği geometri (Render modülüne gider). */
+export interface Geo {
+  shape: number;
+  inst: { m: Float32Array; c: [number, number, number] }[];
+  R: number;
+}
+
+/** Bir modülün çalışma anı durumu (GPU dokuları, medya, önbellek). */
+export interface Runtime {
+  el: HTMLElement | null;
+  ctx: CanvasRenderingContext2D | null;
+  out: WebGLTexture | null;
+  tg: Record<string, Target>;
+  val: number;
+  hist: Float32Array;
+  hi: number;
+  err: string | null;
+  geo?: Geo;
+  fname?: string;
+  /** modüle özel durum */
+  s: Record<string, unknown>;
+}
+
+export interface NodeDef {
+  key: string;
+  cat: CatKey;
+  /** iki harflik kısaltma (simge) */
+  ab: string;
+  ins: InputDef[];
+  out: PortType | null;
+  ps: ParamDef[];
+  /** yeni modüller seçicide işaretlenir */
+  isNew?: boolean;
+  /** tek geçişli shader gövdesi (ortak başlık otomatik eklenir) */
+  fs?: string;
+  /** ek tam ekran shader gövdeleri (çok geçişli modüller için): program adı → gövde */
+  progs?: Record<string, string>;
+  run?(n: GraphNode, rt: Runtime): void;
+  num?(n: GraphNode, rt: Runtime): number;
+  /** panel düğmeleri (t:'act') */
+  act?(n: GraphNode, rt: Runtime, key: string): void;
+  /** düğme etiketi i18n anahtarı (duruma göre değişebilir) */
+  actLabel?(n: GraphNode, rt: Runtime, key: string): string | null;
+  onFile?(n: GraphNode, rt: Runtime, file: File): void;
+  onParam?(n: GraphNode, rt: Runtime, key: string): void;
+  /** modüle özel kaynakları bırakır */
+  dispose?(rt: Runtime): void;
+  /** modül eklendiğinde gösterilecek ipucu (i18n anahtarı) */
+  hint?: string;
+}

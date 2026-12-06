@@ -1,0 +1,132 @@
+import type { NodeDef } from '../core/types';
+import { T } from './defs';
+import { FS_BODIES } from '../core/gl/program';
+import { INTERNAL } from '../core/gl/glsl-common';
+import { gradient } from '../nodes/source/gradient';
+import { noise } from '../nodes/source/noise';
+import { shape } from '../nodes/source/shape';
+import { pattern } from '../nodes/source/pattern';
+import { mediaImage } from '../nodes/source/media-image';
+import { camera } from '../nodes/source/camera';
+import { cells } from '../nodes/source/cells';
+import { fractal } from '../nodes/source/fractal';
+import { raymarch } from '../nodes/source/raymarch';
+import { spectrum } from '../nodes/source/spectrum';
+import { reaction } from '../nodes/source/reaction';
+import { textNode } from '../nodes/text/text-node';
+import { particles } from '../nodes/particles/particles-node';
+import { pointCloud } from '../nodes/point-cloud/cloud-node';
+import { colorAdjust } from '../nodes/effects/color-adjust';
+import { colorMap } from '../nodes/effects/color-map';
+import { blur } from '../nodes/effects/blur';
+import { transform } from '../nodes/effects/transform';
+import { kaleidoscope } from '../nodes/effects/kaleidoscope';
+import { warp } from '../nodes/effects/warp';
+import { feedback } from '../nodes/effects/feedback';
+import { blendImages } from '../nodes/effects/blend-images';
+import { pixelate } from '../nodes/effects/pixelate';
+import { edges } from '../nodes/effects/edges';
+import { rgbGlitch } from '../nodes/effects/rgb-glitch';
+import { glow } from '../nodes/effects/glow';
+import { lumaKey } from '../nodes/effects/luma-key';
+import { motionBlur } from '../nodes/effects/motion-blur';
+import { halftone } from '../nodes/effects/halftone';
+import { polar } from '../nodes/effects/polar';
+import { cinema } from '../nodes/effects/cinema';
+import { displace } from '../nodes/effects/displace';
+import { timeMachine } from '../nodes/effects/time-machine';
+import { lens } from '../nodes/effects/lens';
+import { dither } from '../nodes/effects/dither';
+import { ascii } from '../nodes/effects/ascii';
+import { analog } from '../nodes/effects/analog';
+import { lightRays } from '../nodes/effects/light-rays';
+import { matte } from '../nodes/effects/matte';
+import { emboss } from '../nodes/effects/emboss';
+import { mirrorTile } from '../nodes/effects/mirror-tile';
+import { trigger } from '../nodes/numbers/trigger';
+import { smooth } from '../nodes/numbers/smooth';
+import { beat } from '../nodes/numbers/beat';
+import { midiIn } from '../nodes/numbers/midi-in';
+import { keyboard } from '../nodes/numbers/keyboard';
+import { random } from '../nodes/numbers/random';
+import { sequencer } from '../nodes/numbers/sequencer';
+import { geometry } from '../nodes/three-d/geometry';
+import { render } from '../nodes/three-d/render';
+import { lfo } from '../nodes/numbers/lfo';
+import { slider } from '../nodes/numbers/slider';
+import { touch } from '../nodes/numbers/touch';
+import { mathNode } from '../nodes/numbers/math-op';
+import { timeRamp } from '../nodes/numbers/time-ramp';
+import { audioLevel } from '../nodes/numbers/audio-level';
+import { output } from '../nodes/output/output';
+
+const ALL: NodeDef[] = [
+  gradient,
+  noise,
+  shape,
+  pattern,
+  mediaImage,
+  camera,
+  cells,
+  fractal,
+  raymarch,
+  spectrum,
+  reaction,
+  textNode,
+  particles,
+  pointCloud,
+  colorAdjust,
+  colorMap,
+  blur,
+  transform,
+  kaleidoscope,
+  warp,
+  feedback,
+  blendImages,
+  pixelate,
+  edges,
+  rgbGlitch,
+  glow,
+  lumaKey,
+  motionBlur,
+  halftone,
+  polar,
+  cinema,
+  displace,
+  timeMachine,
+  lens,
+  dither,
+  ascii,
+  analog,
+  lightRays,
+  matte,
+  emboss,
+  mirrorTile,
+  geometry,
+  render,
+  lfo,
+  slider,
+  touch,
+  mathNode,
+  timeRamp,
+  audioLevel,
+  trigger,
+  smooth,
+  beat,
+  midiIn,
+  keyboard,
+  random,
+  sequencer,
+  output,
+];
+
+/** Tanım tablosunu doldurur. Anahtarlar kayıtlı projelerle uyum için değişmez. */
+for (const d of ALL) T[d.key] = d;
+
+for (const d of ALL) {
+  if (d.fs) FS_BODIES.set(d.key, d.fs);
+  for (const [k, body] of Object.entries(d.progs ?? {})) FS_BODIES.set(k, body);
+}
+for (const [k, body] of Object.entries(INTERNAL)) FS_BODIES.set(k, body);
+
+export { CATS, T, defOf } from './defs';

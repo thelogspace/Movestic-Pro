@@ -1,0 +1,180 @@
+import { $, isMobile } from '../core/dom';
+import { mmss, stamp } from '../core/format';
+import { t } from '../core/i18n';
+import { S, invalidate } from '../core/state';
+import { rewindAudio } from '../core/audio-bus';
+import { KEYS, LS } from '../core/storage';
+import { canRedo, canUndo, redo, undo } from '../graph/history';
+import { serialize } from '../graph/project';
+import { TEMPLATES, loadProject, loadTemplate } from '../templates/templates';
+import { requestShot, toggleFullscreen } from '../viewer/viewer';
+import { saveFile } from '../viewer/save-file';
+import { IC } from './icons';
+import { closePop, openPop, popOpen } from './popover';
+import { closePicker, openPicker, pickerOpen } from './picker';
+import { endTap, tapConnecting } from './interaction';
+import { deleteSelected, duplicate } from './actions';
+import { fit } from './node-view';
+import { select } from './panel';
+import { toast } from './toast';
+import { exportOpen, openExport } from '../export/export-dialog';
+import { outMenu } from '../viewer/out-window';
+import { openGallery, galleryOpen } from '../templates/gallery';
+
+export function updUndo(): void {
+  $<HTMLButtonElement>('#bUndo').disabled = !canUndo();
+  $<HTMLButtonElement>('#bRedo').disabled = !canRedo();
+}
+
+export function updPlay(): void {
+  const b = $('#bPlay');
+  b.innerHTML = S.playing ? IC.pause : IC.play;
+  b.setAttribute('aria-pressed', String(!S.playing));
+}
+
+export function togglePlay(): void {
+  S.playing = !S.playing;
+  updPlay();
+  invalidate();
+}
+
+export function restartTime(): void {
+  S.time = 0;
+  S.timeW = 0;
+  rewindAudio();
+  invalidate();
+}
+
+/** Zaman göstergesi; yalnızca saniye değişince DOM'a yazar. */
+let lastSec = -1;
+export function tickTimecode(): void {
+  const s = Math.floor(S.time);
+  if (s === lastSec) return;
+  lastSec = s;
+  $('#tcode').textContent = mmss(S.time);
+}
+
+function openProjectSettings(): void {
+  select(null);
+  if (isMobile()) document.body.classList.add('sheet');
+}
+
+function addModule(): void {
+  openPicker(S.sel ? { mode: 'chain', src: S.sel } : { mode: 'free' });
+}
+
+export function initTopbar(): void {
+  $('#bUndo').innerHTML = IC.undo;
+  $('#bRedo').innerHTML = IC.redo;
+  $('#bMenu').innerHTML = IC.menu;
+  $('#bFit').innerHTML = IC.fit;
+  $('#bRestart').innerHTML = IC.restart;
+  $('#bExport').innerHTML = `${IC.film}<span>${t('html.export')}</span>`;
+  $('#bExport').onclick = openExport;
+  $('#pkx').innerHTML = IC.x;
+  $('#fab').innerHTML = `${IC.plus}<span>${t('top.add')}</span>`;
+  updPlay();
+  updUndo();
+
+  $('#bPlay').onclick = togglePlay;
+  $('#bRestart').onclick = restartTime;
+  $('#bUndo').onclick = undo;
+  $('#bRedo').onclick = redo;
+  $('#bFit').onclick = fit;
+  $('#fab').onclick = addModule;
+
+  $('#bTpl').onclick = () => {
+    closePop();
+    openGallery();
+  };
+  $('#bMenu').onclick = (e) => {
+    if (popOpen()) return closePop();
+    const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    openPop(r.right - 260, r.bottom + 6, '', [
+      { label: t('menu.export'), sub: t('menu.export_sub'), act: openExport },
+      { label: t('menu.out'), sub: t('menu.out_sub'), act: () => void outMenu(r.right - 260, r.bottom + 6) },
+      { label: t('menu.settings'), sub: t('menu.settings_sub'), act: openProjectSettings },
+      { label: t('menu.new'), sub: t('menu.new_sub'), act: () => loadTemplate(TEMPLATES.length - 1) },
+      {
+        label: t('menu.download'),
+        sub: t('menu.download_sub'),
+        act: () =>
+          saveFile(
+            `ilmek-${stamp()}.json`,
+            new Blob([JSON.stringify(serialize(), null, 1)], { type: 'application/json' }),
+          ),
+      },
+      { label: t('menu.open'), sub: t('menu.open_sub'), act: () => $('#fImport').click() },
+      { label: t('menu.png'), sub: t('menu.png_sub'), act: requestShot },
+      { label: t('menu.tips'), act: () => ($('#tips').hidden = false) },
+    ]);
+  };
+  const fi = $<HTMLInputElement>('#fImport');
+  fi.onchange = () => {
+    const f = fi.files?.[0];
+    fi.value = '';
+    if (!f) return;
+    void f.text().then((txt) => {
+      try {
+        const g = JSON.parse(txt) as { nodes?: unknown };
+        if (!g || !Array.isArray(g.nodes)) throw new Error('not a project');
+        select(null);
+        loadProject(g);
+        toast(t('toast.opened'), t('common.undo'), undo);
+      } catch {
+        toast(t('toast.not_project'));
+      }
+    });
+  };
+  $('#tipsX').onclick = () => {
+    $('#tips').hidden = true;
+    LS.set(KEYS.tips, '1');
+  };
+
+  addEventListener('keydown', (e) => {
+    const tg = e.target as HTMLElement;
+    const tag = tg.tagName;
+    const typing =
+      (tag === 'INPUT' && !['range', 'checkbox', 'color', 'button', 'file'].includes((tg as HTMLInputElement).type)) ||
+      tag === 'TEXTAREA' ||
+      tag === 'SELECT' ||
+      tg.isContentEditable;
+    if (e.key === 'Escape') {
+      if (exportOpen() || galleryOpen()) return;
+      if (pickerOpen()) closePicker();
+      else if (popOpen()) closePop();
+      else if (tapConnecting()) endTap();
+      else if (document.body.classList.contains('fs')) toggleFullscreen();
+      return;
+    }
+    if (typing || pickerOpen() || exportOpen() || galleryOpen()) return;
+    const mod = e.ctrlKey || e.metaKey;
+    const k = e.key.toLowerCase();
+    if (mod && k === 'z') {
+      e.preventDefault();
+      if (e.shiftKey) redo();
+      else undo();
+    } else if (mod && k === 'y') {
+      e.preventDefault();
+      redo();
+    } else if (mod && k === 'e') {
+      e.preventDefault();
+      openExport();
+    } else if (mod && k === 'd') {
+      e.preventDefault();
+      if (S.sel) duplicate(S.sel);
+    } else if ((e.key === 'Delete' || e.key === 'Backspace') && S.sel) {
+      e.preventDefault();
+      deleteSelected(S.sel);
+    } else if (e.key === 'Tab') {
+      e.preventDefault();
+      addModule();
+    } else if (e.key === ' ' && tag !== 'BUTTON') {
+      e.preventDefault();
+      togglePlay();
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      restartTime();
+    } else if (k === 'f' && !mod) fit();
+  });
+}

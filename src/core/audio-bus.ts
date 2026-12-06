@@ -1,0 +1,80 @@
+/**
+ * Ortak ses yolu. Bütün ses kaynakları (Ses modülündeki müzik, videoların sesi) tek AudioContext'ten geçer:
+ * hem hoparlöre hem de kayıt hedefine bağlanır. Böylece video kaydı ve dışa aktarma sesi de alır.
+ * Tarayıcının kendi Web Audio API'si; dış kütüphane yok.
+ */
+let ctx: AudioContext | null = null;
+let recDest: MediaStreamAudioDestinationNode | null = null;
+let mix: GainNode | null = null;
+const routed = new Set<AudioNode>();
+
+/** Çalan kaynaklar (kayıt penceresi "ses var mı" diye sorar) ve başa sarma geri çağrıları. */
+const live = new Set<object>();
+const rewinders = new Set<() => void>();
+
+export function audioCtx(): AudioContext | null {
+  if (ctx) return ctx;
+  const AC = typeof window !== 'undefined' ? window.AudioContext : undefined;
+  if (!AC) return null;
+  ctx = new AC();
+  mix = ctx.createGain();
+  mix.connect(ctx.destination);
+  return ctx;
+}
+
+/** Kaynağı hoparlöre ve kayda bağlar. */
+export function routeToOutput(node: AudioNode): void {
+  const c = audioCtx();
+  if (!c || !mix) return;
+  node.connect(mix);
+  if (recDest) node.connect(recDest);
+  routed.add(node);
+}
+
+export function unroute(node: AudioNode): void {
+  routed.delete(node);
+  try {
+    node.disconnect();
+  } catch {
+    /* zaten bağlı değil */
+  }
+}
+
+/** Kayıt için ses izi; ses yoksa ya da desteklenmiyorsa null. */
+export function recordTrack(): MediaStreamTrack | null {
+  const c = audioCtx();
+  if (!c) return null;
+  if (!recDest) {
+    recDest = c.createMediaStreamDestination();
+    for (const n of routed) n.connect(recDest);
+  }
+  if (c.state === 'suspended') void c.resume();
+  return recDest.stream.getAudioTracks()[0] ?? null;
+}
+
+/** Çözümleyiciler: Spektrum gibi görüntü modülleri en son başlayan canlı kaynağı okur. */
+const analysers = new Map<object, AnalyserNode>();
+export function setAnalyser(owner: object, an: AnalyserNode | null): void {
+  analysers.delete(owner);
+  if (an) analysers.set(owner, an);
+}
+export function liveAnalyser(): AnalyserNode | null {
+  let last: AnalyserNode | null = null;
+  for (const a of analysers.values()) last = a;
+  return last;
+}
+
+export function setLive(owner: object, on: boolean): void {
+  if (on) live.add(owner);
+  else live.delete(owner);
+}
+export const hasLiveAudio = (): boolean => live.size > 0;
+
+/** Zaman başa sarıldığında (yeniden başlat / dışa aktarma başlangıcı) kaynaklar da başa döner. */
+export function onRewind(fn: () => void): () => void {
+  rewinders.add(fn);
+  return () => rewinders.delete(fn);
+}
+export function rewindAudio(): void {
+  for (const fn of rewinders) fn();
+}

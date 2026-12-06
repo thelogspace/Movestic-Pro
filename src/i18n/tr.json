@@ -1,0 +1,1561 @@
+{
+  "common": {
+    "close": "Kapat",
+    "save": "Kaydet",
+    "undo": "Geri al"
+  },
+  "html": {
+    "examples": "Örnekler",
+    "time": "Zaman",
+    "restart": "Zamanı başa sar (Home)",
+    "undo": "Geri al (Ctrl+Z)",
+    "redo": "Yinele (Ctrl+Shift+Z)",
+    "play": "Oynat / durdur (Boşluk)",
+    "menu": "Dosya ve ayarlar",
+    "graph": "Modül alanı",
+    "cbar": "Hedef modüle dokun · boşluğa dokun: yeni modül",
+    "cancel": "İptal",
+    "tips_title": "Hızlı başlangıç",
+    "tips_items": "<li><b>+ Modül</b> ile ekle ya da boş alana çift dokun.</li><li>Modülün sağındaki noktadan sürükle, başka modülün <b>üstüne</b> bırak.</li><li>Seçili modülün yanındaki <b>+</b> yeni modülü araya ekler.</li><li>Ayarlardaki dalga düğmesi bir ayarı LFO, ses, zaman ya da dokunuşla canlandırır.</li><li><b>Yazı</b>, <b>Parçacık</b> ve <b>Nokta Bulutu</b> modüllerine Örnekler menüsünden göz at.</li>",
+    "tips_ok": "Anladım",
+    "fit": "Hepsini göster (F)",
+    "view_mode": "Önizlemede çıkışı ya da seçili modülü göster",
+    "shot": "Görüntü kaydet (PNG)",
+    "rec": "Video kaydet",
+    "fullscreen": "Tam ekran",
+    "picker": "Modül ekle",
+    "search": "Modül ara…",
+    "close": "Kapat",
+    "export": "Dışa aktar",
+    "export_title": "Final videoyu dışa aktar (Ctrl+E)",
+    "out": "Ekrana gönder (projeksiyon / ikinci ekran)"
+  },
+  "top": {
+    "add": "Modül"
+  },
+  "menu": {
+    "settings": "Proje ayarları",
+    "settings_sub": "kalite, en-boy oranı, dil, yardım",
+    "new": "Yeni boş proje",
+    "new_sub": "geri al ile dönülebilir",
+    "download": "Projeyi indir",
+    "download_sub": ".json dosyası",
+    "open": "Proje aç",
+    "open_sub": ".json dosyası seç",
+    "png": "Görüntü kaydet",
+    "png_sub": "önizlemenin PNG hali",
+    "tips": "Hızlı başlangıç ipuçları",
+    "export": "Final dışa aktar",
+    "export_sub": "sesli video, süre ve kalite seçimi",
+    "out": "Ekrana gönder",
+    "out_sub": "projeksiyon, ikinci ekran, tam ekran çıkış"
+  },
+  "tpl": {
+    "title": "Örnek projeler",
+    "kinetic": {
+      "name": "Hareketli Yazı",
+      "desc": "Harf harf maskeden çıkan başlık, gradyan zemin"
+    },
+    "decode": {
+      "name": "Şifre Çözme",
+      "desc": "Rastgele karakterlerden çözülen terminal yazısı"
+    },
+    "neon": {
+      "name": "Neon Tabela",
+      "desc": "Titreşerek yanan, ışıyan yazı"
+    },
+    "text_particles": {
+      "name": "Yazıdan Parçacık",
+      "desc": "Yazının şeklinden doğup türbülansla savrulan parçacıklar"
+    },
+    "storm": {
+      "name": "Parçacık Fırtınası",
+      "desc": "3B kamera, türbülans, girdap ve alan derinliği"
+    },
+    "fireworks": {
+      "name": "Havai Fişek",
+      "desc": "Patlamalar, yerçekimi, hava direnci ve iz"
+    },
+    "cloud_wave": {
+      "name": "Nokta Bulutu Dalgası",
+      "desc": "Fraktal alan ve dalgayla oynayan çizgi ızgarası"
+    },
+    "cloud_image": {
+      "name": "Görselden Nokta Bulutu",
+      "desc": "Görselin parlaklığı noktaları öne çıkarır; dosyayı değiştir"
+    },
+    "cloud_text": {
+      "name": "Yazıdan Nokta Bulutu",
+      "desc": "Yazı haritası ile kesilen 3B nokta alanı"
+    },
+    "render3d": {
+      "name": "3D Render",
+      "desc": "Simit halkası, gürültü dokusu, iz bırakan geri besleme"
+    },
+    "tunnel": {
+      "name": "Neon Tünel",
+      "desc": "Nefes alan altıgen, sonsuza akan geri besleme"
+    },
+    "kaleido": {
+      "name": "Kaleydoskop",
+      "desc": "Renklendirilmiş gürültü, bükülme ve aynalar"
+    },
+    "text_glitch": {
+      "name": "Yazı + Glitch",
+      "desc": "Dalgalı desen üstünde zıplayan, titreyen yazı"
+    },
+    "photo": {
+      "name": "Fotoğraf Efekti",
+      "desc": "Örnek görsele neon kenar ve LED piksel"
+    },
+    "audio": {
+      "name": "Sesle Dans",
+      "desc": "Müziğe göre büyüyen küp ızgarası; Ses modülünde dosya seç"
+    },
+    "empty": {
+      "name": "Boş proje",
+      "desc": "Sadece Çıkış modülü"
+    },
+    "shape_form": {
+      "name": "Şekle Toplanan Parçacıklar",
+      "desc": "Parçacıklar yazının şeklinde toplanıp dağılır (Zaman modülü sürer)"
+    },
+    "music_video": {
+      "name": "Müzik Klibi",
+      "desc": "Bas vuruşları parçacık patlaması, hız bulanıklığı ve parlamayı tetikler; Ses modülünde müzik seç"
+    },
+    "halftone": {
+      "name": "Yarım Ton Poster",
+      "desc": "Raster baskı, düşen harfler ve film dokusu"
+    },
+    "hyperspace": {
+      "name": "Işık Hızı",
+      "desc": "Polar dönüşüm ve yakınlaşma bulanıklığıyla tünel"
+    },
+    "cine_title": {
+      "name": "Sinematik Başlık",
+      "desc": "Galaksi bulutu, bulanıktan netleşen yazı, sinema şeritleri"
+    },
+    "dna": {
+      "name": "DNA Sarmalı",
+      "desc": "Dönen çift sarmal nokta bulutu"
+    },
+    "voronoi_glass": {
+      "name": "Cam Hücreler",
+      "desc": "Kenarları ışıyan, mercekten bakılan salınan hücreler"
+    },
+    "stained": {
+      "name": "Vitray",
+      "desc": "Renkli hücreler, kurşun çizgiler, yukarıdan süzülen ışık"
+    },
+    "julia": {
+      "name": "Julia Fraktalı",
+      "desc": "Kendi kendine nefes alan, yavaşça dönen fraktal"
+    },
+    "mandel_zoom": {
+      "name": "Sonsuz Dalış",
+      "desc": "Mandelbrot kümesine 2¹¹ kat yakınlaşıp geri dönen dalış"
+    },
+    "kaleido_fractal": {
+      "name": "Fraktal Kaleydoskop",
+      "desc": "Julia fraktalı sekiz dilimli kaleydoskopta"
+    },
+    "coral": {
+      "name": "Mercan Yazı",
+      "desc": "Yazıdan büyüyen mercan, kabartmalı ışıkla"
+    },
+    "maze": {
+      "name": "Labirent Büyümesi",
+      "desc": "Kendiliğinden büyüyen labirent; önizlemede sürükleyerek çiz"
+    },
+    "ray_tunnel": {
+      "name": "Sonsuz Tünel",
+      "desc": "Dalgalı duvarlı 3B tünelde uçuş, mercek sapmasıyla"
+    },
+    "gyroid": {
+      "name": "Gyroid",
+      "desc": "Sisli gyroid yüzeylerin arasında yavaş uçuş"
+    },
+    "orbs": {
+      "name": "Simit Alanı",
+      "desc": "Dönen metal simitler arasında sinematik uçuş"
+    },
+    "box_city": {
+      "name": "Kutu Şehri",
+      "desc": "Sonsuz kutu ızgarası ve ışık huzmeleri"
+    },
+    "step_seq": {
+      "name": "Adım Dizisi",
+      "desc": "Ritim saatine bağlı adımlayıcıyla nabız atan 3B küpler"
+    },
+    "slitscan": {
+      "name": "Zaman Yarığı",
+      "desc": "Dönen yazı, merkezden dışa doğru geçmişe uzanan yarık tarama"
+    },
+    "echo_trails": {
+      "name": "Yankı İzleri",
+      "desc": "Gezinen yıldız ve arkasında sönen kopyaları"
+    },
+    "ascii_cloud": {
+      "name": "ASCII Galaksi",
+      "desc": "Dönen nokta bulutu galaksisi karakterlerle"
+    },
+    "dither_poster": {
+      "name": "1-Bit Poster",
+      "desc": "Gürültü ve yazı, iki renkli Bayer dither ile"
+    },
+    "mirror_pattern": {
+      "name": "Ayna Desen",
+      "desc": "Aynalı döşenmiş, kayan dalga deseni"
+    },
+    "random_glitch": {
+      "name": "Rastgele Glitch",
+      "desc": "Tut-bırak rastgele değerlerle sıçrayan bozulma"
+    },
+    "vhs_title": {
+      "name": "VHS Başlık",
+      "desc": "Kaset görünümü: tarama çizgileri, iz kayması, parazit"
+    },
+    "god_rays": {
+      "name": "Işık Hüzmesi",
+      "desc": "Yazıdan süzülen ışık; kaynağı önizlemede gezdir"
+    },
+    "liquid_text": {
+      "name": "Sıvı Yazı",
+      "desc": "Gürültüyle dalgalanan, ışıyan yazı"
+    },
+    "emboss_metal": {
+      "name": "Metal Yazı",
+      "desc": "Kabartılmış, parlayan metal başlık"
+    },
+    "matte_reveal": {
+      "name": "Ateş Yazı",
+      "desc": "Yazının içinden görünen akan ateş"
+    },
+    "particle_rays": {
+      "name": "Parçacık Hüzmesi",
+      "desc": "Türbülanslı parçacıklardan uzanan ışık huzmeleri"
+    },
+    "lens_galaxy": {
+      "name": "Mercek Galaksi",
+      "desc": "Mercekle bükülen, ışık saçan galaksi"
+    },
+    "spectrum_bars": {
+      "name": "Spektrum Çubukları",
+      "desc": "Ayna çubuklu spektrum, geri beslemeyle iz bırakır"
+    },
+    "spectrum_ring": {
+      "name": "Dairesel Spektrum",
+      "desc": "Bas vuruşunda büyüyen dönen spektrum halkası"
+    },
+    "wave_line": {
+      "name": "Dalga Çizgisi",
+      "desc": "Sesin dalga biçimi, sönen yankı izleriyle"
+    },
+    "bpm_pulse": {
+      "name": "BPM Nabzı",
+      "desc": "124 BPM ritim saatiyle atan halka; ölçüde renk değişir"
+    },
+    "key_vj": {
+      "name": "Klavye VJ",
+      "desc": "1: flaş · 2: kaleydoskop aç-kapa · 3: basılıyken glitch"
+    },
+    "midi_desk": {
+      "name": "MIDI Masası",
+      "desc": "CC 1-2-3: geri besleme yakınlaşması, dilim sayısı, renk"
+    },
+    "ascii_cam": {
+      "name": "ASCII Kamera",
+      "desc": "Kamera görüntüsü yeşil karakterlerle, eski ekranda"
+    },
+    "cam_slitscan": {
+      "name": "Kamera Zaman Yarığı",
+      "desc": "Her satır biraz daha geçmişten: kendini kıvır"
+    }
+  },
+  "viewer": {
+    "output": "Çıkış",
+    "selected": "Seçili",
+    "empty": "Önizleme boş. Bir Çıkış modülü ekle.",
+    "no_image": "Çıkışa henüz görüntü gelmiyor",
+    "no_webgl": "Bu tarayıcı WebGL2 desteklemiyor. Güncel Chrome, Safari, Edge ya da Firefox ile aç.",
+    "rec": "Video kaydet",
+    "rec_stop": "Kaydı durdur"
+  },
+  "toast": {
+    "cam_fail": "Kamera açılamadı. Tarayıcı iznini kontrol et.",
+    "mic_fail": "Mikrofon açılamadı. Tarayıcı iznini kontrol et.",
+    "audio_fail": "Ses dosyası çalınamadı.",
+    "context_lost": "Grafik bağlamı kayboldu; sayfayı yenile",
+    "cycle": "Bu bağlantı bir döngü oluşturur",
+    "defaults": "Ayarlar varsayılana döndü",
+    "deleted": "{name} silindi",
+    "feedback_reset": "İz temizlendi",
+    "image_fail": "Görsel açılamadı",
+    "inserted": "{name} eklendi",
+    "loaded": "{name} yüklendi",
+    "not_project": "Bu dosya bir ilmek projesi değil",
+    "opened": "Proje açıldı",
+    "pick_audio": "Önce bir ses dosyası seç",
+    "pick_to_preview": "Önizlemek için bir modül seç",
+    "rec_fail": "Kayıt başlatılamadı",
+    "rec_unsupported": "Bu tarayıcı video kaydını desteklemiyor",
+    "save_fail": "Dosya kaydedilemedi",
+    "sim_reset": "Simülasyon sıfırlandı",
+    "unlinked": "Bağlantı kaldırıldı",
+    "video_ready": "{n} saniyelik video hazır",
+    "video_ready_one": "{n} saniyelik video hazır",
+    "video_ready_other": "{n} saniyelik video hazır",
+    "video_saved": "{n} sn video indirildi ({size})",
+    "rec_started": "Kayıt başladı (en fazla {n} sn). Durdurmak için tekrar bas.",
+    "bpm": "Tempo: {n} BPM",
+    "midi_unsupported": "Bu tarayıcı MIDI desteklemiyor (Chrome, Edge ya da Firefox kullan).",
+    "midi_ready": "MIDI hazır: {n} aygıt",
+    "midi_fail": "MIDI izni alınamadı",
+    "midi_note": "Nota {n} (kanal {ch}) eşlendi",
+    "midi_cc": "Kontrol {n} (kanal {ch}) eşlendi"
+  },
+  "connect": {
+    "expects": "Bu giriş {type} bekliyor",
+    "input": "Giriş {name}",
+    "no_input": "{name} modülünün {type} girişi yok",
+    "no_params": "{name} modülünde canlandırılacak ayar yok",
+    "taken": "Bu giriş dolu; eski bağlantı değiştirildi",
+    "which": "{a} → {b}: hangi girişe?"
+  },
+  "link": {
+    "title": "{name} ayarını canlandır",
+    "new": "Yeni modülle",
+    "lfo": "LFO (salınım)",
+    "slider": "Kaydırıcı",
+    "touch": "Dokunma",
+    "touch_x": "Dokunma X",
+    "touch_y": "Dokunma Y",
+    "audio": "Ses seviyesi",
+    "ramp": "Zaman rampası"
+  },
+  "panel": {
+    "add_after": "Sonrasına modül ekle",
+    "add_source": "Kaynak ekle",
+    "animate": "Canlandır",
+    "current": "Mevcut",
+    "defaults": "Varsayılanlar",
+    "del": "Sil",
+    "dup": "Çoğalt",
+    "error": "Hata: {msg}",
+    "grow": "Paneli büyüt",
+    "inputs": "Girişler",
+    "none": "Yok",
+    "pick_file": "Dosya seç",
+    "sample_image": "Örnek görsel",
+    "settings": "Ayarlar",
+    "type_value": "Değer yaz",
+    "unlink": "Bağlantıyı kaldır",
+    "view": "Önizlemede göster"
+  },
+  "picker": {
+    "all": "Tümü",
+    "chain": "{name} sonrasına ekle",
+    "empty": "“{q}” için modül yok",
+    "free": "Modül ekle",
+    "from": "{name} çıkışına bağla",
+    "new": "Yeni",
+    "to": "{name} · {input} girişine bağla"
+  },
+  "project": {
+    "title": "Proje",
+    "stats": "{nodes} modül · {wires} bağlantı · {w}×{h} · {bits}",
+    "quality": "Kalite",
+    "aspect": "En-boy oranı",
+    "language": "Dil",
+    "examples": "Örnek projeler",
+    "howto": "Nasıl kullanılır",
+    "howto_items": [
+      "<b>+ Modül</b> ile ekle. Boş alana çift dokunmak ya da basılı tutmak da açar.",
+      "Modülün sağındaki noktadan sürükle, başka bir modülün <b>herhangi bir yerine</b> bırak. Boşluğa bırakırsan bağlı yeni modül seçersin.",
+      "Noktaya sadece dokunursan bağlama modu açılır: sonra hedef modüle dokun.",
+      "Seçili modülün yanındaki <b>+</b> araya ekler: Gürültü → Çıkış varken + Bulanıklık seçersen Gürültü → Bulanıklık → Çıkış olur.",
+      "Bir ayarın yanındaki <b>dalga</b> düğmesi onu LFO, ses, zaman ya da dokunuşa bağlar.",
+      "Bağlantının ortasındaki noktaya dokunmak bağlantıyı kaldırır."
+    ],
+    "keys": "Kısayollar",
+    "keys_text": "<kbd>Boşluk</kbd> oynat/durdur · <kbd>Home</kbd> başa sar · <kbd>Ctrl+E</kbd> dışa aktar · <kbd>Tab</kbd> modül ekle · <kbd>Ctrl+Z</kbd> geri al · <kbd>Ctrl+D</kbd> çoğalt · <kbd>Del</kbd> sil · <kbd>F</kbd> hepsini göster"
+  },
+  "err": {
+    "no_float": "Bu cihaz kayan noktalı doku desteklemiyor; parçacıklar çalışamıyor."
+  },
+  "cats": {
+    "src": "Kaynak",
+    "txt": "Yazı",
+    "pt": "Parçacık",
+    "fx": "Efekt",
+    "d3": "3D",
+    "num": "Sayı",
+    "out": "Çıkış"
+  },
+  "ports": {
+    "img": "görüntü",
+    "num": "sayı",
+    "geo": "geometri"
+  },
+  "groups": {
+    "metin": "Metin",
+    "gorunum": "Görünüm",
+    "animasyon": "Animasyon",
+    "hareket": "Hareket",
+    "yol": "Yol",
+    "yayici": "Yayıcı",
+    "parcacik": "Parçacık",
+    "fizik": "Fizik",
+    "sim": "Simülasyon",
+    "kamera": "Kamera",
+    "taban": "Taban biçim",
+    "harita": "Katman haritası",
+    "alan": "Alanlar",
+    "cizim": "Çizim",
+    "sekilcek": "Şekle çek",
+    "adimlar": "Adımlar"
+  },
+  "shared": {
+    "p": {
+      "kmes": "Kamera uzaklığı",
+      "kyor": "Yörünge hızı",
+      "kaci": "Kamera açısı",
+      "kyuk": "Kamera yüksekliği",
+      "kfov": "Görüş açısı",
+      "dof": "Alan derinliği",
+      "odak": "Odak uzaklığı",
+      "px": "Konum X",
+      "py": "Konum Y",
+      "renk": "Renk",
+      "c1": "Renk 1",
+      "c2": "Renk 2",
+      "boy": "Boyut",
+      "hiz": "Hız",
+      "yum": "Yumuşatma",
+      "renk1": "Renk 1",
+      "renk2": "Renk 2",
+      "opak": "Opaklık",
+      "boyut": "Boyut",
+      "hb": "Hareket bulanıklığı",
+      "sekil": "Şekil",
+      "palet": "Palet",
+      "karisim": "Karışım"
+    },
+    "o": {
+      "sekil": ["Yumuşak", "Parıltı", "Disk", "Halka", "Yıldız", "Kare", "Altıgen", "Doku"],
+      "palet": ["Neon", "Gün batımı", "Okyanus", "Ateş", "Orman"],
+      "karisim": ["Toplama", "Normal"]
+    },
+    "h": {
+      "dof": "Odak dışındaki noktalar bulanıklaşır.",
+      "hb": "Hızlı hareket eden noktaları hareket yönünde uzatır."
+    }
+  },
+  "nodes": {
+    "gradyan": {
+      "name": "Gradyan",
+      "desc": "İki renk arasında doğrusal, dairesel ya da açısal geçiş.",
+      "p": {
+        "tip": "Tip",
+        "ang": "Açı",
+        "rep": "Tekrar",
+        "spd": "Akış hızı"
+      },
+      "o": {
+        "tip": ["Doğrusal", "Dairesel", "Açısal", "Elmas"]
+      }
+    },
+    "gurultu": {
+      "name": "Gürültü",
+      "desc": "Canlı, akan doğal doku: bulut, türbülans, sırt ya da hücre.",
+      "p": {
+        "tip": "Tip",
+        "olc": "Ölçek",
+        "spd": "Hız",
+        "okt": "Detay",
+        "kon": "Kontrast",
+        "renk": "Renkli",
+        "seed": "Tohum"
+      },
+      "o": {
+        "tip": ["Bulut", "Türbülans", "Sırt", "Hücre"]
+      }
+    },
+    "sekil": {
+      "name": "Şekil",
+      "desc": "Daire, kare, halka, çokgen ya da yıldız. Saydam zemin üstünde.",
+      "p": {
+        "sek": "Şekil",
+        "don": "Döndür",
+        "ken": "Kenar sayısı",
+        "kal": "Kalınlık",
+        "cizgi": "Sadece çizgi",
+        "yum": "Yumuşaklık"
+      },
+      "o": {
+        "sek": ["Daire", "Kare", "Halka", "Çokgen", "Yıldız"]
+      }
+    },
+    "desen": {
+      "name": "Desen",
+      "desc": "Kayan çizgi, dama, nokta, ızgara ya da dalga deseni.",
+      "p": {
+        "tip": "Tip",
+        "sik": "Sıklık",
+        "ang": "Açı",
+        "kal": "Kalınlık",
+        "spd": "Kayma hızı"
+      },
+      "o": {
+        "tip": ["Çizgi", "Dama", "Nokta", "Izgara", "Dalga"]
+      }
+    },
+    "gorsel": {
+      "name": "Görsel / Video",
+      "desc": "Kendi fotoğrafını ya da videonu kullan. Başta örnek bir görsel var.",
+      "p": {
+        "dosya": "Dosya",
+        "fit": "Yerleşim",
+        "ayna": "Aynala",
+        "ses": "Videonun sesi"
+      },
+      "o": {
+        "fit": ["Doldur", "Sığdır"]
+      },
+      "h": {
+        "ses": "Video dosyalarında sesi açar; ses hoparlöre ve video kaydına gider."
+      }
+    },
+    "kamera": {
+      "name": "Kamera",
+      "desc": "Cihaz kamerası. Tarayıcı izin isterse onayla.",
+      "p": {
+        "bas": "Kamera",
+        "yon": "Kamera",
+        "fit": "Yerleşim",
+        "ayna": "Aynala"
+      },
+      "o": {
+        "yon": ["Ön", "Arka"],
+        "fit": ["Doldur", "Sığdır"]
+      },
+      "act_start": "Kamerayı başlat",
+      "act_stop": "Kamerayı durdur"
+    },
+    "yazi": {
+      "name": "Yazı",
+      "desc": "Harf, kelime ya da satır bazında animasyonlu yazı: 15 giriş animasyonu, dalga, titreme, yol ve kayan yazı.",
+      "p": {
+        "yazi": "Metin",
+        "font": "Yazı tipi",
+        "aralik": "Harf aralığı",
+        "satir": "Satır aralığı",
+        "hiza": "Hizalama",
+        "dolgu": "Dolgu",
+        "renk2": "İkinci renk",
+        "kontur": "Kontur",
+        "krenk": "Kontur rengi",
+        "ksadece": "Sadece kontur",
+        "isima": "Işıma",
+        "golge": "Gölge",
+        "anim": "Animasyon",
+        "zaman": "Zamanlama",
+        "sure": "Süre (sn)",
+        "bekle": "Bekleme (sn)",
+        "ilerleme": "İlerleme",
+        "birim": "Birim",
+        "sira": "Sıra",
+        "ortus": "Örtüşme",
+        "yumus": "Yumuşatma",
+        "guc": "Şiddet",
+        "cikis": "Çıkış sırası",
+        "imlec": "İmleç",
+        "bas": "Animasyon",
+        "dalga": "Dalga",
+        "titre": "Titreme",
+        "nabiz": "Nabız",
+        "shiz": "Hareket hızı",
+        "sfaz": "Faz kayması",
+        "yol": "Yol",
+        "egri": "Eğrilik",
+        "kay": "Kayan yazı"
+      },
+      "o": {
+        "font": ["Kalın", "Serif", "Mono", "Afiş", "El yazısı", "İnce"],
+        "hiza": ["Sol", "Orta", "Sağ"],
+        "dolgu": ["Düz", "Harf geçişi", "Dikey geçiş", "Gökkuşağı"],
+        "anim": [
+          "Yok",
+          "Daktilo",
+          "Belir",
+          "Aşağıdan kay",
+          "Maskeden çık",
+          "Düş",
+          "Zıpla",
+          "Dönerek",
+          "3D çevir",
+          "Dağınıktan topla",
+          "Bulanıktan netleş",
+          "Şifre çöz",
+          "Titreşerek yan",
+          "Yakınlaş",
+          "Esnet"
+        ],
+        "zaman": ["Döngü", "Bir kez", "Elle"],
+        "birim": ["Harf", "Kelime", "Satır", "Tümü"],
+        "sira": ["Baştan", "Sondan", "Ortadan", "Kenarlardan", "Rastgele"],
+        "yumus": ["Yumuşak", "Doğrusal", "Üstel", "Geri tepme", "Elastik", "Sekme"],
+        "cikis": ["Ters sıra", "Aynı sıra"],
+        "yol": ["Düz", "Yay", "Dalga"]
+      },
+      "h": {
+        "ortus": "0: birimler sırayla, 1: hepsi aynı anda.",
+        "ilerleme": "Elle zamanlamada animasyonun konumu. Bir sayı modülüyle canlandırılabilir.",
+        "kay": "Yazıyı yol boyunca kaydırır (kayan yazı).",
+        "guc": "Animasyonun mesafe ve açı şiddeti."
+      },
+      "act": {
+        "bas": "Baştan oynat"
+      }
+    },
+    "parcacik": {
+      "name": "Parçacık",
+      "desc": "GPU parçacık sistemi: yayıcılar, türbülans, girdap, çekim, sekme, ömür eğrileri ve 3B kamera.",
+      "in": ["Yayıcı görüntü", "Doku", "Hedef şekil"],
+      "p": {
+        "yayici": "Yayıcı",
+        "emit": "Doğum",
+        "oran": "Oran (/sn)",
+        "patlama": "Patlama sayısı",
+        "aralik": "Patlama aralığı (sn)",
+        "ex": "Konum X",
+        "ey": "Konum Y",
+        "ez": "Konum Z",
+        "eboy": "Yayıcı boyutu",
+        "esik": "Görüntü eşiği",
+        "yon": "Yön",
+        "yaci": "Yön açısı",
+        "yegim": "Eğim",
+        "yayilim": "Yayılım",
+        "hizrast": "Hız rastgeleliği",
+        "omur": "Ömür (sn)",
+        "omurrast": "Ömür rastgeleliği",
+        "boyutrast": "Boyut rastgeleliği",
+        "boyutomur": "Ömür boyunca boyut",
+        "opakomur": "Ömür boyunca opaklık",
+        "renkmod": "Renk",
+        "yercek": "Yerçekimi",
+        "ruzx": "Rüzgâr X",
+        "ruzy": "Rüzgâr Y",
+        "surt": "Hava direnci",
+        "turb": "Türbülans",
+        "turbolc": "Türbülans ölçeği",
+        "turbhiz": "Türbülans hızı",
+        "girdap": "Girdap",
+        "cekim": "Çekim",
+        "cx": "Çekim X",
+        "cy": "Çekim Y",
+        "zemin": "Zemin",
+        "zeminy": "Zemin yüksekliği",
+        "sekme": "Sekme",
+        "sayi": "Parçacık sınırı",
+        "onisit": "Ön ısıtma (sn)",
+        "tohum": "Tohum",
+        "sifirla": "Simülasyon",
+        "hedef": "Çekim gücü",
+        "hboy": "Şekil boyutu",
+        "hesik": "Şekil eşiği",
+        "hgirdap": "Girdap"
+      },
+      "o": {
+        "yayici": ["Nokta", "Küre", "Kutu", "Halka", "Çizgi", "Görüntü"],
+        "emit": ["Sürekli", "Patlamalar", "Tek patlama"],
+        "yon": ["Her yön", "Koni", "Dışa doğru", "Disk"],
+        "boyutomur": ["Sabit", "Küçül", "Büyü", "Şişip sön", "Pırılda"],
+        "opakomur": ["Sabit", "Sön", "Belir ve sön", "Yanıp sön"],
+        "renkmod": [
+          "Tek renk",
+          "Ömür boyunca",
+          "İki renk rastgele",
+          "Palet rastgele",
+          "Palet ömür boyunca",
+          "Görüntüden"
+        ],
+        "sayi": ["4 bin", "16 bin", "65 bin", "262 bin"]
+      },
+      "h": {
+        "esik": "Görüntü yayıcıda yalnızca bu parlaklığın üstündeki yerlerden parçacık doğar.",
+        "onisit": "Açılışta simülasyonu önceden çalıştırır; sahne dolu başlar.",
+        "turb": "Kıvrımlı akış alanı (curl gürültüsü).",
+        "sayi": "Aynı anda yaşayabilecek en çok parçacık. Mobilde düşük tut.",
+        "hedef": "Üçüncü girişe bağlanan görüntünün (ör. Yazı) şekline parçacıkları çeker. 0 kapalı; bir Zaman ya da LFO modülüyle canlandır."
+      },
+      "act": {
+        "sifirla": "Simülasyonu sıfırla"
+      }
+    },
+    "bulut": {
+      "name": "Nokta Bulutu",
+      "desc": "Izgara, küre, simit, galaksi… Binlerce noktayı haritalar ve fraktal alanlarla biçimlendir.",
+      "in": ["Katman haritası", "Doku"],
+      "p": {
+        "form": "Biçim",
+        "nx": "Nokta X",
+        "ny": "Nokta Y",
+        "nz": "Katman",
+        "genx": "Genişlik",
+        "geny": "Yükseklik",
+        "genz": "Derinlik",
+        "rx": "Açı X",
+        "ry": "Açı Y",
+        "rz": "Açı Z",
+        "dhiz": "Dönme hızı",
+        "mrenk": "Rengi haritadan al",
+        "mboyut": "Haritadan boyut",
+        "myer": "Haritadan yükseklik",
+        "mkes": "Haritadan kesme",
+        "fgen": "Fraktal genlik",
+        "folc": "Fraktal ölçek",
+        "fhiz": "Fraktal hız",
+        "fakis": "Akış",
+        "fokt": "Detay",
+        "dagil": "Dağıl",
+        "bukul": "Bükül",
+        "kures": "Küresel alan",
+        "ksx": "Alan X",
+        "ksy": "Alan Y",
+        "ksr": "Alan yarıçapı",
+        "dalgag": "Dalga",
+        "dalgaf": "Dalga sıklığı",
+        "dalgah": "Dalga hızı",
+        "cizim": "Çizim",
+        "renkmod": "Renk",
+        "hb": "Hareket uzaması"
+      },
+      "o": {
+        "form": ["Izgara", "Küre", "Simit", "Silindir", "Galaksi", "Rastgele", "Sarmal", "Küp yüzeyi"],
+        "cizim": ["Noktalar", "Çizgiler"],
+        "renkmod": ["Tek renk", "Dikey geçiş", "Derinlik geçişi", "Palet"]
+      },
+      "h": {
+        "mkes": "Haritanın bu parlaklığın altındaki yerlerinde nokta çizilmez.",
+        "kures": "Bir küre içindeki noktaları dışa iter.",
+        "myer": "Haritanın parlak yerleri öne çıkar."
+      }
+    },
+    "renkayar": {
+      "name": "Renk Ayarı",
+      "desc": "Parlaklık, kontrast, doygunluk, ton ve ters çevirme.",
+      "p": {
+        "par": "Parlaklık",
+        "kon": "Kontrast",
+        "doy": "Doygunluk",
+        "ton": "Ton",
+        "gam": "Gama",
+        "ters": "Ters çevir"
+      }
+    },
+    "renkharita": {
+      "name": "Renk Haritası",
+      "desc": "Gri tonları hazır bir renk paletine dönüştürür. Gürültüden sonra harika durur.",
+      "p": {
+        "pal": "Palet",
+        "kay": "Kaydır",
+        "tek": "Tekrar",
+        "hiz": "Akış hızı",
+        "karis": "Karışım",
+        "c1": "Renk 1 (iki renk)",
+        "c2": "Renk 2 (iki renk)"
+      },
+      "o": {
+        "pal": ["Neon", "Gün batımı", "Okyanus", "Ateş", "Orman", "İki renk", "Gökkuşağı"]
+      }
+    },
+    "bulanik": {
+      "name": "Bulanıklık",
+      "desc": "Yumuşak Gauss bulanıklığı.",
+      "p": {
+        "rad": "Miktar"
+      }
+    },
+    "donustur": {
+      "name": "Dönüştür",
+      "desc": "Taşı, döndür, büyüt; istersen döşe ya da aynala.",
+      "p": {
+        "olc": "Ölçek",
+        "don": "Açı",
+        "dhiz": "Dönme hızı",
+        "tek": "Kenarlar"
+      },
+      "o": {
+        "tek": ["Boş", "Döşe", "Ayna"]
+      }
+    },
+    "kaleydo": {
+      "name": "Kaleydoskop",
+      "desc": "Görüntüyü dilimlere bölüp aynalar.",
+      "p": {
+        "dil": "Dilim",
+        "don": "Açı",
+        "hiz": "Dönme hızı",
+        "zoom": "Yakınlık"
+      }
+    },
+    "dalga": {
+      "name": "Dalgalandır",
+      "desc": "Görüntüyü dalga, gürültü, girdap ya da balık gözüyle büker. İkinci girişe bir harita bağlanabilir.",
+      "in": ["Görüntü", "Harita"],
+      "p": {
+        "tip": "Tip",
+        "mik": "Miktar",
+        "sik": "Sıklık"
+      },
+      "o": {
+        "tip": ["Dalga", "Gürültü", "Girdap", "Balık gözü"]
+      }
+    },
+    "geribesleme": {
+      "name": "Geri Besleme",
+      "desc": "Önceki kareyi yakınlaştırıp döndürerek iz bırakır. Tünel ve iz efektlerinin kalbi.",
+      "p": {
+        "son": "Kalıcılık",
+        "zoom": "Yakınlaşma",
+        "don": "Dönüş",
+        "kx": "Kayma X",
+        "ky": "Kayma Y",
+        "ton": "Renk kayması",
+        "mod": "Birleşim",
+        "sifirla": "İz"
+      },
+      "o": {
+        "mod": ["Toplama", "Maksimum", "Üstüne"]
+      },
+      "act": {
+        "sifirla": "Sıfırla"
+      }
+    },
+    "karistir": {
+      "name": "Karıştır",
+      "desc": "İki görüntüyü birleştirir. Üçüncü girişe bağlanan görüntü maske olur.",
+      "in": ["A", "B", "Maske"],
+      "p": {
+        "mod": "Mod",
+        "mik": "Miktar"
+      },
+      "o": {
+        "mod": ["Karışım", "Toplama", "Çarpma", "Ekran", "Fark", "B üstte"]
+      }
+    },
+    "piksel": {
+      "name": "Piksel",
+      "desc": "Büyük pikseller, LED noktaları ya da posterize renkler.",
+      "p": {
+        "boy": "Piksel boyu",
+        "sek": "Biçim",
+        "sev": "Renk seviyesi"
+      },
+      "o": {
+        "sek": ["Kare", "Daire", "Satır"]
+      }
+    },
+    "kenar": {
+      "name": "Kenar",
+      "desc": "Kenarları bulur: beyaz çizgi, orijinal renk ya da neon.",
+      "p": {
+        "guc": "Güç",
+        "mod": "Renk",
+        "esik": "Eşik",
+        "karis": "Orijinali kat"
+      },
+      "o": {
+        "mod": ["Beyaz", "Orijinal", "Neon"]
+      }
+    },
+    "rgb": {
+      "name": "RGB / Glitch",
+      "desc": "Renk kanallarını kaydırır; glitch, tarama çizgisi ve gren ekler.",
+      "p": {
+        "mik": "Kayma",
+        "ang": "Yön",
+        "rad": "Merkezden",
+        "gli": "Glitch",
+        "tar": "Tarama çizgisi",
+        "gren": "Gren"
+      }
+    },
+    "parlama": {
+      "name": "Parlama",
+      "desc": "Parlak bölgelere ışık hâlesi ekler.",
+      "p": {
+        "esik": "Eşik",
+        "rad": "Yayılma",
+        "guc": "Güç"
+      }
+    },
+    "geometri": {
+      "name": "Geometri",
+      "desc": "Küp, küre, simit… İstersen kopyalayıp ızgara, çember ya da spiral diz. Render modülüne bağla.",
+      "p": {
+        "sek": "Şekil",
+        "rx": "Açı X",
+        "ry": "Açı Y",
+        "rz": "Açı Z",
+        "dhiz": "Dönme hızı",
+        "cesit": "Renk çeşitliliği",
+        "kopya": "Kopya",
+        "diz": "Diziliş",
+        "yay": "Yayılma",
+        "dalga": "Dalga"
+      },
+      "o": {
+        "sek": ["Küp", "Küre", "Simit", "Silindir", "Koni", "Düzlem"],
+        "diz": ["Izgara", "Çember", "Spiral", "Rastgele"]
+      }
+    },
+    "render": {
+      "name": "Render",
+      "desc": "Bağlanan geometrileri kamera ve ışıkla 3D sahneye çizer. Doku girişine bir görüntü bağlanabilir.",
+      "in": ["Geo 1", "Geo 2", "Geo 3", "Doku"],
+      "p": {
+        "gol": "Gölgeleme",
+        "mes": "Kamera uzaklığı",
+        "yor": "Yörünge hızı",
+        "aci": "Kamera açısı",
+        "yuk": "Kamera yüksekliği",
+        "fov": "Görüş açısı",
+        "isik": "Işık yönü",
+        "irenk": "Işık rengi",
+        "ort": "Ortam ışığı",
+        "kenar": "Kenar ışığı",
+        "sis": "Sis",
+        "arka": "Arka plan",
+        "seffaf": "Saydam arka plan"
+      },
+      "o": {
+        "gol": ["Işıklı", "Toon", "Normal", "Krom", "Düz"]
+      }
+    },
+    "lfo": {
+      "name": "LFO",
+      "desc": "0 ile 1 arasında sürekli salınan değer. Bir ayara bağlayınca o ayar nefes alır.",
+      "p": {
+        "dalga": "Dalga",
+        "hiz": "Hız (Hz)",
+        "faz": "Faz"
+      },
+      "o": {
+        "dalga": ["Sinüs", "Üçgen", "Testere", "Kare", "Rastgele"]
+      }
+    },
+    "kaydirici": {
+      "name": "Kaydırıcı",
+      "desc": "Elle ayarlanan değer. Modülün içindeki çubuktan da sürüklenebilir.",
+      "p": {
+        "deger": "Değer"
+      }
+    },
+    "dokunma": {
+      "name": "Dokunma",
+      "desc": "Önizleme üzerindeki parmak ya da fare konumu (0–1).",
+      "p": {
+        "eksen": "Eksen"
+      },
+      "o": {
+        "eksen": ["X", "Y", "Basılı"]
+      }
+    },
+    "matematik": {
+      "name": "Matematik",
+      "desc": "İki sayıyı birleştirir. Bağlı değilse A ve B ayarları kullanılır.",
+      "in": ["A", "B"],
+      "p": {
+        "op": "İşlem",
+        "a": "A",
+        "b": "B"
+      },
+      "o": {
+        "op": ["A + B", "A − B", "A × B", "A ÷ B", "Küçük", "Büyük", "1 − A", "|A − B|"]
+      }
+    },
+    "zaman": {
+      "name": "Zaman",
+      "desc": "Geçen süreyi 0–1 arası bir rampaya çevirir: döngü, gidip gel ya da bir kez. Yazı ilerlemesi gibi ayarları sürer.",
+      "p": {
+        "sure": "Süre (sn)",
+        "mod": "Mod",
+        "yumus": "Yumuşatma",
+        "gecik": "Gecikme (sn)",
+        "bas": "Rampa"
+      },
+      "o": {
+        "mod": ["Döngü", "Gidip gel", "Bir kez"],
+        "yumus": ["Yumuşak", "Doğrusal", "Üstel", "Geri tepme", "Elastik", "Sekme"]
+      },
+      "act": {
+        "bas": "Baştan başlat"
+      }
+    },
+    "ses": {
+      "name": "Ses",
+      "desc": "Müziğe ya da mikrofona tepki veren seviye (0–1).",
+      "p": {
+        "kaynak": "Kaynak",
+        "dosya": "Ses dosyası",
+        "bas": "Ses",
+        "bant": "Bant",
+        "kaz": "Kazanç"
+      },
+      "o": {
+        "kaynak": ["Mikrofon", "Dosya"],
+        "bant": ["Genel", "Bas", "Orta", "Tiz"]
+      },
+      "act_start": "Başlat",
+      "act_stop": "Durdur"
+    },
+    "cikis": {
+      "name": "Çıkış",
+      "desc": "Önizlemede görünen son görüntü. Kayıt ve tam ekran buradan alınır.",
+      "p": {
+        "bg": "Saydam yerlerin rengi"
+      }
+    },
+    "esik": {
+      "name": "Eşik",
+      "desc": "Parlaklığa ya da bir renk kanalına göre maske, siyah-beyaz ya da iki renkli görüntü (luma anahtarı).",
+      "p": {
+        "mod": "Çıktı",
+        "kanal": "Kanal",
+        "esik": "Eşik",
+        "yum": "Yumuşaklık",
+        "ters": "Ters çevir",
+        "c1": "Koyu renk",
+        "c2": "Açık renk"
+      },
+      "o": {
+        "mod": ["Maske", "Siyah-beyaz", "İki renk"],
+        "kanal": ["Parlaklık", "Kırmızı", "Yeşil", "Mavi"]
+      }
+    },
+    "hizbul": {
+      "name": "Hız Bulanıklığı",
+      "desc": "Merkeze doğru (yakınlaşma), dönen ya da tek yönlü hareket bulanıklığı.",
+      "p": {
+        "tip": "Tip",
+        "mik": "Miktar",
+        "ang": "Yön",
+        "cx": "Merkez X",
+        "cy": "Merkez Y"
+      },
+      "o": {
+        "tip": ["Yakınlaş", "Döndür", "Yön"]
+      }
+    },
+    "raster": {
+      "name": "Yarım Ton",
+      "desc": "Gazete/poster baskısı: parlaklığa göre büyüyen nokta, çizgi ya da kare.",
+      "p": {
+        "mod": "Biçim",
+        "boy": "Hücre boyu",
+        "ang": "Açı",
+        "kon": "Kontrast",
+        "renkli": "Görüntünün rengi",
+        "ters": "Ters çevir",
+        "c1": "Mürekkep",
+        "c2": "Kâğıt"
+      },
+      "o": {
+        "mod": ["Nokta", "Çizgi", "Kare"]
+      }
+    },
+    "polar": {
+      "name": "Polar",
+      "desc": "Düz görüntüyü daireye sarar ya da daireyi şeride açar. Tünel ve halka efektleri için.",
+      "p": {
+        "yon": "Yön",
+        "don": "Döndür",
+        "tek": "Tekrar",
+        "zoom": "Yakınlık",
+        "hiz": "Dönme hızı"
+      },
+      "o": {
+        "yon": ["Daireye sar", "Şeride aç"]
+      }
+    },
+    "sinema": {
+      "name": "Sinematik",
+      "desc": "Vinyet, film greni, sinema şeritleri, renk sıcaklığı, kromatik sapma ve soluk siyahlar.",
+      "p": {
+        "vin": "Vinyet",
+        "gren": "Film greni",
+        "serit": "Sinema şeridi",
+        "isi": "Sıcaklık",
+        "kroma": "Kromatik sapma",
+        "sol": "Soluk siyah",
+        "kon": "Kontrast",
+        "doy": "Doygunluk"
+      }
+    },
+    "tetik": {
+      "name": "Tetik",
+      "desc": "Giriş eşiği geçince zarf, adım sayacı ya da yeni rastgele değer üretir. Ses modülüyle vuruşa tepki için.",
+      "in": ["Giriş"],
+      "p": {
+        "mod": "Çıktı",
+        "esik": "Eşik",
+        "atak": "Atak (sn)",
+        "birak": "Bırakma (sn)",
+        "adim": "Adım sayısı",
+        "tetikle": "Tetik"
+      },
+      "o": {
+        "mod": ["Zarf", "Sayaç", "Rastgele"]
+      },
+      "act": {
+        "tetikle": "Elle tetikle"
+      }
+    },
+    "yumusat": {
+      "name": "Yumuşat",
+      "desc": "Bir sayıyı gecikmeyle ya da yaylanarak izler; sert geçişleri yumuşatır, zıplama ekler.",
+      "in": ["Giriş"],
+      "p": {
+        "mod": "Mod",
+        "deger": "Değer (bağlı değilse)",
+        "sure": "Gecikme (sn)",
+        "sert": "Sertlik",
+        "sonum": "Sönüm"
+      },
+      "o": {
+        "mod": ["Gecikme", "Yay"]
+      }
+    },
+    "hucre": {
+      "name": "Hücre",
+      "desc": "Voronoi hücre deseni: düz hücreler, kenarlar, çatlak ya da ışıyan çekirdekler. Noktalar zamanla salınır.",
+      "p": {
+        "mod": "Görünüm",
+        "olc": "Ölçek",
+        "hiz": "Salınım hızı",
+        "jit": "Dağınıklık",
+        "kal": "Kenar kalınlığı",
+        "renkli": "Hücre başına renk",
+        "c1": "Zemin",
+        "c2": "Renk"
+      },
+      "o": {
+        "mod": ["Düz hücreler", "Kenarlar", "Çatlak", "Işıyan çekirdek"]
+      }
+    },
+    "fraktal": {
+      "name": "Fraktal",
+      "desc": "Julia ya da Mandelbrot kümesi. Yakınlaşma üsteldir: Zaman modülünü bağlayıp sonsuz dalış yap.",
+      "p": {
+        "tip": "Küme",
+        "zoom": "Yakınlaşma (2ⁿ)",
+        "px": "Merkez X",
+        "py": "Merkez Y",
+        "jre": "Sabit (gerçel)",
+        "jim": "Sabit (sanal)",
+        "hiz": "Canlılık",
+        "iter": "Ayrıntı (adım)",
+        "ton": "Renk tonu",
+        "tek": "Renk tekrarı",
+        "don": "Döndür"
+      },
+      "o": {
+        "tip": ["Julia", "Mandelbrot"]
+      },
+      "h": {
+        "zoom": "Her +1 iki kat yakınlaşır. Çok derinde görüntü tanecikli olabilir."
+      }
+    },
+    "isinsahne": {
+      "name": "Işın Sahnesi",
+      "desc": "Uzaklık alanıyla çizilen sonsuz 3B sahne: tünel, küre alanı, gyroid, simitler, kutu şehri. Kamera ileri uçar.",
+      "p": {
+        "sek": "Sahne",
+        "hiz": "Uçuş hızı",
+        "don": "Dönüş",
+        "olc": "Biçim ölçeği",
+        "sis": "Sis",
+        "isik": "Parlama (yansıma)",
+        "ton": "Derinlikte ton kayması",
+        "parla": "Işıma",
+        "c1": "Renk",
+        "c2": "Sis / arka"
+      },
+      "o": {
+        "sek": ["Tünel", "Küre alanı", "Gyroid", "Simit alanı", "Kutu şehri"]
+      }
+    },
+    "spektrum": {
+      "name": "Spektrum",
+      "desc": "Çalan sesin frekanslarını çubuk, ayna, daire ya da dalga çizgisi olarak çizer. Ses modülüyle çalışır.",
+      "p": {
+        "mod": "Görünüm",
+        "adet": "Çubuk sayısı",
+        "kaz": "Kazanç",
+        "yuk": "Yükseklik",
+        "kal": "Kalınlık",
+        "yum": "Yumuşatma",
+        "c1": "Renk 1",
+        "c2": "Renk 2"
+      },
+      "o": {
+        "mod": ["Çubuklar", "Ayna çubuklar", "Daire", "Dalga çizgisi"]
+      }
+    },
+    "tepkime": {
+      "name": "Tepkime-Yayılım",
+      "desc": "Kendiliğinden mercan, labirent, hücre bölünmesi desenleri büyüten simülasyon. Girişteki parlak yerler tohum olur; önizlemede sürükleyerek çiz.",
+      "in": ["Tohum"],
+      "p": {
+        "hazir": "Desen",
+        "fb": "Besleme",
+        "kb": "Öldürme",
+        "adim": "Kare başına adım",
+        "coz": "Çözünürlük",
+        "besle": "Girişten tohum",
+        "firca": "Önizlemede çiz",
+        "c1": "Zemin",
+        "c2": "Renk",
+        "kes": "Keskinlik",
+        "sifirla": "Sıfırla"
+      },
+      "o": {
+        "hazir": ["Mercan", "Labirent", "Hücre bölünmesi", "Solucanlar", "Dalgalar", "Özel"],
+        "coz": ["Çeyrek", "Yarım", "Tam"]
+      },
+      "act": {
+        "sifirla": "Yeniden tohumla"
+      },
+      "h": {
+        "adim": "Fazla adım daha hızlı büyür ama GPU'yu yorar.",
+        "coz": "Mobilde Yarım ya da Çeyrek önerilir."
+      }
+    },
+    "kaydir": {
+      "name": "Yer Değiştir",
+      "desc": "Pikselleri ikinci girişteki haritaya göre kaydırır. Harita bağlı değilse canlı gürültü kullanır (sıvı, ısı dalgası).",
+      "in": ["Görüntü", "Harita"],
+      "p": {
+        "mod": "Harita okuma",
+        "mik": "Miktar",
+        "ang": "Yön",
+        "olc": "Gürültü ölçeği",
+        "hiz": "Gürültü hızı",
+        "tek": "Kenar"
+      },
+      "o": {
+        "mod": ["Kırmızı-yeşil vektör", "Parlaklık (tek yön)", "Parlaklık eğimi"],
+        "tek": ["Saydam", "Döşe", "Ayna"]
+      }
+    },
+    "gecikme": {
+      "name": "Zaman Tüneli",
+      "desc": "Son kareleri bellekte tutar: gecikme, yankı izi, yarık tarama (her satır farklı zamandan) ya da haritayla zaman kaydırma.",
+      "in": ["Görüntü", "Zaman haritası"],
+      "p": {
+        "mod": "Mod",
+        "gec": "Gecikme (kare)",
+        "yanki": "Yankı sayısı",
+        "aralik": "Yankı aralığı (kare)",
+        "son": "Sönme",
+        "yon": "Tarama yönü",
+        "menzil": "Zaman menzili (kare)",
+        "coz": "Bellek çözünürlüğü"
+      },
+      "o": {
+        "mod": ["Gecikme", "Yankı izi", "Yarık tarama", "Zaman haritası"],
+        "yon": ["Dikey", "Yatay", "Merkezden"],
+        "coz": ["Yarım", "Tam"]
+      },
+      "h": {
+        "menzil": "Üstten alta (ya da merkezden dışa) bu kadar kare geriye gidilir."
+      }
+    },
+    "mercek": {
+      "name": "Mercek",
+      "desc": "Fıçı / iğne yastığı bozulması, kanal başına renk sapması, yakınlaşma ve kenar kararması.",
+      "p": {
+        "boz": "Bozulma",
+        "kroma": "Renk sapması",
+        "zoom": "Yakınlaşma",
+        "vin": "Kenar kararması",
+        "cx": "Merkez X",
+        "cy": "Merkez Y"
+      }
+    },
+    "dither": {
+      "name": "Dither",
+      "desc": "Görüntüyü birkaç renge indirger: sıralı (Bayer), gürültü ya da çizgi deseniyle. Retro, 1-bit, baskı görünümü.",
+      "p": {
+        "mod": "Desen",
+        "sev": "Ton sayısı",
+        "boy": "Piksel boyu",
+        "renk": "Renk",
+        "kon": "Kontrast",
+        "par": "Parlaklık",
+        "c1": "Mürekkep",
+        "c2": "Kâğıt"
+      },
+      "o": {
+        "mod": ["Bayer", "Gürültü", "Çizgi"],
+        "renk": ["Renkli", "Siyah-beyaz", "İki renk"]
+      }
+    },
+    "ascii": {
+      "name": "Karakter",
+      "desc": "Görüntüyü parlaklığa göre seçilen karakterlerle yeniden çizer (ASCII sanatı).",
+      "p": {
+        "boy": "Hücre boyu",
+        "kon": "Kontrast",
+        "renkli": "Görüntünün renkleri",
+        "ters": "Ters çevir",
+        "c1": "Yazı rengi",
+        "c2": "Zemin"
+      }
+    },
+    "analog": {
+      "name": "Analog TV",
+      "desc": "Eski ekran ve kaset görünümü: tarama çizgileri, ekran eğriliği, iz kayması, parazit bandı, renk taşması.",
+      "p": {
+        "tar": "Tarama çizgileri",
+        "egri": "Ekran eğriliği",
+        "titre": "İz kayması",
+        "bant": "Parazit bandı",
+        "kay": "Renk taşması",
+        "gren": "Gren",
+        "vin": "Kenar kararması"
+      }
+    },
+    "huzme": {
+      "name": "Işık Hüzmesi",
+      "desc": "Parlak bölgelerden bir merkeze doğru uzanan ışık huzmeleri. Merkezi Dokunma modülüne bağla.",
+      "p": {
+        "esik": "Eşik",
+        "guc": "Güç",
+        "uzun": "Uzunluk",
+        "cx": "Kaynak X",
+        "cy": "Kaynak Y",
+        "renk": "Işık rengi",
+        "karis": "Asıl görüntü"
+      }
+    },
+    "maske": {
+      "name": "Maskele",
+      "desc": "Maskenin açık yerinde A, koyu yerinde B görünür (B yoksa saydam). Bir yazının içinden görüntü göstermek için.",
+      "in": ["A", "B", "Maske"],
+      "p": {
+        "mod": "Maskeyi oku",
+        "esik": "Eşik",
+        "yum": "Yumuşaklık",
+        "ters": "Ters çevir"
+      },
+      "o": {
+        "mod": ["Parlaklık", "Saydamlık", "En güçlü kanal"]
+      }
+    },
+    "kabartma": {
+      "name": "Kabartma",
+      "desc": "Parlaklığı yükseklik sayar: gri kabartma ya da ışıklı, parlak metal yüzey. Önce hafif bulanıklık eklemek kenarları yuvarlar.",
+      "p": {
+        "mod": "Görünüm",
+        "guc": "Derinlik",
+        "ang": "Işık yönü",
+        "yuk": "Işık yüksekliği",
+        "par": "Parlama",
+        "gen": "Örnek genişliği",
+        "renkli": "Görüntünün renkleri"
+      },
+      "o": {
+        "mod": ["Gri kabartma", "Işıklandır"]
+      }
+    },
+    "aynala": {
+      "name": "Ayna / Döşe",
+      "desc": "Yatay, dikey ya da dörtlü ayna; düz ya da aynalı döşeme, tuğla kaydırma ve kayan desen.",
+      "p": {
+        "mod": "Mod",
+        "tekrar": "Tekrar",
+        "ofs": "Tuğla kaydırma",
+        "kx": "Kayma X",
+        "ky": "Kayma Y"
+      },
+      "o": {
+        "mod": ["Yatay ayna", "Dikey ayna", "Dörtlü ayna", "Döşe", "Aynalı döşe"]
+      }
+    },
+    "ritim": {
+      "name": "Ritim",
+      "desc": "BPM saati: vuruş zarfı, vuruş / ölçü fazı, sayaç ya da kare dalga. Müziğe eşlemek için vuruşa birkaç kez dokun.",
+      "p": {
+        "bpm": "Tempo (BPM)",
+        "mod": "Çıktı",
+        "carpan": "Hız",
+        "olcu": "Ölçüdeki vuruş",
+        "son": "Sönme (vuruş)",
+        "tap": "Vuruşa dokun"
+      },
+      "o": {
+        "mod": ["Vuruş zarfı", "Vuruş fazı", "Ölçü fazı", "Sayaç", "Kare dalga"],
+        "carpan": ["¼×", "½×", "1×", "2×", "4×"]
+      },
+      "act": {
+        "tap": "Vuruşa dokun"
+      }
+    },
+    "midi": {
+      "name": "MIDI",
+      "desc": "MIDI denetleyicideki düğme, sürgü ya da notayı 0–1 değere çevirir. \"Öğren\"e basıp denetleyicide bir şeyi oynat.",
+      "p": {
+        "tip": "Mesaj",
+        "kanal": "Kanal (0 = hepsi)",
+        "no": "Numara",
+        "yum": "Yumuşatma",
+        "ogren": "Öğren",
+        "bagla": "Bağlan"
+      },
+      "o": {
+        "tip": ["Kontrol (CC)", "Nota"]
+      },
+      "act": {
+        "ogren": "Öğren",
+        "bagla": "MIDI aygıtlarını bağla"
+      },
+      "act_wait": "Denetleyicide bir şeyi oynat…"
+    },
+    "klavye": {
+      "name": "Klavye",
+      "desc": "Bir tuşa basılıyken 1, aç-kapa ya da basınca sönen zarf verir. Canlı performansta efekt tetiklemek için.",
+      "p": {
+        "tus": "Tuş",
+        "mod": "Davranış",
+        "birak": "Sönme (sn)",
+        "yum": "Yumuşatma"
+      },
+      "o": {
+        "mod": ["Basılıyken", "Aç-kapa", "Vuruş (söner)"]
+      },
+      "h": {
+        "tus": "Tek harf ya da rakam. Yazı alanındayken sayılmaz."
+      }
+    },
+    "rastgele": {
+      "name": "Rastgele",
+      "desc": "Yumuşak gürültü, tut-bırak (her adımda yeni değer) ya da rastgele yürüyüş. 0–1 arası.",
+      "p": {
+        "mod": "Tür",
+        "hiz": "Hız",
+        "tohum": "Tohum",
+        "adim": "Adım büyüklüğü"
+      },
+      "o": {
+        "mod": ["Yumuşak gürültü", "Tut-bırak", "Rastgele yürüyüş"]
+      }
+    },
+    "adimla": {
+      "name": "Adımlayıcı",
+      "desc": "8 adımlı değer dizisi. Girişe Ritim ya da Tetik bağlanırsa her vuruşta bir adım ilerler; yoksa saniyede Hız kadar.",
+      "in": ["Saat"],
+      "p": {
+        "adet": "Adım sayısı",
+        "hiz": "Hız (adım/sn)",
+        "kay": "Kaydırma",
+        "s1": "Adım 1",
+        "s2": "Adım 2",
+        "s3": "Adım 3",
+        "s4": "Adım 4",
+        "s5": "Adım 5",
+        "s6": "Adım 6",
+        "s7": "Adım 7",
+        "s8": "Adım 8"
+      },
+      "h": {
+        "kay": "Adımlar arasında yumuşak geçiş."
+      }
+    }
+  },
+  "export": {
+    "title": "Final dışa aktar",
+    "duration": "Süre",
+    "sec": "{n} sn",
+    "resolution": "Çözünürlük",
+    "fps": "Kare hızı",
+    "quality": "Kalite",
+    "q_std": "Standart",
+    "q_high": "Yüksek",
+    "audio": "Sesi ekle",
+    "audio_on": "Çalan müzik ve video sesleri videoya girer",
+    "audio_none": "Şu an çalan ses yok; Ses modülünde müzik başlatırsan eklenir",
+    "from_start": "Baştan başlat",
+    "from_start_sub": "Zaman, animasyonlar ve müzik 0'dan başlar",
+    "summary": "{w}×{h} · {fps} fps · {sec} sn · ~{size} · {fmt}",
+    "note": "Kayıt gerçek zamanlıdır: seçtiğin süre kadar sürer. En fazla 60 sn, 1080p.",
+    "start": "Dışa aktarmayı başlat",
+    "recording": "Kaydediliyor…",
+    "left": "{n} sn kaldı",
+    "left_one": "{n} sn kaldı",
+    "left_other": "{n} sn kaldı",
+    "keep_open": "Bu sekmeyi açık ve önde tut.",
+    "cancel": "İptal",
+    "done": "Video indirildi",
+    "done_toast": "Video indirildi: {name}",
+    "download_again": "Tekrar indir",
+    "share": "Paylaş",
+    "new": "Yeni dışa aktarma",
+    "cancel_hidden": "Dışa aktarma iptal edildi: sekme arka plana geçti."
+  },
+  "hint": {
+    "audio": "Ses dosyası seç ya da mikrofonu başlat, sonra çıkışını bir ayara bağla.",
+    "spectrum": "Spektrum, çalan Ses modülünü dinler. Projeye bir Ses modülü ekleyip başlat."
+  },
+  "out": {
+    "title": "ilmek · çıkış",
+    "hint": "Çift tıkla ya da F: tam ekran",
+    "blocked": "Pencere açılamadı. Tarayıcıda açılır pencerelere izin ver.",
+    "opened": "Çıkış penceresi açıldı. İkinci ekrana sürükle, çift tıklayıp tam ekran yap.",
+    "opened_screen": "Çıkış seçilen ekranda açıldı. Tam ekran için o pencerede çift tıkla.",
+    "screen_n": "Ekran {n}",
+    "primary": "ana ekran",
+    "internal": "dahili",
+    "pick_screen": "Ekran seç",
+    "window": "Ayrı pencerede aç",
+    "window_sub": "pencereyi istediğin ekrana sürükle",
+    "no_api": "Ekran listesi bu tarayıcıda yok",
+    "no_api_sub": "Chrome ya da Edge ekranları otomatik bulur",
+    "fit0": "Sığdır",
+    "fit0_sub": "tamamı görünür, boşluk siyah",
+    "fit1": "Doldur",
+    "fit1_sub": "ekranı kaplar, taşan kırpılır",
+    "fit2": "Uzat",
+    "fit2_sub": "en-boy oranını yok sayar",
+    "focus": "Çıkış penceresine git",
+    "close": "Çıkışı kapat"
+  },
+  "gallery": {
+    "title": "Örnek projeler",
+    "search": "Ara…",
+    "none": "“{q}” için örnek yok",
+    "cats": {
+      "all": "Tümü",
+      "yazi": "Yazı",
+      "parcacik": "Parçacık",
+      "bulut": "Nokta bulutu",
+      "generatif": "Generatif",
+      "efekt": "Efekt",
+      "ses": "Ses ve müzik",
+      "canli": "Canlı / VJ",
+      "d3": "3D"
+    },
+    "tags": {
+      "ses": "ses dosyası",
+      "kamera": "kamera",
+      "dosya": "görsel / video",
+      "midi": "MIDI",
+      "klavye": "klavye 1-2-3",
+      "dokun": "dokun / sürükle"
+    }
+  }
+}
