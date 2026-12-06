@@ -12,6 +12,8 @@ export const CATS: Record<CatKey, { c: string }> = {
   txt: { c: '#ffb38a' },
   pt: { c: '#9be36b' },
   fx: { c: '#f4c542' },
+  col: { c: '#c79bff' },
+  mat: { c: '#d9b38c' },
   d3: { c: '#4fc1c9' },
   num: { c: '#e58fd0' },
   out: { c: '#ece2cf' },

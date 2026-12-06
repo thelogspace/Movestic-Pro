@@ -411,6 +411,8 @@
     "txt": "Text",
     "pt": "Particles",
     "fx": "Effect",
+    "col": "Color",
+    "mat": "Material",
     "d3": "3D",
     "num": "Number",
     "out": "Output"
@@ -959,6 +961,10 @@
       "in": ["Geo 1", "Geo 2", "Geo 3", "Texture"],
       "p": {
         "gol": "Shading",
+        "metal": "Metallic",
+        "purus": "Roughness",
+        "cevre": "Environment reflection",
+        "mal": "Material",
         "mes": "Camera distance",
         "yor": "Orbit speed",
         "aci": "Camera angle",
@@ -973,7 +979,8 @@
         "seffaf": "Transparent background"
       },
       "o": {
-        "gol": ["Lit", "Toon", "Normals", "Chrome", "Flat"]
+        "gol": ["Lit", "Toon", "Normal", "Chrome", "Flat", "Physical (PBR)", "Material"],
+        "mal": ["Chrome", "Gold", "Copper", "Ceramic", "Plastic", "Jade", "Iridescent", "Toon", "Velvet", "Clay"]
       }
     },
     "lfo": {
@@ -1553,6 +1560,242 @@
         "birak": "How slowly the value falls.",
         "hass": "Higher values also catch smaller hits."
       }
+    },
+    "seviye": {
+      "name": "Levels",
+      "desc": "Sets black and white points, gamma and output range, also per channel. Like levels in photo editors.",
+      "p": {
+        "kanal": "Channel",
+        "gsiyah": "Input black",
+        "gbeyaz": "Input white",
+        "gam": "Gamma",
+        "csiyah": "Output black",
+        "cbeyaz": "Output white",
+        "egri": "S-curve"
+      },
+      "o": {
+        "kanal": ["All", "Red", "Green", "Blue"]
+      }
+    },
+    "renkteker": {
+      "name": "Color Wheels",
+      "desc": "Tints shadows, midtones and highlights separately (lift/gamma/gain). The basis of film grading.",
+      "p": {
+        "golge": "Shadow color",
+        "golgeg": "Shadow amount",
+        "orta": "Midtone color",
+        "ortag": "Midtone amount",
+        "parlak": "Highlight color",
+        "parlakg": "Highlight amount",
+        "doy": "Saturation",
+        "karis": "Mix"
+      }
+    },
+    "secicirenk": {
+      "name": "Selective Color",
+      "desc": "Picks one hue range and changes only its hue, saturation and brightness. Can turn the rest gray.",
+      "p": {
+        "merkez": "Selected hue",
+        "gen": "Range width",
+        "yum": "Softness",
+        "kay": "Hue shift",
+        "doy": "Saturation",
+        "parl": "Brightness",
+        "yalniz": "Keep only this color",
+        "maske": "Show selection"
+      }
+    },
+    "gradharita": {
+      "name": "Gradient Map",
+      "desc": "Maps image brightness to a 2–4 color gradient. Shift and speed make the colors flow.",
+      "p": {
+        "adet": "Color count",
+        "c1": "Color 1",
+        "c2": "Color 2",
+        "c3": "Color 3",
+        "c4": "Color 4",
+        "orta": "Midpoint",
+        "kay": "Shift",
+        "tek": "Repeat",
+        "hiz": "Flow speed",
+        "karis": "Mix"
+      },
+      "o": {
+        "adet": ["2 colors", "3 colors", "4 colors"]
+      }
+    },
+    "pozlama": {
+      "name": "Exposure",
+      "desc": "Exposure in stops, with temperature, tint, vibrance and tone mapping (Reinhard, filmic, cinema).",
+      "p": {
+        "poz": "Exposure (stops)",
+        "sic": "Temperature",
+        "ton": "Tint (green–magenta)",
+        "canli": "Vibrance",
+        "esle": "Tone mapping",
+        "beyaz": "White point"
+      },
+      "o": {
+        "esle": ["None", "Reinhard", "Filmic", "Cinema"]
+      }
+    },
+    "lut": {
+      "name": "LUT / Film Look",
+      "desc": "Built-in film looks or your own .cube color table. Strength blends with the original.",
+      "p": {
+        "gorunum": "Look",
+        "dosya": ".cube file",
+        "guc": "Strength"
+      },
+      "o": {
+        "gorunum": [
+          "Teal-orange",
+          "Bleach bypass",
+          "Cross process",
+          "Sepia",
+          "Noir",
+          "Moonlight",
+          "Golden hour",
+          "Faded",
+          "Loaded .cube"
+        ]
+      }
+    },
+    "renkanahtar": {
+      "name": "Chroma Key",
+      "desc": "Makes a green (or chosen) screen transparent and cleans color spill on the edges.",
+      "p": {
+        "renk": "Key color",
+        "tol": "Tolerance",
+        "yum": "Edge softness",
+        "tasma": "Spill cleanup",
+        "ters": "Invert",
+        "maske": "Show matte"
+      }
+    },
+    "normalharita": {
+      "name": "Normal Map",
+      "desc": "Builds surface normals or a smoothed height map from brightness or alpha. Feeds the Light and Material modules.",
+      "p": {
+        "kaynak": "Height source",
+        "cikti": "Output",
+        "guc": "Strength",
+        "yay": "Spread",
+        "ters": "Invert"
+      },
+      "o": {
+        "kaynak": ["Brightness", "Alpha"],
+        "cikti": ["Normal map", "Height"]
+      }
+    },
+    "isik": {
+      "name": "Light",
+      "desc": "Treats the image as relief and lights it with a directional or point light: specular, rim, ambient and soft shadow.",
+      "in": ["Image", "Height / normal"],
+      "p": {
+        "tip": "Light type",
+        "lx": "Light X",
+        "ly": "Light Y",
+        "lz": "Light height",
+        "menzil": "Range",
+        "renk": "Light color",
+        "siddet": "Intensity",
+        "ortam": "Ambient",
+        "ortamrenk": "Ambient color",
+        "parla": "Specular",
+        "sert": "Specular hardness",
+        "kenar": "Rim light",
+        "guc": "Relief strength",
+        "golge": "Self-shadow",
+        "nharita": "Second input is a normal map"
+      },
+      "o": {
+        "tip": ["Directional", "Point"]
+      }
+    },
+    "malzeme": {
+      "name": "Material",
+      "desc": "Turns the image into a surface such as chrome, gold, ceramic, jade or velvet. Great for text and logos.",
+      "in": ["Image", "Height / normal"],
+      "p": {
+        "mal": "Material",
+        "renk": "Tint",
+        "pah": "Bevel",
+        "guc": "Relief strength",
+        "ang": "Light angle",
+        "hiz": "Light orbit",
+        "yuk": "Light height",
+        "isik": "Light color",
+        "karis": "Mix",
+        "nharita": "Second input is a normal map"
+      },
+      "o": {
+        "mal": ["Chrome", "Gold", "Copper", "Ceramic", "Plastic", "Jade", "Iridescent", "Toon", "Velvet", "Clay"]
+      }
+    },
+    "yanardoner": {
+      "name": "Iridescence",
+      "desc": "Thin-film colors like a soap bubble or oil slick, driven by brightness or edges.",
+      "p": {
+        "kaynak": "Source",
+        "kal": "Thickness",
+        "tek": "Repeat",
+        "hiz": "Speed",
+        "guc": "Strength",
+        "par": "Brightness"
+      },
+      "o": {
+        "kaynak": ["Brightness", "Edges"]
+      }
+    },
+    "prizma": {
+      "name": "Prism",
+      "desc": "Splits light like a rainbow: shifts color channels along a direction or outward from the center.",
+      "p": {
+        "mik": "Amount",
+        "ang": "Angle",
+        "rad": "Outward from center",
+        "egri": "Edge falloff"
+      }
+    },
+    "cam": {
+      "name": "Glass",
+      "desc": "Refracts the image through a glass surface: refraction, bevel, frost, dispersion and highlights. The second input is the glass shape.",
+      "in": ["Background", "Glass shape"],
+      "p": {
+        "kir": "Refraction",
+        "pah": "Bevel",
+        "buz": "Frost",
+        "kroma": "Dispersion",
+        "parla": "Highlight",
+        "renk": "Glass color",
+        "renkg": "Tint amount"
+      }
+    },
+    "anahtar": {
+      "name": "Switch",
+      "desc": "Switches between three connected images. Connect Beat or Accumulate to Select to change scenes.",
+      "in": ["Image 1", "Image 2", "Image 3"],
+      "p": {
+        "secim": "Select",
+        "gecis": "Transition softness",
+        "oto": "Auto speed"
+      }
+    },
+    "biriktir": {
+      "name": "Accumulate",
+      "desc": "Adds up the incoming number over time: loops, clamps or ping-pongs. For spins that speed up with sound.",
+      "p": {
+        "hiz": "Speed",
+        "taban": "Base speed",
+        "mod": "Mode"
+      },
+      "o": {
+        "mod": ["Loop", "Clamp", "Ping-pong"]
+      },
+      "act": {
+        "sifirla": "Reset"
+      }
     }
   },
   "export": {
@@ -1675,7 +1918,7 @@
     "scenes_desc": "Ready projects to open, explore and change. Tap one to load it right away (you can undo).",
     "all_scenes": "All scenes ({n})",
     "tuts": "Tutorials",
-    "tuts_desc": "Step by step, inside the app. No videos: each tutorial is a few lines of code, so it opens instantly, works in every language and offline.",
+    "tuts_desc": "Step by step, inside the app. No videos: each tutorial is a few lines of code, so it opens instantly, works in every language and offline. Use ▶ Autoplay to watch it like a video.",
     "progress": "{n}/{total} completed",
     "start": "Start the tutorials",
     "continue": "Continue: {name}",
@@ -1701,7 +1944,8 @@
           "Some steps wait for you to do something; the line below then blinks. Press the <b>play / pause</b> button in the frame. When you do, the card moves on by itself.",
           "If you get stuck, press <b>Show me</b>: a pointer goes there and does it for you. Press the button once more or try Show me.",
           "<b>Back</b> returns to the previous step, <b>Skip</b> moves on without waiting, <b>×</b> closes the tutorial. If a tutorial builds a new scene, your project is kept and you are offered to restore it at the end.",
-          "All tutorials and ready-made scenes live in the <b>Learn</b> menu; finished ones are ticked. Next up: <b>Your first scene</b>."
+          "The <b>▶</b> button at the top of the card is <b>autoplay</b>: the tutorial shows and performs every step itself, like watching a video. Stop it anytime and continue on your own.",
+          "All tutorials and ready-made scenes live in the <b>Learn</b> menu; finished ones are ticked. After the basics, <b>Build a project</b> creates complex scenes from scratch. Next up: <b>Your first scene</b>."
         ]
       },
       "ilk": {
@@ -1768,7 +2012,7 @@
           "The <b>Audio</b> module listens to the microphone or a music file you choose. Pick the source (for a file, open one in the Audio file field) and press <b>Start</b>. The microphone asks for permission.",
           "<b>Spectrum</b> listens only to the Audio module connected to its input; without one it stays empty. Connect Audio's ▶ output to Spectrum's input.",
           "Now link the sound to a setting: select <b>Shape</b>, press the wave button on Size and pick <b>Frequency</b>. Frequency turns a range such as bass, mids or highs into a 0–1 number.",
-          "In the Frequency module try <b>Band</b> and <b>Output</b> (continuous level or beat pulse). Beat is ideal for jumps locked to the kick drum.",
+          "In the Frequency module set <b>Output</b> to <b>Beat</b>: the shape jumps on every bass hit. <b>Band</b> chooses which range it listens to.",
           "Recording and <b>frame-by-frame export</b> process the sound locked to frames, so reactions are identical in the final video."
         ]
       },
@@ -1804,7 +2048,170 @@
           "In frame mode you can pick <b>1440p and 4K</b> and 24–60 fps. Duration and estimated size are shown below.",
           "Open the frames as an image sequence in your editing software and put the WAV under it. You finished all tutorials, congratulations!"
         ]
+      },
+      "p_fisek": {
+        "title": "Fireworks show",
+        "desc": "Bursting particles with trails that explode a second time",
+        "steps": [
+          "A Particles module is ready. In the Emitter group set <b>Birth</b> to <b>Bursts</b>: particles now shoot out in groups at intervals.",
+          "In the Motion group raise <b>Speed</b> (2–3): let the bursts spread wider.",
+          "In the Physics group pull <b>Gravity</b> below zero: sparks arc and fall.",
+          "Raise <b>Air drag</b>: speed dies quickly and the sparks open up and hang like real fireworks.",
+          "In the Particle group set <b>Color</b> to <b>Random from palette</b>: each spark takes a palette color.",
+          "In the Trails group turn on <b>Leave trails</b>: every spark leaves a tapering tail.",
+          "In the Sub-emitter group set <b>Sub-particles</b> to <b>Burst on death</b>: every fading spark sets off a second burst.",
+          "With Particles selected, add <b>Glow</b> with the <b>+</b> on the right: bright points shine.",
+          "Add <b>Feedback</b> after Glow: previous frames pile up and leave smoke trails in the sky.",
+          "In Feedback lower <b>Persistence</b> to about 0.8: trails stay short and the scene stays crisp.",
+          "The show is ready! Play with burst count, interval and sub-particle count. The ready-made <b>Fireworks Show</b> scene was built the same way."
+        ]
+      },
+      "p_kinetik": {
+        "title": "Kinetic typography",
+        "desc": "Text that gathers letter by letter, leaves trails and waves",
+        "steps": [
+          "A Text module is ready. Change the <b>Text</b> in the panel: type your own word.",
+          "In the Animation group set <b>Animation</b> to <b>Scatter in</b>: letters gather from scattered positions.",
+          "Set <b>Order</b> to <b>Random</b>: letters arrive in a shuffled order.",
+          "In the Look group set <b>Fill</b> to <b>Across letters</b>: two colors blend from letter to letter.",
+          "With Text selected, add <b>Feedback</b> with the <b>+</b> on the right: moving letters leave trails.",
+          "In Feedback raise <b>Zoom</b> a little: trails flow outward from the center and add depth.",
+          "Add <b>Glow</b> after it: let the trails shine.",
+          "Now a number source: add an <b>LFO</b> with <b>+ Module</b>.",
+          "Drop the LFO's ▶ output onto Text and pick <b>Wave</b>: the letters ripple as if breathing.",
+          "Final touch: add <b>Cinematic</b> after Glow: vignette, grain and letterbox.",
+          "Kinetic typography done. Play with the animation and order options and Feedback's Persistence for very different results."
+        ]
+      },
+      "p_galaksi": {
+        "title": "3D galaxy",
+        "desc": "A spinning, rippling point cloud with a breathing camera",
+        "steps": [
+          "A Point Cloud module is ready: thousands of points in 3D space. Set <b>Form</b> to <b>Galaxy</b>.",
+          "In the Rendering group set <b>Color</b> to <b>Palette</b>.",
+          "Raise <b>Spin speed</b>: the galaxy turns around its axis.",
+          "In the Fields group raise <b>Fractal amount</b>: points ripple like a gas cloud.",
+          "In the Camera group raise <b>Camera height</b>: look at the galaxy from above at an angle.",
+          "Add an <b>LFO</b> with <b>+ Module</b>.",
+          "Link the LFO to the Point Cloud's <b>Camera distance</b>: the camera slowly moves in and out.",
+          "Add <b>Glow</b> after the Point Cloud.",
+          "Add <b>Lens</b> after it: edge distortion and color fringing, like a real lens.",
+          "Your galaxy is ready! Set Form to Spiral or Torus to try the same chain with other shapes."
+        ]
+      },
+      "p_yazidan": {
+        "title": "Particles from text",
+        "desc": "Particles born from letters that scatter and re-form the text",
+        "steps": [
+          "A Text and a Particles module are ready. Connect Text's ● output to the first Particles input (<b>Emitter image</b>).",
+          "In Particles set <b>Emitter</b> to <b>Image</b>: particles are born from the letters.",
+          "Set <b>Color</b> to <b>From image</b>: each particle takes the color where it was born.",
+          "In the Physics group raise <b>Turbulence</b>: particles swirl like smoke.",
+          "Also connect Text to the third Particles input (<b>Target shape</b>): particles can be pulled back to this shape.",
+          "In the Form to shape group raise <b>Pull strength</b>: scattered particles form the text again.",
+          "Add an <b>LFO</b> with <b>+ Module</b>.",
+          "Link the LFO to Particles' <b>Pull strength</b>: the text scatters and gathers in turns.",
+          "Add <b>Glow</b> after Particles.",
+          "The text scatters and re-forms! Change the text; the particles follow the new shape right away."
+        ]
+      },
+      "p_muzik": {
+        "title": "Music visualizer",
+        "desc": "Particles bursting on the bass, colors shifting with the music",
+        "steps": [
+          "Let's build a music visualizer. In the <b>Audio</b> module pick the source and press <b>Start</b> (microphone or a music file).",
+          "Add a <b>Frequency</b> module with <b>+ Module</b>.",
+          "Connect Audio's ▶ output to Frequency's input: Frequency listens only to the connected audio.",
+          "In Frequency set <b>Output</b> to <b>Beat</b>: it jumps to 1 on every bass hit and fades.",
+          "Link Frequency to Particles' <b>Rate (/s)</b>: particle birth bursts on every beat.",
+          "Add <b>Feedback</b> after Particles: beats leave trails.",
+          "Add <b>Color Map</b> after it: brightness is mapped to a color palette.",
+          "Link Frequency to Color Map's <b>Offset</b> too: the palette shifts on every beat and colors change with the music.",
+          "Add <b>Glow</b> at the end.",
+          "The visualizer is ready! Set the Band to Highs for a version that reacts to cymbals."
+        ]
+      },
+      "p_vj": {
+        "title": "Live VJ set",
+        "desc": "Crossfade two scenes, pulse on the beat, speed up with a key",
+        "steps": [
+          "Live VJ set: two sources (Raymarch Scene and Fractal) meet in a <b>Blend</b> module, which mixes them by its Amount.",
+          "Add a <b>Slider</b> with <b>+ Module</b>: a number you move by hand.",
+          "Link the Slider to Blend's <b>Amount</b>: the slider now crossfades between the two scenes.",
+          "Add <b>Kaleidoscope</b> after Blend.",
+          "Add a <b>Beat</b> module with <b>+ Module</b>: it makes pulses locked to the BPM. Tap along with the music to catch the tempo.",
+          "Link Beat to the Kaleidoscope's <b>Zoom</b>: the image pulses on every beat.",
+          "Add a <b>Keyboard</b> module with <b>+ Module</b> (default key: 1).",
+          "Link Keyboard to the Raymarch Scene's <b>Flight speed</b>: holding 1 speeds up the tunnel.",
+          "Add <b>RGB / Glitch</b> after the Kaleidoscope.",
+          "The set is ready! Go <b>fullscreen</b> or send it to a second screen and play live with the slider, the key and the beat."
+        ]
+      },
+      "renk": {
+        "title": "Color grading",
+        "desc": "Film color with levels, color wheels and a film look",
+        "steps": [
+          "Select Fractal and add <b>Levels</b> with the <b>+</b> behind it. Color modules have their own <b>Color</b> tab in the picker.",
+          "Raise <b>Input black</b> a little: dark tones drop to full black and the image gets more contrast.",
+          "Change <b>Gamma</b>: midtones get brighter or darker while black and white stay put.",
+          "Add <b>Color Wheels</b> after Levels: it tints shadows, midtones and highlights separately.",
+          "Raise <b>Shadow amount</b>: shadows shift toward the chosen color (blue by default). You can pick another color in the swatch.",
+          "Finally add <b>LUT / Film Look</b>.",
+          "Set <b>Look</b> to <b>Golden hour</b>. The last option, <b>Loaded .cube</b>, lets you load your own color table from a file.",
+          "Your film grade is ready. Order matters: fix the range with levels first, then add color, then apply the look."
+        ]
+      },
+      "malzeme": {
+        "title": "Material and light",
+        "desc": "Turn text into a chrome, gold or iridescent surface",
+        "steps": [
+          "Select Text and add <b>Material</b> with the <b>+</b> behind it. Material modules are in the <b>Material</b> tab of the picker.",
+          "Set <b>Material</b> to <b>Gold</b>. There is also chrome, copper, ceramic, jade, velvet and clay.",
+          "Increase <b>Bevel</b>: letter edges rise over a wider slope and light slides along them.",
+          "Increase <b>Light orbit</b>: the light circles the letters and the surface comes alive.",
+          "Now set <b>Material</b> to <b>Iridescent</b>: soap-bubble colors.",
+          "Look at the preview. In 3D scenes the same materials are in <b>Render</b> under Shading → Material."
+        ]
+      },
+      "p_krom": {
+        "title": "Chrome logo",
+        "desc": "A shiny logo with a normal map, material, prism and tone mapping",
+        "steps": [
+          "Let's build a chrome logo. Add <b>Material</b> after Text (default: Chrome).",
+          "Increase <b>Bevel</b>: edges look rounder.",
+          "Use <b>+ Module</b> to place a <b>Normal Map</b> on an empty spot: it makes surface slopes from brightness.",
+          "Connect Text's output to Normal Map's input. One output can feed several modules.",
+          "Increase <b>Spread</b>: slopes soften and the letters look like puffy relief.",
+          "Connect Normal Map to Material's <b>second input</b> (Height / normal).",
+          "In Material, turn on <b>Second input is a normal map</b>: the surface is now lit from this map.",
+          "Add <b>Prism</b> after Material: rainbow-like color splitting at the edges.",
+          "Add <b>Glow</b> after Prism: the chrome highlights bloom.",
+          "Add <b>Exposure</b> after Glow.",
+          "Set <b>Tone mapping</b> to <b>Filmic</b>: very bright areas roll off softly to white instead of clipping.",
+          "Your chrome logo is ready! Change the text or switch Material to Gold for other versions."
+        ]
+      },
+      "p_anahtar": {
+        "title": "Switch scenes on the beat",
+        "desc": "Use Switch, Beat and Accumulate to change scenes on the beat",
+        "steps": [
+          "Three scenes (Raymarch Scene, Fractal, Noise) feed a <b>Switch</b> module. Switch picks one of them.",
+          "Move <b>Select</b>: 0 is the first scene, 1 the second, 2 the third; values in between blend.",
+          "Use <b>+ Module</b> to add a <b>Beat</b>: it makes pulses locked to a BPM.",
+          "Add an <b>Accumulate</b>: it adds up the incoming number over time.",
+          "Connect Beat's output to Accumulate's input: the total grows a little on every beat.",
+          "Connect Accumulate to Switch's <b>Select</b> setting: the scenes change in turn with the beat.",
+          "Increase <b>Transition softness</b>: scenes flow into each other instead of cutting.",
+          "Add <b>Gradient Map</b> after Switch: all three scenes share one color palette.",
+          "Set <b>Color count</b> to <b>4 colors</b>.",
+          "Finally add <b>LUT / Film Look</b>.",
+          "Your set is ready! Match Beat's tempo to the music; Accumulate's speed sets how often scenes change."
+        ]
       }
-    }
+    },
+    "auto": "Autoplay",
+    "steps_n": "{n} steps",
+    "level_temel": "Basics",
+    "level_proje": "Build a project: complex scenes"
   }
 }

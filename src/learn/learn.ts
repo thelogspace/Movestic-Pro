@@ -5,7 +5,10 @@ import { THUMBS } from '../templates/thumbs';
 import { TEMPLATES, loadTemplate } from '../templates/templates';
 import { openGallery } from '../templates/gallery';
 import { TPL_CATS, type TplCat } from '../templates/build';
-import { FEATURED, TUTORIALS } from './tutorials';
+import { FEATURED, TUTORIALS, type TutApi, type Tutorial } from './tutorials';
+
+/** Adım sayısını saymak için uygulamaya dokunmayan API (adımlar yalnızca kurulur, çalıştırılmaz). */
+const NOOP = new Proxy({} as TutApi, { get: () => () => null });
 import { finishedSet, initTutor, setLearnReturn, startTutorial } from './tutor';
 
 /**
@@ -41,10 +44,18 @@ function render(): void {
   const count = TEMPLATES.length - 1;
   const nDone = TUTORIALS.filter((x) => done.has(x.key)).length;
   const nextTut = TUTORIALS.find((x) => !done.has(x.key)) ?? TUTORIALS[0];
-  const list = TUTORIALS.map((x, i) => {
+  const item = (x: Tutorial, i: number) => {
     const ok = done.has(x.key);
-    return `<li><button type="button" data-tut="${x.key}" class="${ok ? 'ok' : ''}"><span class="n">${ok ? IC.check : i + 1}</span><span class="tx"><b>${esc(t(`learn.tut.${x.key}.title`))}</b><small>${esc(t(`learn.tut.${x.key}.desc`))}</small></span></button></li>`;
-  }).join('');
+    const n = x.steps(NOOP).length;
+    return `<li><button type="button" data-tut="${x.key}" class="${ok ? 'ok' : ''}"><span class="n">${ok ? IC.check : i + 1}</span><span class="tx"><b>${esc(t(`learn.tut.${x.key}.title`))}</b><small>${esc(t(`learn.tut.${x.key}.desc`))} · ${esc(t('learn.steps_n', { n }))}</small></span></button></li>`;
+  };
+  const list = (['temel', 'proje'] as const)
+    .map((lv) => {
+      const xs = TUTORIALS.map((x, i) => [x, i] as const).filter(([x]) => x.level === lv);
+      const d = xs.filter(([x]) => done.has(x.key)).length;
+      return `<li class="lrnsec"><b>${esc(t(`learn.level_${lv}`))}</b><small>${d}/${xs.length}</small></li>${xs.map(([x, i]) => item(x, i)).join('')}`;
+    })
+    .join('');
   $('#learn .lrncols').innerHTML =
     `<section class="lrncard"><div class="lrnhero lrngrid">${feat}</div><div class="lrnbody"><h3>${esc(t('learn.scenes'))}</h3><p>${esc(
       t('learn.scenes_desc'),

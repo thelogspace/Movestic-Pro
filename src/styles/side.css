@@ -549,6 +549,13 @@ details.pg > summary small {
   body.tall #panel {
     max-height: 82vh;
   }
+  /* bildirim alt sayfanın üstünde dursun, ayarları örtmesin */
+  body.sheet #toast {
+    bottom: calc(min(46vh, var(--sheet-h, 46vh)) + 12px);
+  }
+  body.sheet.tall #toast {
+    bottom: calc(min(82vh, var(--sheet-h, 82vh)) + 12px);
+  }
   body.sheet .fabs,
   body.sheet #tips {
     display: none;
@@ -598,4 +605,39 @@ body.fs #vw {
 }
 body.fs #vw .opt {
   display: inline-grid !important;
+}
+
+/* Yatay telefon: ayar sayfası sağdan açılır, düğüm alanı ve önizleme solda kalır (JS: sideSheet()). */
+@media (max-width: 899px) and (orientation: landscape) and (max-height: 560px) {
+  #panel {
+    left: auto;
+    top: 0;
+    width: min(380px, 52vw);
+    max-height: none;
+    border-top: 0;
+    border-left: 1px solid var(--line);
+    border-radius: 18px 0 0 18px;
+    box-shadow: -12px 0 36px #000b;
+    transform: translateX(105%);
+    z-index: 25; /* üst çubuğun (30) altında: menü düğmeleri örtülmez */
+    padding-top: calc(60px + env(safe-area-inset-top));
+    padding-right: max(16px, env(safe-area-inset-right));
+  }
+  body.tall #panel {
+    max-height: none;
+  }
+  #panel .grab {
+    display: none;
+  }
+  body.sheet #vw {
+    right: calc(min(380px, 52vw) + 10px);
+  }
+  body.sheet #vw.big {
+    width: calc(100% - min(380px, 52vw) - 20px);
+  }
+  body.sheet #toast,
+  body.sheet.tall #toast {
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    left: calc((100% - min(380px, 52vw)) / 2);
+  }
 }

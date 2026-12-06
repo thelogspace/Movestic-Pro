@@ -16,3 +16,7 @@ export function must<T>(v: T | null | undefined, what: string): T {
 
 export const COARSE = typeof matchMedia === 'function' && matchMedia('(pointer:coarse)').matches;
 export const isMobile = (): boolean => innerWidth < 900;
+/** Yatay telefon: ayar sayfası alttan değil sağdan açılır (CSS'teki medya sorgusuyla aynı koşul). */
+export const sideSheet = (): boolean => isMobile() && innerWidth > innerHeight && innerHeight <= 560;
+/** Sağdan açılan sayfanın genişliği (CSS: min(380px, 52vw)). */
+export const sideSheetW = (): number => Math.min(380, innerWidth * 0.52);

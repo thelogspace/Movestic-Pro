@@ -4,7 +4,7 @@ import { B, IMG, N, S } from '../../graph/params';
 /** Kabartma: parlaklığı yükseklik sayıp yüzey normali çıkarır; gri kabartma ya da ışıklı metal görünüm. */
 export const emboss: NodeDef = {
   key: 'kabartma',
-  cat: 'fx',
+  cat: 'mat',
   ab: 'Kb',
   isNew: true,
   ins: IMG,

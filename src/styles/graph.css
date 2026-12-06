@@ -377,6 +377,8 @@ body.conn .pin span {
   bottom: calc(16px + env(safe-area-inset-bottom));
   z-index: 9;
   width: min(340px, calc(100% - 32px));
+  max-height: calc(100% - 84px); /* üst çubuğun altına girmesin (yatay telefon) */
+  overflow: auto;
   background: var(--bg2);
   border: 1px solid var(--line);
   border-radius: 14px;

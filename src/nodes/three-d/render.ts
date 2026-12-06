@@ -1,4 +1,5 @@
-import type { Geo, NodeDef } from '../../core/types';
+import type { Geo, NodeDef, Params } from '../../core/types';
+import { MAT_COUNT } from '../../shared/materials';
 import { DEG, rgb } from '../../core/math';
 import { IDX, RT, S as STATE } from '../../core/state';
 import { B, C, I, N, S } from '../../graph/params';
@@ -6,6 +7,8 @@ import { P, inTex, sel, tgt } from '../../graph/evaluate';
 import { renderScene } from './scene-renderer';
 
 const GEOS: Geo[] = [];
+const pbr = (p: Params) => Number(p.gol) === 5;
+const matc = (p: Params) => Number(p.gol) === 6;
 
 export const render: NodeDef = {
   key: 'render',
@@ -14,7 +17,11 @@ export const render: NodeDef = {
   ins: [I('geo'), I('geo'), I('geo'), I('img')],
   out: 'img',
   ps: [
-    S('gol', 5),
+    S('gol', 7),
+    N('metal', 0, 1, 0.6, 0.01, pbr),
+    N('purus', 0.02, 1, 0.3, 0.01, pbr),
+    N('cevre', 0, 2, 1, 0.01, pbr),
+    S('mal', MAT_COUNT, 0, matc),
     N('mes', 1, 30, 5.5, 0.1),
     N('yor', -90, 90, 12, 1),
     N('aci', -180, 180, 0, 1),
@@ -55,6 +62,10 @@ export const render: NodeDef = {
         fog: P(n, 'sis'),
         la: P(n, 'isik') * DEG,
         tex: inTex(n, 3),
+        metal: P(n, 'metal'),
+        rough: P(n, 'purus'),
+        env: P(n, 'cevre'),
+        mat: sel(n, 'mal'),
       },
     );
     rt.out = tg.tex;

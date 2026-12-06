@@ -26,6 +26,14 @@ const pdef = (n: GraphNode, k: string): ParamDef | undefined => defOf(n.type).ps
 /** kapalı gruplar (oturum boyunca): tip|grup */
 const CLOSED = new Map<string, boolean>();
 
+/** Mobil alt sayfanın gerçek yüksekliği CSS'e (--sheet-h): bildirim onun hemen üstünde durur. */
+let sheetRO: ResizeObserver | null = null;
+function watchSheet(): void {
+  if (sheetRO || typeof ResizeObserver === 'undefined') return;
+  sheetRO = new ResizeObserver(() => document.body.style.setProperty('--sheet-h', panel().offsetHeight + 'px'));
+  sheetRO.observe(panel());
+}
+
 export function select(id: string | null, quiet = false): void {
   const prev = S.sel;
   S.sel = id && IDX.byId.has(id) ? id : null;
@@ -33,6 +41,7 @@ export function select(id: string | null, quiet = false): void {
   if (prev !== S.sel) drawWires(); // seçili modülün kabloları akış yönünde hareket eder
   if (prev !== S.sel || quiet || !panel().innerHTML) renderPanel();
   if (isMobile()) {
+    watchSheet();
     document.body.classList.toggle('sheet', !!S.sel);
     if (!S.sel) document.body.classList.remove('tall');
     if (S.sel && !quiet) ensureVisible(IDX.byId.get(S.sel));

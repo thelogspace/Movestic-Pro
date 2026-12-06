@@ -59,6 +59,21 @@ import { mathNode } from '../nodes/numbers/math-op';
 import { timeRamp } from '../nodes/numbers/time-ramp';
 import { audioLevel } from '../nodes/numbers/audio-level';
 import { freqBand } from '../nodes/numbers/freq-band';
+import { levels } from '../nodes/color/levels';
+import { colorWheels } from '../nodes/color/color-wheels';
+import { selectiveColor } from '../nodes/color/selective-color';
+import { gradientMap } from '../nodes/color/gradient-map';
+import { exposure } from '../nodes/color/exposure';
+import { lut } from '../nodes/color/lut';
+import { normalMap } from '../nodes/material/normal-map';
+import { light2d } from '../nodes/material/light';
+import { material } from '../nodes/material/material';
+import { iridescent } from '../nodes/material/iridescent';
+import { prism } from '../nodes/material/prism';
+import { glass } from '../nodes/material/glass';
+import { switchNode } from '../nodes/effects/switch';
+import { chromaKey } from '../nodes/effects/chroma-key';
+import { accumulate } from '../nodes/numbers/accumulate';
 import { output } from '../nodes/output/output';
 
 const ALL: NodeDef[] = [
@@ -78,6 +93,19 @@ const ALL: NodeDef[] = [
   pointCloud,
   colorAdjust,
   colorMap,
+  levels,
+  colorWheels,
+  selectiveColor,
+  gradientMap,
+  exposure,
+  lut,
+  chromaKey,
+  normalMap,
+  light2d,
+  material,
+  iridescent,
+  prism,
+  glass,
   blur,
   transform,
   kaleidoscope,
@@ -103,6 +131,7 @@ const ALL: NodeDef[] = [
   matte,
   emboss,
   mirrorTile,
+  switchNode,
   geometry,
   render,
   lfo,
@@ -112,6 +141,7 @@ const ALL: NodeDef[] = [
   timeRamp,
   audioLevel,
   freqBand,
+  accumulate,
   trigger,
   smooth,
   beat,

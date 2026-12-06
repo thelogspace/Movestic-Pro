@@ -98,6 +98,13 @@
 }
 .tile b {
   font-size: 15px;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tile:has(i.new) b {
+  padding-right: 34px; /* "Yeni" etiketinin altına girmesin */
 }
 .tile small {
   color: var(--mut);
@@ -179,6 +186,7 @@
 }
 #toast {
   position: fixed;
+  transition: bottom 0.22s ease;
   left: 50%;
   bottom: calc(86px + env(safe-area-inset-bottom));
   transform: translateX(-50%);

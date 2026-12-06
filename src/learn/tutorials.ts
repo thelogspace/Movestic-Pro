@@ -10,9 +10,13 @@ export interface TutApi {
   fresh(nodes: TNode[], wires: TWire[]): void;
   /** Türdeki ilk modülün kutusu ya da içindeki bir öğe. */
   el(type: string, sub?: string): Element | null;
+  q(sel: string): Element | null;
+  /** Seçici görünür bir öğe bulursa onu, yoksa null. */
+  vis(sel: string): Element | null;
   has(type: string): boolean;
-  /** a türünden b türüne kablo (k: ayar anahtarı; verilmezse görüntü girişleri). */
-  wired(a: string, b: string, k?: string): boolean;
+  count(type: string): number;
+  /** a türünden b türüne kablo: k sayıysa o giriş, metinse o ayar, '*' herhangi biri, verilmezse herhangi bir giriş. */
+  wired(a: string, b: string, k?: string | number): boolean;
   /** b türünün k ayarına herhangi bir şey bağlı mı. */
   linked(b: string, k: string): boolean;
   /** Modül ekler: after verilirse onun arkasına zincirler, yoksa boş yere koyar. */
@@ -22,6 +26,8 @@ export interface TutApi {
   link(a: string, b: string, slot: number | string, lo?: number, hi?: number): void;
   select(type: string | null): void;
   selected(): string | null;
+  /** Ayar türü: 'num' | 'sel' | 'bool' | 'col' | 'text'…; bilinmiyorsa null. */
+  kind(type: string, k: string): string | null;
   setP(type: string, k: string, v: number | string): void;
   p(type: string, k: string): unknown;
   picker(after?: string): void;
@@ -37,7 +43,7 @@ export interface TutApi {
 }
 
 export interface Step {
-  /** Parlayan çerçevenin gösterdiği yer: seçici ya da öğe bulan işlev. Yoksa kart ortada durur. */
+  /** Parlayan çerçevenin gösterdiği yer: seçici ya da öğe bulan işlev. Yoksa kart köşede durur. */
   at?: string | (() => Element | null | undefined);
   /** Adım açılınca bir kez çalışır. */
   enter?: () => void;
@@ -47,52 +53,121 @@ export interface Step {
   show?: () => void;
 }
 
+export type Level = 'temel' | 'proje';
+
 export interface Tutorial {
   key: string;
+  level: Level;
   /** Kullandığı modül türleri (testte kayıt defteriyle karşılaştırılır). */
   uses: string[];
   steps: (a: TutApi) => Step[];
 }
 
-const OUT: TNode = ['o', 'cikis', 520, 60, {}];
+/* ---------- adım kalıpları ---------- */
 
-export const TUTORIALS: Tutorial[] = [
+/** Modül ekle: önce + düğmesini (ya da zincir +'sını), seçici açılınca doğru kutucuğu gösterir. */
+export function addStep(a: TutApi, type: string, after?: string): Step {
+  let c0 = 0;
+  return {
+    at: () =>
+      a.pickerOpen()
+        ? a.q(`#pkgrid [data-type="${type}"]`)
+        : after
+          ? (a.el(after, '.chain') ?? a.el(after))
+          : (a.vis('#fab') ?? a.q('#bTpl')),
+    enter: () => {
+      c0 = a.count(type);
+      if (after) a.select(after);
+    },
+    done: () => a.count(type) > c0,
+    show: () => a.add(type, after),
+  };
+}
+
+/**
+ * Ayarı değiştir: seçenek / aç-kapa ayarlarında tam değeri, kaydırıcılarda herhangi bir değişikliği bekler.
+ * Ayar kapalı bir grubun içindeyse motor grubun başlığını gösterir.
+ */
+export function setStep(a: TutApi, type: string, k: string, v: number | string): Step {
+  let v0: unknown;
+  const exact = () => {
+    const kd = a.kind(type, k);
+    return kd === 'sel' || kd === 'bool';
+  };
+  return {
+    at: () => (a.selected() === type ? a.q(`#panel .row[data-k="${k}"]`) : a.el(type)),
+    enter: () => {
+      a.select(type);
+      v0 = a.p(type, k);
+    },
+    done: () => (exact() ? Number(a.p(type, k)) === Number(v) : a.p(type, k) !== v0),
+    show: () => a.setP(type, k, v),
+  };
+}
+
+/** Bağla: kaynağın çıkışını gösterir. slot sayıysa görüntü / sayı girişi, metinse ayar (lo..hi aralığıyla). */
+export function linkStep(a: TutApi, src: string, dst: string, slot: number | string, lo?: number, hi?: number): Step {
+  return {
+    at: () => a.el(src, '.pout') ?? a.el(src),
+    done: () => a.wired(src, dst, slot),
+    show: () => a.link(src, dst, slot, lo, hi),
+  };
+}
+
+/** Adımdan önce eğitim sahnesini kurar (adımın kendi hazırlığı da çalışır). */
+export function withScene(scene: () => void, s: Step): Step {
+  return {
+    ...s,
+    enter: () => {
+      scene();
+      s.enter?.();
+    },
+  };
+}
+
+/** Sadece göster: açıklama adımı. */
+const look = (at?: Step['at']): Step => ({ at });
+
+const OUT: TNode = ['o', 'cikis', 560, 60, {}];
+
+/* ---------- temel eğitimler ---------- */
+const BASIC: Tutorial[] = [
   {
     key: 'nasil',
+    level: 'temel',
     uses: [],
     steps: (a) => {
       let p0 = false;
       return [
-        {},
+        look(),
         { at: '#bPlay', enter: () => (p0 = a.playing()), done: () => a.playing() !== p0, show: a.togglePlay },
         { at: '#bPlay', done: () => a.playing() === p0, show: a.togglePlay },
-        { at: '#tut .tutb' },
-        { at: '#bTpl' },
+        look('#tut .tutb'),
+        look('#tut [data-act="auto"]'),
+        look('#bTpl'),
       ];
     },
   },
   {
     key: 'ilk',
+    level: 'temel',
     uses: ['cikis', 'gurultu'],
     steps: (a) => [
       {
-        at: '#fab',
+        at: () => a.vis('#fab'),
         enter: () => a.fresh([OUT], []),
         done: () => a.pickerOpen() || a.has('gurultu'),
         show: () => a.picker(),
       },
       { at: '#pkgrid [data-type="gurultu"]', done: () => a.has('gurultu'), show: () => a.add('gurultu') },
-      {
-        at: () => a.el('gurultu', '.pout'),
-        done: () => a.wired('gurultu', 'cikis'),
-        show: () => a.link('gurultu', 'cikis', 0),
-      },
-      { at: '#vw' },
-      { at: () => a.el('cikis') },
+      linkStep(a, 'gurultu', 'cikis', 0),
+      look('#vw'),
+      look(() => a.el('cikis')),
     ],
   },
   {
     key: 'baglanti',
+    level: 'temel',
     uses: ['gurultu', 'renkharita', 'lfo', 'geometri', 'render', 'cikis'],
     steps: (a) => [
       {
@@ -101,10 +176,10 @@ export const TUTORIALS: Tutorial[] = [
           a.fresh(
             [
               ['gr', 'gurultu', 40, 60, {}],
-              ['rh', 'renkharita', 280, 60, { pal: 2 }],
+              ['rh', 'renkharita', 290, 60, { pal: 2 }],
               ['lf', 'lfo', 40, 300, { hiz: 0.15 }],
               ['ge', 'geometri', 40, 470, {}],
-              ['rn', 'render', 280, 470, {}],
+              ['rn', 'render', 290, 470, {}],
               OUT,
             ],
             [
@@ -114,95 +189,88 @@ export const TUTORIALS: Tutorial[] = [
             ],
           ),
       },
-      { at: () => a.el('geometri', '.pout') },
-      { at: () => a.el('lfo', '.pout') },
+      look(() => a.el('geometri', '.pout')),
+      look(() => a.el('lfo', '.pout')),
       {
-        at: () => a.el('lfo', '.pout'),
+        at: () => (a.popOpen() ? a.q('#pop') : a.el('lfo', '.pout')),
         done: () => a.wired('lfo', 'gurultu', '*'),
         show: () => a.link('lfo', 'gurultu', 'olc', 2, 9),
       },
-      { at: () => a.el('gurultu', '.pp') ?? a.el('gurultu') },
-      { at: '#wg' },
+      look(() => a.el('gurultu', '.pp') ?? a.el('gurultu')),
+      look('#wg'),
     ],
   },
   {
     key: 'ayar',
+    level: 'temel',
     uses: ['gurultu', 'cikis'],
     steps: (a) => [
       {
         at: () => a.el('gurultu'),
-        enter: () => a.fresh([['gr', 'gurultu', 200, 60, {}], OUT], [['gr', 'o', 0]]),
+        enter: () => {
+          a.fresh([['gr', 'gurultu', 220, 60, {}], OUT], [['gr', 'o', 0]]);
+          a.select(null);
+        },
         done: () => a.selected() === 'gurultu',
         show: () => a.select('gurultu'),
       },
-      {
-        at: '#panel .row[data-k="olc"]',
-        enter: () => a.select('gurultu'),
-        done: () => Number(a.p('gurultu', 'olc')) !== 4,
-        show: () => a.setP('gurultu', 'olc', 10),
-      },
-      {
-        at: '#panel .row[data-k="tip"]',
-        done: () => Number(a.p('gurultu', 'tip') ?? 0) !== 0,
-        show: () => a.setP('gurultu', 'tip', 2),
-      },
-      { at: '#panel .row[data-k="olc"] output' },
-      { at: '#panel [data-act="defaults"]' },
-      { at: '#panel [data-act="view"]' },
+      setStep(a, 'gurultu', 'olc', 10),
+      setStep(a, 'gurultu', 'tip', 2),
+      look('#panel .row[data-k="olc"] output'),
+      look('#panel [data-act="defaults"]'),
+      look('#panel [data-act="view"]'),
     ],
   },
   {
     key: 'canlandir',
+    level: 'temel',
     uses: ['sekil', 'lfo', 'cikis'],
     steps: (a) => [
       {
         at: '#panel .row[data-k="boy"] [data-act="link"]',
         enter: () => {
-          a.fresh([['sk', 'sekil', 200, 60, { sek: 2 }], OUT], [['sk', 'o', 0]]);
+          a.fresh([['sk', 'sekil', 220, 60, { sek: 2 }], OUT], [['sk', 'o', 0]]);
           a.select('sekil');
         },
         done: () => a.popOpen() || a.linked('sekil', 'boy'),
         show: () => a.click('#panel .row[data-k="boy"] [data-act="link"]'),
       },
       {
-        at: '#pop',
+        at: () => a.q('#pop') ?? a.q('#panel .row[data-k="boy"]'),
         done: () => a.linked('sekil', 'boy'),
         show: () => {
-          a.place('lfo', 0, 300);
+          if (!a.has('lfo')) a.place('lfo', 0, 300);
           a.link('lfo', 'sekil', 'boy', 0.2, 0.9);
-          a.select('sekil');
         },
       },
-      { at: '#panel .row[data-k="boy"] .lk2' },
-      { at: () => a.el('lfo') ?? a.el('sekil', '.pp') },
-      { at: '#vw' },
+      // LFO menüden eklenince seçim LFO'ya geçer: aralık satırı şeklin panelinde
+      { at: '#panel .row[data-k="boy"] .lk2', enter: () => a.select('sekil') },
+      { at: () => a.el('lfo') ?? a.el('sekil', '.pp'), enter: () => a.select('lfo') },
+      look('#vw'),
     ],
   },
   {
     key: 'zincir',
+    level: 'temel',
     uses: ['sekil', 'parlama', 'geribesleme', 'cikis'],
     steps: (a) => [
       {
-        at: () => a.el('sekil', '.chain'),
-        enter: () => {
-          a.fresh([['sk', 'sekil', 60, 60, { sek: 1, cizgi: 1, don: 20 }], OUT], [['sk', 'o', 0]]);
-          a.select('sekil');
-        },
+        ...withScene(
+          () => a.fresh([['sk', 'sekil', 60, 60, { sek: 1, cizgi: 1, don: 20 }], OUT], [['sk', 'o', 0]]),
+          addStep(a, 'parlama', 'sekil'),
+        ),
         done: () => a.pickerOpen() || a.has('parlama'),
         show: () => a.picker('sekil'),
       },
       { at: '#pkgrid [data-type="parlama"]', done: () => a.has('parlama'), show: () => a.add('parlama', 'sekil') },
-      {
-        at: () => a.el('parlama', '.chain') ?? a.el('parlama'),
-        done: () => a.has('geribesleme'),
-        show: () => a.add('geribesleme', 'parlama'),
-      },
-      { at: '#vw' },
-      { at: () => a.el('parlama') },
+      addStep(a, 'geribesleme', 'parlama'),
+      look('#vw'),
+      look(() => a.el('parlama')),
     ],
   },
   {
     key: 'ses',
+    level: 'temel',
     uses: ['ses', 'spektrum', 'sekil', 'karistir', 'frekans', 'cikis'],
     steps: (a) => [
       {
@@ -213,7 +281,7 @@ export const TUTORIALS: Tutorial[] = [
               ['ss', 'ses', 20, 330, {}],
               ['sk', 'sekil', 20, 60, { sek: 0, renk: '#ffd9a8' }],
               ['sp', 'spektrum', 260, 330, { mod: 2 }],
-              ['kr', 'karistir', 280, 60, { mod: 1, mik: 1 }],
+              ['kr', 'karistir', 300, 60, { mod: 1, mik: 1 }],
               OUT,
             ],
             [
@@ -233,62 +301,316 @@ export const TUTORIALS: Tutorial[] = [
         show: () => a.link('ses', 'spektrum', 0),
       },
       {
-        at: () => a.el('sekil'),
+        at: () =>
+          a.popOpen()
+            ? a.q('#pop')
+            : a.selected() === 'sekil'
+              ? a.q('#panel .row[data-k="boy"] [data-act="link"]')
+              : a.el('sekil'),
         done: () => a.linked('sekil', 'boy'),
         show: () => {
-          a.place('frekans', 20, 520);
-          a.setP('frekans', 'mod', 1);
+          if (!a.has('frekans')) a.place('frekans', 20, 540);
           a.link('ses', 'frekans', 0);
           a.link('frekans', 'sekil', 'boy', 0.25, 0.75);
         },
       },
-      { at: () => a.el('frekans') ?? a.el('ses') },
-      { at: '#bExport' },
+      setStep(a, 'frekans', 'mod', 1),
+      look('#bExport'),
     ],
   },
   {
     key: 'parcacik',
+    level: 'temel',
     uses: ['parcacik', 'cikis'],
     steps: (a) => [
       {
         at: () => a.el('parcacik'),
         enter: () => {
-          a.fresh([['pc', 'parcacik', 200, 60, {}], OUT], [['pc', 'o', 0]]);
+          a.fresh([['pc', 'parcacik', 220, 60, {}], OUT], [['pc', 'o', 0]]);
           a.select('parcacik');
         },
       },
-      {
-        at: '#panel details[data-g="iz"]',
-        enter: () => a.select('parcacik'),
-        done: () => Number(a.p('parcacik', 'iz')) === 1,
-        show: () => a.setP('parcacik', 'iz', 1),
-      },
-      {
-        at: '#panel details[data-g="alt"]',
-        done: () => Number(a.p('parcacik', 'altmod')) === 2,
-        show: () => a.setP('parcacik', 'altmod', 2),
-      },
-      { at: '#vw' },
-      { at: '#bTpl' },
+      setStep(a, 'parcacik', 'iz', 1),
+      setStep(a, 'parcacik', 'altmod', 2),
+      look('#vw'),
+      look('#bTpl'),
+    ],
+  },
+  {
+    key: 'renk',
+    level: 'temel',
+    uses: ['fraktal', 'seviye', 'renkteker', 'lut', 'cikis'],
+    steps: (a) => [
+      withScene(
+        () => a.fresh([['fr', 'fraktal', 60, 60, { hiz: 0.3 }], OUT], [['fr', 'o', 0]]),
+        addStep(a, 'seviye', 'fraktal'),
+      ),
+      setStep(a, 'seviye', 'gsiyah', 0.18),
+      setStep(a, 'seviye', 'gam', 1.3),
+      addStep(a, 'renkteker', 'seviye'),
+      setStep(a, 'renkteker', 'golgeg', 0.6),
+      addStep(a, 'lut', 'renkteker'),
+      setStep(a, 'lut', 'gorunum', 6),
+      look('#vw'),
+    ],
+  },
+  {
+    key: 'malzeme',
+    level: 'temel',
+    uses: ['yazi', 'malzeme', 'cikis'],
+    steps: (a) => [
+      withScene(
+        () => a.fresh([['yz', 'yazi', 60, 60, { yazi: 'ilmek' }], OUT], [['yz', 'o', 0]]),
+        addStep(a, 'malzeme', 'yazi'),
+      ),
+      setStep(a, 'malzeme', 'mal', 1),
+      setStep(a, 'malzeme', 'pah', 12),
+      setStep(a, 'malzeme', 'hiz', 0.5),
+      setStep(a, 'malzeme', 'mal', 6),
+      look('#vw'),
     ],
   },
   {
     key: 'canli',
+    level: 'temel',
     uses: ['klavye', 'midi', 'ritim'],
-    steps: () => [{ at: '#vFs' }, { at: '#vOut' }, { at: '#vRec' }, { at: '#fab' }, { at: '#tcode' }],
+    steps: (a) => [
+      look('#vFs'),
+      look(() => a.vis('#vOut') ?? a.q('#bMenu')),
+      look(() => a.vis('#vRec') ?? a.vis('#bExport')),
+      look(() => a.vis('#fab') ?? a.q('#bMenu')),
+      look(() => a.vis('#tcode') ?? a.q('#bPlay')),
+    ],
   },
   {
     key: 'kaydet',
+    level: 'temel',
     uses: [],
     steps: (a) => [
-      { at: '#bMenu' },
+      look('#bMenu'),
       { at: '#bExport', done: a.exportOpen, show: a.openExport },
-      { at: '#exp [data-k="mode"]' },
-      { at: '#exp [data-k="q"]' },
-      { at: '#exp .expbody' },
+      look('#exp [data-k="mode"]'),
+      look('#exp [data-k="q"]'),
+      look('#exp .expbody'),
     ],
   },
 ];
+
+/* ---------- proje eğitimleri: sıfırdan karmaşık sahne kurar ---------- */
+const PROJECT: Tutorial[] = [
+  {
+    key: 'p_fisek',
+    level: 'proje',
+    uses: ['parcacik', 'parlama', 'geribesleme', 'cikis'],
+    steps: (a) => [
+      withScene(
+        () => a.fresh([['pc', 'parcacik', 60, 60, { hiz: 0.6 }], OUT], [['pc', 'o', 0]]),
+        setStep(a, 'parcacik', 'emit', 1),
+      ),
+      setStep(a, 'parcacik', 'hiz', 2.4),
+      setStep(a, 'parcacik', 'yercek', -0.7),
+      setStep(a, 'parcacik', 'surt', 1.2),
+      setStep(a, 'parcacik', 'renkmod', 3),
+      setStep(a, 'parcacik', 'iz', 1),
+      setStep(a, 'parcacik', 'altmod', 2),
+      addStep(a, 'parlama', 'parcacik'),
+      addStep(a, 'geribesleme', 'parlama'),
+      setStep(a, 'geribesleme', 'son', 0.8),
+      look('#vw'),
+    ],
+  },
+  {
+    key: 'p_kinetik',
+    level: 'proje',
+    uses: ['yazi', 'geribesleme', 'parlama', 'sinema', 'lfo', 'cikis'],
+    steps: (a) => [
+      withScene(
+        () => a.fresh([['yz', 'yazi', 60, 60, { yazi: 'ilmek' }], OUT], [['yz', 'o', 0]]),
+        setStep(a, 'yazi', 'yazi', 'MERHABA'),
+      ),
+      setStep(a, 'yazi', 'anim', 9),
+      setStep(a, 'yazi', 'sira', 4),
+      setStep(a, 'yazi', 'dolgu', 1),
+      addStep(a, 'geribesleme', 'yazi'),
+      setStep(a, 'geribesleme', 'zoom', 1.03),
+      addStep(a, 'parlama', 'geribesleme'),
+      addStep(a, 'lfo'),
+      linkStep(a, 'lfo', 'yazi', 'dalga', 0, 0.6),
+      addStep(a, 'sinema', 'parlama'),
+      look('#vw'),
+    ],
+  },
+  {
+    key: 'p_galaksi',
+    level: 'proje',
+    uses: ['bulut', 'lfo', 'parlama', 'mercek', 'cikis'],
+    steps: (a) => [
+      withScene(() => a.fresh([['bl', 'bulut', 60, 60, {}], OUT], [['bl', 'o', 0]]), setStep(a, 'bulut', 'form', 4)),
+      setStep(a, 'bulut', 'renkmod', 3),
+      setStep(a, 'bulut', 'dhiz', 14),
+      setStep(a, 'bulut', 'fgen', 0.45),
+      setStep(a, 'bulut', 'kyuk', 38),
+      addStep(a, 'lfo'),
+      linkStep(a, 'lfo', 'bulut', 'kmes', 2.2, 5),
+      addStep(a, 'parlama', 'bulut'),
+      addStep(a, 'mercek', 'parlama'),
+      look('#vw'),
+    ],
+  },
+  {
+    key: 'p_yazidan',
+    level: 'proje',
+    uses: ['yazi', 'parcacik', 'lfo', 'parlama', 'cikis'],
+    steps: (a) => [
+      withScene(
+        () =>
+          a.fresh(
+            [
+              ['yz', 'yazi', 20, 60, { yazi: 'ilmek', anim: 0, boy: 0.4 }],
+              ['pc', 'parcacik', 300, 60, { oran: 6000 }],
+              OUT,
+            ],
+            [['pc', 'o', 0]],
+          ),
+        linkStep(a, 'yazi', 'parcacik', 0),
+      ),
+      setStep(a, 'parcacik', 'yayici', 5),
+      setStep(a, 'parcacik', 'renkmod', 5),
+      setStep(a, 'parcacik', 'turb', 2.2),
+      linkStep(a, 'yazi', 'parcacik', 2),
+      setStep(a, 'parcacik', 'hedef', 4),
+      addStep(a, 'lfo'),
+      linkStep(a, 'lfo', 'parcacik', 'hedef', 0, 6),
+      addStep(a, 'parlama', 'parcacik'),
+      look('#vw'),
+    ],
+  },
+  {
+    key: 'p_muzik',
+    level: 'proje',
+    uses: ['ses', 'frekans', 'parcacik', 'geribesleme', 'renkharita', 'parlama', 'cikis'],
+    steps: (a) => [
+      {
+        at: '#panel [data-act="act"]',
+        enter: () => {
+          a.fresh(
+            [
+              ['ss', 'ses', 20, 380, {}],
+              ['pc', 'parcacik', 60, 60, { yayici: 3, hiz: 1.2, oran: 400, renkmod: 4 }],
+              OUT,
+            ],
+            [['pc', 'o', 0]],
+          );
+          a.select('ses');
+        },
+        done: () => a.listening('ses'),
+        show: () => a.click('#panel [data-act="act"]'),
+      },
+      addStep(a, 'frekans'),
+      linkStep(a, 'ses', 'frekans', 0),
+      setStep(a, 'frekans', 'mod', 1),
+      linkStep(a, 'frekans', 'parcacik', 'oran', 300, 12000),
+      addStep(a, 'geribesleme', 'parcacik'),
+      addStep(a, 'renkharita', 'geribesleme'),
+      linkStep(a, 'frekans', 'renkharita', 'kay', 0, 0.5),
+      addStep(a, 'parlama', 'renkharita'),
+      look('#vw'),
+    ],
+  },
+  {
+    key: 'p_vj',
+    level: 'proje',
+    uses: ['isinsahne', 'fraktal', 'karistir', 'kaydirici', 'kaleydo', 'ritim', 'klavye', 'rgb', 'cikis'],
+    steps: (a) => [
+      {
+        at: () => a.el('karistir'),
+        enter: () =>
+          a.fresh(
+            [
+              ['is', 'isinsahne', 20, 40, {}],
+              ['fr', 'fraktal', 20, 260, { hiz: 0.4 }],
+              ['kr', 'karistir', 300, 150, { mod: 3 }],
+              OUT,
+            ],
+            [
+              ['is', 'kr', 0],
+              ['fr', 'kr', 1],
+              ['kr', 'o', 0],
+            ],
+          ),
+      },
+      addStep(a, 'kaydirici'),
+      linkStep(a, 'kaydirici', 'karistir', 'mik', 0, 1),
+      addStep(a, 'kaleydo', 'karistir'),
+      addStep(a, 'ritim'),
+      linkStep(a, 'ritim', 'kaleydo', 'zoom', 1, 1.5),
+      addStep(a, 'klavye'),
+      linkStep(a, 'klavye', 'isinsahne', 'hiz', 1.2, 6),
+      addStep(a, 'rgb', 'kaleydo'),
+      look('#vFs'),
+    ],
+  },
+  {
+    key: 'p_krom',
+    level: 'proje',
+    uses: ['yazi', 'malzeme', 'normalharita', 'prizma', 'parlama', 'pozlama', 'cikis'],
+    steps: (a) => [
+      withScene(
+        () => a.fresh([['yz', 'yazi', 40, 60, { yazi: 'KROM' }], OUT], [['yz', 'o', 0]]),
+        addStep(a, 'malzeme', 'yazi'),
+      ),
+      setStep(a, 'malzeme', 'pah', 14),
+      addStep(a, 'normalharita'),
+      linkStep(a, 'yazi', 'normalharita', 0),
+      setStep(a, 'normalharita', 'yay', 6),
+      linkStep(a, 'normalharita', 'malzeme', 1),
+      setStep(a, 'malzeme', 'nharita', 1),
+      addStep(a, 'prizma', 'malzeme'),
+      addStep(a, 'parlama', 'prizma'),
+      addStep(a, 'pozlama', 'parlama'),
+      setStep(a, 'pozlama', 'esle', 2),
+      look('#vw'),
+    ],
+  },
+  {
+    key: 'p_anahtar',
+    level: 'proje',
+    uses: ['isinsahne', 'fraktal', 'gurultu', 'anahtar', 'ritim', 'biriktir', 'gradharita', 'lut', 'cikis'],
+    steps: (a) => [
+      {
+        at: () => a.el('anahtar'),
+        enter: () =>
+          a.fresh(
+            [
+              ['is', 'isinsahne', 20, 20, {}],
+              ['fr', 'fraktal', 20, 220, { hiz: 0.4 }],
+              ['gr', 'gurultu', 20, 420, {}],
+              ['an', 'anahtar', 300, 200, {}],
+              OUT,
+            ],
+            [
+              ['is', 'an', 0],
+              ['fr', 'an', 1],
+              ['gr', 'an', 2],
+              ['an', 'o', 0],
+            ],
+          ),
+      },
+      setStep(a, 'anahtar', 'secim', 1),
+      addStep(a, 'ritim'),
+      addStep(a, 'biriktir'),
+      linkStep(a, 'ritim', 'biriktir', 0),
+      linkStep(a, 'biriktir', 'anahtar', 'secim', 0, 3),
+      setStep(a, 'anahtar', 'gecis', 0.8),
+      addStep(a, 'gradharita', 'anahtar'),
+      setStep(a, 'gradharita', 'adet', 2),
+      addStep(a, 'lut', 'gradharita'),
+      look('#vw'),
+    ],
+  },
+];
+
+export const TUTORIALS: Tutorial[] = [...BASIC, ...PROJECT];
 
 /** Öğren ekranındaki hazır sahneler (galeride küçük görseli olanlardan). */
 export const FEATURED = ['kinetic', 'fireworks', 'gyroid', 'cloud_image'] as const;

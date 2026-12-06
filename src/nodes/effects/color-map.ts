@@ -10,7 +10,7 @@ const twoColor = (p: Record<string, number | string>) => Number(p.pal) === 5;
 
 export const colorMap: NodeDef = {
   key: 'renkharita',
-  cat: 'fx',
+  cat: 'col',
   ab: 'Rh',
   ins: IMG,
   out: 'img',

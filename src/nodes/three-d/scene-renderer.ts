@@ -3,6 +3,7 @@ import { progCustom, u1, u3, u3v, ui, um4 } from '../../core/gl/program';
 import { lookAt, mat4, orbitEye, perspective } from '../../core/gl/mat4';
 import type { Geo, Target } from '../../core/types';
 import { mesh } from './meshes';
+import { MATERIALS_GLSL } from '../../shared/materials';
 
 const VS3 = `#version 300 es
 layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;layout(location=2) in vec2 aT;
@@ -11,7 +12,8 @@ void main(){vec4 w=uM*vec4(aP,1.);vW=w.xyz;vN=mat3(uM)*aN;vT=aT;gl_Position=uP*u
 const FS3 = `#version 300 es
 precision highp float;
 in vec3 vN,vW;in vec2 vT;out vec4 o;
-uniform vec3 uCol,uEye,uL,uLC,uBg;uniform float uAmb,uMode,uFog,uRim,uHasT,uTwo;uniform sampler2D tT;
+uniform vec3 uCol,uEye,uL,uLC,uBg;uniform float uAmb,uMode,uFog,uRim,uHasT,uTwo,uMetal,uRough,uEnv,uMat;uniform sampler2D tT;
+${MATERIALS_GLSL}
 void main(){vec3 n=normalize(vN),v=normalize(uEye-vW),l=normalize(uL);if(uTwo>.5&&dot(n,v)<0.)n=-n;
  vec3 base=uCol;if(uHasT>.5)base*=texture(tT,vT).rgb;
  float d=max(dot(n,l),0.);vec3 hv=normalize(l+v);float sp=pow(max(dot(n,hv),0.),48.),fr=pow(1.-max(dot(n,v),0.),3.);vec3 c;
@@ -19,7 +21,9 @@ void main(){vec3 n=normalize(vN),v=normalize(uEye-vW),l=normalize(uL);if(uTwo>.5
  else if(uMode<1.5){float q=d>.65?1.:d>.3?.62:.28;c=base*(uAmb*.4+q*uLC)+step(.55,sp)*uLC*.7;if(dot(n,v)<.28)c*=.12;}
  else if(uMode<2.5)c=n*.5+.5;
  else if(uMode<3.5){vec3 r=reflect(-v,n);vec3 env=mix(vec3(.05,.04,.07),uLC*.9,smoothstep(-.15,.6,r.y));env+=smoothstep(.92,1.,.5+.5*sin(r.x*5.+r.z*3.))*.5;c=env*mix(vec3(1),base,.65)+sp*uLC*1.2+fr*uRim*.4;}
- else c=base;
+ else if(uMode<4.5)c=base;
+ else if(uMode<5.5)c=PBR(n,v,l,base,uMetal,uRough,uLC,uEnv)+base*uAmb*.3+fr*uRim*uLC*.3;
+ else c=MAT(n,v,l,uMat,base,uLC)+fr*uRim*uLC*.3;
  c=mix(c,uBg,1.-exp(-length(uEye-vW)*uFog*.12));o=vec4(c,1.);}`;
 
 export interface Cam {
@@ -38,6 +42,11 @@ export interface Look {
   fog: number;
   la: number;
   tex?: WebGLTexture | null;
+  /** Fiziksel (5): metalik, pürüzlülük, ortam yansıması; Materyal (6): kütüphane sırası */
+  metal?: number;
+  rough?: number;
+  env?: number;
+  mat?: number;
 }
 
 const PM = mat4();
@@ -70,6 +79,10 @@ export function renderScene(tg: Target, geos: Geo[], cam: Cam, st: Look): void {
   u1(pg, 'uMode', st.mode);
   u1(pg, 'uFog', st.fog);
   u1(pg, 'uRim', st.rim);
+  u1(pg, 'uMetal', st.metal ?? 0);
+  u1(pg, 'uRough', st.rough ?? 0.4);
+  u1(pg, 'uEnv', st.env ?? 1);
+  u1(pg, 'uMat', st.mat ?? 0);
   u1(pg, 'uHasT', st.tex ? 1 : 0);
   gl.activeTexture(gl.TEXTURE0);
   gl.bindTexture(gl.TEXTURE_2D, st.tex ?? EMPTY);

@@ -1,4 +1,4 @@
-import { $, esc, isMobile } from '../core/dom';
+import { $, esc, isMobile, sideSheet, sideSheetW } from '../core/dom';
 import { clamp } from '../core/math';
 import { G, IDX, RT, S, VISIBLE, invalidate, newRuntime } from '../core/state';
 import { t } from '../core/i18n';
@@ -264,6 +264,16 @@ export function fit(): void {
 export function ensureVisible(n: GraphNode | undefined): void {
   if (!n) return;
   const L = lay(n.type);
+  if (sideSheet()) {
+    // sayfa sağda: modül sayfanın soluna sığsın
+    const sr = innerWidth - sideSheetW() - 12;
+    const sx = GR.left + S.view.x + (n.x + L.w) * S.view.z;
+    if (sx > sr) {
+      S.view.x -= sx - sr;
+      applyView();
+    }
+    return;
+  }
   const sb = innerHeight * 0.5;
   const sy = GR.top + S.view.y + (n.y + L.h) * S.view.z;
   if (sy > sb) {
@@ -274,8 +284,9 @@ export function ensureVisible(n: GraphNode | undefined): void {
 
 export function centerOn(n: GraphNode): void {
   const L = lay(n.type);
-  S.view.x = GR.width * 0.5 - (n.x + L.w / 2) * S.view.z;
-  S.view.y = GR.height * (isMobile() ? 0.28 : 0.45) - (n.y + L.h / 2) * S.view.z;
+  const side = sideSheet() && document.body.classList.contains('sheet');
+  S.view.x = (side ? (GR.width - sideSheetW()) * 0.5 : GR.width * 0.5) - (n.x + L.w / 2) * S.view.z;
+  S.view.y = GR.height * (isMobile() && !sideSheet() ? 0.28 : 0.45) - (n.y + L.h / 2) * S.view.z;
   applyView();
 }
 

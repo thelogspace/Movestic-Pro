@@ -148,6 +148,16 @@ button.pri.wide {
   flex-direction: column;
   gap: 6px;
 }
+.lrnsec {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 8px 2px 0;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--mut);
+}
 .lrnlist button {
   width: 100%;
   display: flex;
@@ -322,6 +332,8 @@ button.pri.wide {
 }
 .tutdots {
   display: flex;
+  align-items: center;
+  flex-wrap: wrap;
   gap: 5px;
   margin-bottom: 10px;
 }
@@ -330,6 +342,11 @@ button.pri.wide {
   height: 4px;
   border-radius: 9px;
   background: var(--bg3);
+}
+.tutdots small {
+  margin-left: 4px;
+  color: var(--mut);
+  font-size: 11.5px;
 }
 .tutdots i.ok {
   background: #9be36b;

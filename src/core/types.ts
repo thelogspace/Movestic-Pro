@@ -1,6 +1,6 @@
 /** Bağlantı (port) türleri: görüntü, 3D geometri, sayı. */
 export type PortType = 'img' | 'geo' | 'num';
-export type CatKey = 'src' | 'txt' | 'fx' | 'pt' | 'd3' | 'num' | 'out';
+export type CatKey = 'src' | 'txt' | 'fx' | 'col' | 'mat' | 'pt' | 'd3' | 'num' | 'out';
 
 /** Modül ayarlarının değerleri: sayı, seçim indeksi, açık/kapalı (0/1), renk ya da metin. */
 export type Params = Record<string, number | string>;

@@ -411,6 +411,8 @@
     "txt": "Yazı",
     "pt": "Parçacık",
     "fx": "Efekt",
+    "col": "Renk",
+    "mat": "Materyal",
     "d3": "3D",
     "num": "Sayı",
     "out": "Çıkış"
@@ -966,6 +968,10 @@
       "in": ["Geo 1", "Geo 2", "Geo 3", "Doku"],
       "p": {
         "gol": "Gölgeleme",
+        "metal": "Metalik",
+        "purus": "Pürüzlülük",
+        "cevre": "Çevre yansıması",
+        "mal": "Materyal",
         "mes": "Kamera uzaklığı",
         "yor": "Yörünge hızı",
         "aci": "Kamera açısı",
@@ -980,7 +986,8 @@
         "seffaf": "Saydam arka plan"
       },
       "o": {
-        "gol": ["Işıklı", "Toon", "Normal", "Krom", "Düz"]
+        "gol": ["Işıklı", "Toon", "Normal", "Krom", "Düz", "Fiziksel (PBR)", "Materyal"],
+        "mal": ["Krom", "Altın", "Bakır", "Seramik", "Plastik", "Yeşim", "Yanardöner", "Toon", "Kadife", "Kil"]
       }
     },
     "lfo": {
@@ -1560,6 +1567,242 @@
         "birak": "Değerin inerken ne kadar yavaş söndüğü.",
         "hass": "Yüksek değer daha küçük vuruşları da yakalar."
       }
+    },
+    "seviye": {
+      "name": "Seviyeler",
+      "desc": "Siyah ve beyaz noktayı, gamayı ve çıkış aralığını ayarlar; kanal başına da çalışır. Fotoğraf programlarındaki seviyeler gibi.",
+      "p": {
+        "kanal": "Kanal",
+        "gsiyah": "Giriş siyahı",
+        "gbeyaz": "Giriş beyazı",
+        "gam": "Gama",
+        "csiyah": "Çıkış siyahı",
+        "cbeyaz": "Çıkış beyazı",
+        "egri": "S eğrisi"
+      },
+      "o": {
+        "kanal": ["Tümü", "Kırmızı", "Yeşil", "Mavi"]
+      }
+    },
+    "renkteker": {
+      "name": "Renk Tekerleri",
+      "desc": "Gölgelere, orta tonlara ve parlak alanlara ayrı renk verir (lift/gama/kazanç). Sinema renk düzeltmesinin temeli.",
+      "p": {
+        "golge": "Gölge rengi",
+        "golgeg": "Gölge gücü",
+        "orta": "Orta ton rengi",
+        "ortag": "Orta ton gücü",
+        "parlak": "Parlak alan rengi",
+        "parlakg": "Parlak alan gücü",
+        "doy": "Doygunluk",
+        "karis": "Karışım"
+      }
+    },
+    "secicirenk": {
+      "name": "Seçici Renk",
+      "desc": "Tek bir renk aralığını seçip yalnız onun tonunu, doygunluğunu ve parlaklığını değiştirir. İstersen geri kalanı gri yapar.",
+      "p": {
+        "merkez": "Seçilen ton",
+        "gen": "Aralık genişliği",
+        "yum": "Yumuşaklık",
+        "kay": "Ton kaydırma",
+        "doy": "Doygunluk",
+        "parl": "Parlaklık",
+        "yalniz": "Yalnız bu renk kalsın",
+        "maske": "Seçimi göster"
+      }
+    },
+    "gradharita": {
+      "name": "Gradyan Harita",
+      "desc": "Görüntünün parlaklığını 2–4 renkli bir gradyana eşler. Kaydırma ve hız ile renkler akar.",
+      "p": {
+        "adet": "Renk sayısı",
+        "c1": "Renk 1",
+        "c2": "Renk 2",
+        "c3": "Renk 3",
+        "c4": "Renk 4",
+        "orta": "Orta nokta",
+        "kay": "Kaydırma",
+        "tek": "Tekrar",
+        "hiz": "Akış hızı",
+        "karis": "Karışım"
+      },
+      "o": {
+        "adet": ["2 renk", "3 renk", "4 renk"]
+      }
+    },
+    "pozlama": {
+      "name": "Pozlama",
+      "desc": "Pozlamayı durak olarak ayarlar; sıcaklık, renk tonu, canlılık ve ton eşleme (Reinhard, filmik, sinema) ekler.",
+      "p": {
+        "poz": "Pozlama (durak)",
+        "sic": "Sıcaklık",
+        "ton": "Renk tonu (yeşil–mor)",
+        "canli": "Canlılık",
+        "esle": "Ton eşleme",
+        "beyaz": "Beyaz noktası"
+      },
+      "o": {
+        "esle": ["Yok", "Reinhard", "Filmik", "Sinema"]
+      }
+    },
+    "lut": {
+      "name": "LUT / Film Görünümü",
+      "desc": "Hazır film görünümleri ya da yüklediğin .cube renk tablosu. Güç ile orijinale harmanlanır.",
+      "p": {
+        "gorunum": "Görünüm",
+        "dosya": ".cube dosyası",
+        "guc": "Güç"
+      },
+      "o": {
+        "gorunum": [
+          "Turkuaz-turuncu",
+          "Ağartma atlama",
+          "Çapraz banyo",
+          "Sepya",
+          "Kara film",
+          "Ay ışığı",
+          "Altın saat",
+          "Soluk",
+          "Yüklenen .cube"
+        ]
+      }
+    },
+    "renkanahtar": {
+      "name": "Renk Anahtarı",
+      "desc": "Yeşil (ya da seçtiğin) perdeyi saydam yapar, kenardaki renk taşmasını temizler.",
+      "p": {
+        "renk": "Anahtar rengi",
+        "tol": "Tolerans",
+        "yum": "Kenar yumuşaklığı",
+        "tasma": "Taşma temizliği",
+        "ters": "Ters çevir",
+        "maske": "Maskeyi göster"
+      }
+    },
+    "normalharita": {
+      "name": "Normal Harita",
+      "desc": "Parlaklıktan ya da saydamlıktan yüzey eğimi (normal) ya da yumuşatılmış yükseklik haritası üretir. Işık ve Materyal modüllerine bağlanır.",
+      "p": {
+        "kaynak": "Yükseklik kaynağı",
+        "cikti": "Çıktı",
+        "guc": "Güç",
+        "yay": "Yayılma",
+        "ters": "Ters çevir"
+      },
+      "o": {
+        "kaynak": ["Parlaklık", "Saydamlık"],
+        "cikti": ["Normal harita", "Yükseklik"]
+      }
+    },
+    "isik": {
+      "name": "Işık",
+      "desc": "Görüntüyü kabartma gibi yorumlayıp yön ya da nokta ışığıyla aydınlatır: parlama, kenar ışığı, ortam ve yumuşak gölge.",
+      "in": ["Görüntü", "Yükseklik / normal"],
+      "p": {
+        "tip": "Işık tipi",
+        "lx": "Işık X",
+        "ly": "Işık Y",
+        "lz": "Işık yüksekliği",
+        "menzil": "Menzil",
+        "renk": "Işık rengi",
+        "siddet": "Şiddet",
+        "ortam": "Ortam ışığı",
+        "ortamrenk": "Ortam rengi",
+        "parla": "Parlama",
+        "sert": "Parlama sertliği",
+        "kenar": "Kenar ışığı",
+        "guc": "Kabartma gücü",
+        "golge": "Öz-gölge",
+        "nharita": "İkinci giriş normal haritası"
+      },
+      "o": {
+        "tip": ["Yön", "Nokta"]
+      }
+    },
+    "malzeme": {
+      "name": "Materyal",
+      "desc": "Görüntüyü krom, altın, seramik, yeşim, kadife gibi bir yüzeye çevirir. Yazı ve logolarda çok iyi durur.",
+      "in": ["Görüntü", "Yükseklik / normal"],
+      "p": {
+        "mal": "Materyal",
+        "renk": "Renk tonu",
+        "pah": "Pah",
+        "guc": "Kabartma gücü",
+        "ang": "Işık açısı",
+        "hiz": "Işık dönüşü",
+        "yuk": "Işık yüksekliği",
+        "isik": "Işık rengi",
+        "karis": "Karışım",
+        "nharita": "İkinci giriş normal haritası"
+      },
+      "o": {
+        "mal": ["Krom", "Altın", "Bakır", "Seramik", "Plastik", "Yeşim", "Yanardöner", "Toon", "Kadife", "Kil"]
+      }
+    },
+    "yanardoner": {
+      "name": "Yanardöner",
+      "desc": "Sabun köpüğü ya da yağ tabakası gibi ince film renkleri. Parlaklığa ya da kenarlara göre değişir.",
+      "p": {
+        "kaynak": "Kaynak",
+        "kal": "Kalınlık",
+        "tek": "Tekrar",
+        "hiz": "Hız",
+        "guc": "Güç",
+        "par": "Parlaklık"
+      },
+      "o": {
+        "kaynak": ["Parlaklık", "Kenarlar"]
+      }
+    },
+    "prizma": {
+      "name": "Prizma",
+      "desc": "Işığı gökkuşağı gibi ayrıştırır: renk kanallarını yönlü ya da merkezden dışarı kaydırır.",
+      "p": {
+        "mik": "Miktar",
+        "ang": "Açı",
+        "rad": "Merkezden dışarı",
+        "egri": "Kenarlarda artış"
+      }
+    },
+    "cam": {
+      "name": "Cam",
+      "desc": "Görüntüyü cam yüzey olarak kırar: kırılma, pah, buzlu cam, renk ayrışması ve parlama. İkinci giriş camın şeklidir.",
+      "in": ["Arka plan", "Cam şekli"],
+      "p": {
+        "kir": "Kırılma",
+        "pah": "Pah",
+        "buz": "Buzlu",
+        "kroma": "Renk ayrışması",
+        "parla": "Parlama",
+        "renk": "Cam rengi",
+        "renkg": "Renk gücü"
+      }
+    },
+    "anahtar": {
+      "name": "Anahtar",
+      "desc": "Bağlı üç görüntü arasında geçiş yapar. Seçim parametresine Ritim ya da Biriktir bağlayarak sahneleri değiştir.",
+      "in": ["Görüntü 1", "Görüntü 2", "Görüntü 3"],
+      "p": {
+        "secim": "Seçim",
+        "gecis": "Geçiş yumuşaklığı",
+        "oto": "Otomatik hız"
+      }
+    },
+    "biriktir": {
+      "name": "Biriktir",
+      "desc": "Gelen sayıyı zamanla toplar: döner, sınırda durur ya da gidip gelir. Sesle hızlanan dönüşler için.",
+      "p": {
+        "hiz": "Hız",
+        "taban": "Taban hız",
+        "mod": "Mod"
+      },
+      "o": {
+        "mod": ["Döngü", "Sınırla", "Gidip gel"]
+      },
+      "act": {
+        "sifirla": "Sıfırla"
+      }
     }
   },
   "export": {
@@ -1682,7 +1925,7 @@
     "scenes_desc": "Açıp inceleyebileceğin, değiştirebileceğin hazır projeler. Birine dokun, hemen yüklensin (geri alınabilir).",
     "all_scenes": "Tüm sahneler ({n})",
     "tuts": "Eğitimler",
-    "tuts_desc": "Uygulamanın içinde, adım adım. Video yok: her eğitim birkaç satır koddur; anında açılır, her dilde ve çevrimdışı çalışır.",
+    "tuts_desc": "Uygulamanın içinde, adım adım. Video yok: her eğitim birkaç satır koddur; anında açılır, her dilde ve çevrimdışı çalışır. ▶ Otomatik oynat ile video gibi izleyebilirsin.",
     "progress": "{n}/{total} tamamlandı",
     "start": "Eğitime başla",
     "continue": "Devam et: {name}",
@@ -1708,7 +1951,8 @@
           "Bazı adımlar senden bir şey yapmanı bekler; o zaman alttaki çizgi yanıp söner. Çerçevedeki <b>oynat / duraklat</b> düğmesine bas. Yaptığında kart kendiliğinden ilerler.",
           "Takılırsan <b>Bana göster</b>'e bas: işaretçi gidip işi senin yerine yapar. Düğmeye bir kez daha bas ya da Bana göster'i dene.",
           "<b>Geri</b> önceki adıma döner, <b>Atla</b> beklemeden geçer, <b>×</b> eğitimi kapatır. Bir eğitim yeni sahne kurarsa önceki projen saklanır ve sonunda geri yüklemen önerilir.",
-          "Bütün eğitimler ve hazır sahneler <b>Öğren</b> menüsünde; bitirdiklerin işaretlenir. Sıradaki eğitim: <b>İlk sahnen</b>."
+          "Kartın üstündeki <b>▶</b> düğmesi <b>otomatik oynatma</b>dır: eğitim her adımı kendisi gösterip ilerler, video izler gibi. İstediğin an durdurup kendin devam edebilirsin.",
+          "Bütün eğitimler ve hazır sahneler <b>Öğren</b> menüsünde; bitirdiklerin işaretlenir. Temelleri bitirince <b>Proje yap</b> bölümünde sıfırdan karmaşık sahneler kurarsın. Sıradaki: <b>İlk sahnen</b>."
         ]
       },
       "ilk": {
@@ -1775,7 +2019,7 @@
           "<b>Ses</b> modülü mikrofonu ya da seçtiğin müzik dosyasını dinler. Kaynağı seç (dosya için Ses dosyası alanından bir dosya aç) ve <b>Başlat</b>'a bas. Mikrofon izin ister.",
           "<b>Spektrum</b> yalnızca girişine bağlı Ses modülünü dinler; bağlı değilken boştur. Ses'in ▶ çıkışını Spektrum'un girişine bağla.",
           "Sesi bir ayara bağlayalım: <b>Şekil</b>'i seç, Boyut'un dalga düğmesine bas ve <b>Frekans</b>'ı seç. Frekans; bas, orta, tiz gibi bir aralığı 0–1 sayıya çevirir.",
-          "Frekans modülünde <b>Bant</b>'ı ve <b>Çıkış</b>'ı (sürekli seviye ya da vuruş darbesi) dene. Vuruş, bas davuluna kilitlenen sıçramalar için idealdir.",
+          "Frekans modülünde <b>Çıkış</b>'ı <b>Vuruş</b> yap: şekil her bas vuruşunda sıçrar. <b>Bant</b> ile hangi aralığı dinleyeceğini seçersin.",
           "Kayıt ve <b>kare kare dışa aktarma</b> sesi kareye kilitli işler; tepkiler son videoda birebir aynı olur."
         ]
       },
@@ -1811,7 +2055,170 @@
           "Kare kare modda <b>1440p ve 4K</b>, 24–60 kare/sn seçilebilir. Süre ve tahmini boyut altta yazar.",
           "Kare kare çıktıyı kurgu programında görüntü dizisi olarak aç, WAV'ı altına koy. Bütün eğitimleri bitirdin, tebrikler!"
         ]
+      },
+      "p_fisek": {
+        "title": "Havai fişek gösterisi",
+        "desc": "Patlayan, iz bırakan, ikinci kez patlayan parçacıklar",
+        "steps": [
+          "Bir Parçacık modülü hazır. Yayıcı grubunda <b>Doğum</b>'u <b>Patlamalar</b> yap: parçacıklar artık aralıklarla toplu fırlar.",
+          "Hareket grubunda <b>Hız</b>'ı artır (2–3 arası): patlamalar genişlesin.",
+          "Fizik grubunda <b>Yerçekimi</b>'ni eksiye çek: kıvılcımlar yay çizip düşer.",
+          "<b>Hava direnci</b>'ni artır: hız çabuk kesilir, kıvılcımlar gerçek havai fişek gibi açılıp asılı kalır.",
+          "Parçacık grubunda <b>Renk</b>'i <b>Palet rastgele</b> yap: her kıvılcım paletten bir renk alır.",
+          "İzler grubunda <b>İz bırak</b>'ı aç: her kıvılcım arkasında incelen bir kuyruk bırakır.",
+          "Alt yayıcı grubunda <b>Alt parçacık</b>'ı <b>Ölünce patlar</b> yap: sönen her kıvılcım ikinci bir patlama doğurur.",
+          "Parçacık seçiliyken sağdaki <b>+</b> ile <b>Parlama</b> ekle: parlak noktalar ışık saçar.",
+          "Parlama'nın arkasına <b>Geri Besleme</b> ekle: önceki kareler üst üste biner, gökyüzünde duman izi kalır.",
+          "Geri Besleme'de <b>Kalıcılık</b>'ı 0.8 civarına indir: iz kısa kalsın, sahne bulanıklaşmasın.",
+          "Gösteri hazır! Patlama sayısı, aralık ve alt parçacık adetiyle oyna. Hazır sahnelerdeki <b>Havai Fişek Gösterisi</b> de böyle kuruldu."
+        ]
+      },
+      "p_kinetik": {
+        "title": "Kinetik tipografi",
+        "desc": "Harf harf toplanan, iz bırakan, dalgalanan yazı",
+        "steps": [
+          "Bir Yazı modülü hazır. Panelde <b>Metin</b>'i değiştir: kendi sözcüğünü yaz.",
+          "Animasyon grubunda <b>Animasyon</b>'u <b>Dağınıktan topla</b> yap: harfler savrulmuş yerlerinden toplanır.",
+          "<b>Sıra</b>'yı <b>Rastgele</b> yap: harfler karışık sırayla gelir.",
+          "Görünüm grubunda <b>Dolgu</b>'yu <b>Harf geçişi</b> yap: iki renk harften harfe geçer.",
+          "Yazı seçiliyken sağdaki <b>+</b> ile <b>Geri Besleme</b> ekle: harfler hareket ederken iz bırakır.",
+          "Geri Besleme'de <b>Yakınlaşma</b>'yı biraz artır: iz merkezden dışarı akar, derinlik hissi verir.",
+          "Arkasına <b>Parlama</b> ekle: izler ışıldasın.",
+          "Şimdi bir sayı kaynağı: <b>+ Modül</b> ile bir <b>LFO</b> ekle.",
+          "LFO'nun ▶ çıkışını Yazı'nın üstüne bırak ve <b>Dalga</b>'yı seç: harfler nefes alır gibi dalgalanır.",
+          "Son dokunuş: Parlama'nın arkasına <b>Sinematik</b> ekle: vinyet, gren ve sinema şeritleri.",
+          "Kinetik tipografi hazır. Animasyon ve sıra seçenekleriyle, Geri Besleme'nin Kalıcılık'ıyla oynayarak bambaşka sonuçlar alırsın."
+        ]
+      },
+      "p_galaksi": {
+        "title": "3B galaksi",
+        "desc": "Dönen, dalgalanan nokta bulutu ve nefes alan kamera",
+        "steps": [
+          "Bir Nokta Bulutu modülü hazır: binlerce nokta 3B uzayda. <b>Biçim</b>'i <b>Galaksi</b> yap.",
+          "Çizim grubunda <b>Renk</b>'i <b>Palet</b> yap.",
+          "<b>Dönme hızı</b>'nı artır: galaksi kendi ekseninde döner.",
+          "Alanlar grubunda <b>Fraktal genlik</b>'i artır: noktalar gaz bulutu gibi dalgalanır.",
+          "Kamera grubunda <b>Kamera yüksekliği</b>'ni artır: galaksiye yukarıdan, eğik bak.",
+          "<b>+ Modül</b> ile bir <b>LFO</b> ekle.",
+          "LFO'yu Nokta Bulutu'nun <b>Kamera uzaklığı</b> ayarına bağla: kamera yavaşça yaklaşıp uzaklaşır.",
+          "Nokta Bulutu'nun arkasına <b>Parlama</b> ekle.",
+          "Arkasına <b>Mercek</b> ekle: kenarlarda bükülme ve renk kayması, gerçek bir objektif hissi.",
+          "Galaksin hazır! Biçim'i Sarmal ya da Simit yaparak aynı zinciri başka formlarla dene."
+        ]
+      },
+      "p_yazidan": {
+        "title": "Yazıdan parçacık",
+        "desc": "Harflerden doğan, dağılıp yeniden yazıya dönen parçacıklar",
+        "steps": [
+          "Bir Yazı ve bir Parçacık modülü hazır. Yazı'nın ● çıkışını Parçacık'ın ilk girişine (<b>Yayıcı görüntü</b>) bağla.",
+          "Parçacık'ta <b>Yayıcı</b>'yı <b>Görüntü</b> yap: parçacıklar yazının harflerinden doğar.",
+          "<b>Renk</b>'i <b>Görüntüden</b> yap: her parçacık doğduğu yerin rengini alır.",
+          "Fizik grubunda <b>Türbülans</b>'ı artır: parçacıklar duman gibi savrulur.",
+          "Yazı'yı Parçacık'ın üçüncü girişine (<b>Hedef şekil</b>) de bağla: parçacıklar bu şekle geri çekilebilir.",
+          "Şekle çek grubunda <b>Çekim gücü</b>'nü artır: savrulan parçacıklar yeniden yazıyı oluşturur.",
+          "<b>+ Modül</b> ile bir <b>LFO</b> ekle.",
+          "LFO'yu Parçacık'ın <b>Çekim gücü</b> ayarına bağla: yazı sırayla dağılıp yeniden toplanır.",
+          "Parçacık'ın arkasına <b>Parlama</b> ekle.",
+          "Yazı dağılıp toplanıyor! Yazı'nın metnini değiştir; parçacıklar yeni şekli hemen izler."
+        ]
+      },
+      "p_muzik": {
+        "title": "Müzik görselleştirici",
+        "desc": "Bas vuruşuyla patlayan parçacıklar, müzikle değişen renkler",
+        "steps": [
+          "Müzik görselleştirici kuruyoruz. <b>Ses</b> modülünde kaynağı seç ve <b>Başlat</b>'a bas (mikrofon ya da müzik dosyası).",
+          "<b>+ Modül</b> ile bir <b>Frekans</b> modülü ekle.",
+          "Ses'in ▶ çıkışını Frekans'ın girişine bağla: Frekans yalnızca bağlı sesi dinler.",
+          "Frekans'ta <b>Çıkış</b>'ı <b>Vuruş</b> yap: her bas vuruşunda 1'e sıçrayıp söner.",
+          "Frekans'ı Parçacık'ın <b>Oran (/sn)</b> ayarına bağla: her vuruşta parçacık doğumu fırlar.",
+          "Parçacık'ın arkasına <b>Geri Besleme</b> ekle: vuruşlar iz bırakır.",
+          "Arkasına <b>Renk Haritası</b> ekle: parlaklık renk paletine çevrilir.",
+          "Frekans'ı Renk Haritası'nın <b>Kaydır</b> ayarına da bağla: her vuruşta palet kayar, renkler müzikle değişir.",
+          "En sona <b>Parlama</b> ekle.",
+          "Görselleştirici hazır! Bant'ı Tiz yaparak zillere tepki veren bir sürüm de deneyebilirsin."
+        ]
+      },
+      "p_vj": {
+        "title": "Canlı VJ seti",
+        "desc": "İki sahne arasında geçiş, ritimle atan görüntü, tuşla hızlanma",
+        "steps": [
+          "Canlı VJ seti: iki kaynak (Işın Sahnesi ve Fraktal) bir <b>Karıştır</b> modülünde birleşiyor. Karıştır, iki görüntüyü Miktar'a göre harmanlar.",
+          "<b>+ Modül</b> ile bir <b>Kaydırıcı</b> ekle: elle oynatılan bir sayı.",
+          "Kaydırıcı'yı Karıştır'ın <b>Miktar</b> ayarına bağla: kaydırıcıyla iki sahne arasında geçiş yaparsın.",
+          "Karıştır'ın arkasına <b>Kaleydoskop</b> ekle.",
+          "<b>+ Modül</b> ile bir <b>Ritim</b> ekle: BPM'e kilitli vuruş üretir. Tap düğmesine müzikle birlikte basarak tempoyu yakalarsın.",
+          "Ritim'i Kaleydoskop'un <b>Yakınlık</b> ayarına bağla: görüntü her vuruşta nabız gibi atar.",
+          "<b>+ Modül</b> ile bir <b>Klavye</b> ekle (varsayılan tuş: 1).",
+          "Klavye'yi Işın Sahnesi'nin <b>Uçuş hızı</b> ayarına bağla: 1 tuşuna basılıyken tünel hızlanır.",
+          "Kaleydoskop'un arkasına <b>RGB / Glitch</b> ekle.",
+          "Set hazır! <b>Tam ekran</b>a geç ya da ikinci ekrana gönder; kaydırıcı, tuş ve ritimle canlı çal."
+        ]
+      },
+      "renk": {
+        "title": "Renk düzenleme",
+        "desc": "Seviyeler, renk tekerleri ve film görünümüyle sinema rengi",
+        "steps": [
+          "Fraktal'ı seç ve arkasındaki <b>+</b> ile <b>Seviyeler</b> ekle. Renk modülleri seçicide kendi <b>Renk</b> sekmesinde.",
+          "<b>Giriş siyahı</b>'nı biraz yükselt: koyu tonlar tam siyaha iner, görüntü daha kontrastlı olur.",
+          "<b>Gama</b>'yı değiştir: orta tonlar aydınlanır ya da koyulaşır, siyah ve beyaz yerinde kalır.",
+          "Seviyeler'in arkasına <b>Renk Tekerleri</b> ekle: gölgelere, orta tonlara ve parlak alanlara ayrı renk verir.",
+          "<b>Gölge gücü</b>'nü artır: gölgeler seçtiğin renge (varsayılan mavi) kayar. Renk kutusundan başka bir renk de seçebilirsin.",
+          "Son olarak <b>LUT / Film Görünümü</b> ekle.",
+          "<b>Görünüm</b>'ü <b>Altın saat</b> yap. Son seçenek <b>Yüklenen .cube</b>: kendi renk tablonu dosyadan yükleyebilirsin.",
+          "Sinema rengi hazır. Sıra önemli: önce seviyelerle aralığı düzelt, sonra renk ver, en sonda görünüm uygula."
+        ]
+      },
+      "malzeme": {
+        "title": "Materyal ve ışık",
+        "desc": "Yazıyı krom, altın ya da yanardöner bir yüzeye çevir",
+        "steps": [
+          "Yazı'yı seç ve arkasındaki <b>+</b> ile <b>Materyal</b> ekle. Materyal modülleri seçicide <b>Materyal</b> sekmesinde.",
+          "<b>Materyal</b>'i <b>Altın</b> yap. Krom, bakır, seramik, yeşim, kadife ve kil de var.",
+          "<b>Pah</b>'ı büyüt: harflerin kenarı daha geniş eğimle yükselir, ışık kenarlarda kayar.",
+          "<b>Işık dönüşü</b>'nü artır: ışık harflerin etrafında döner, yüzey canlanır.",
+          "Şimdi <b>Materyal</b>'i <b>Yanardöner</b> yap: sabun köpüğü gibi renkler.",
+          "Önizlemeye bak. 3D sahnelerde aynı materyaller <b>Render</b>'ın Gölgeleme → Materyal seçeneğinde de var."
+        ]
+      },
+      "p_krom": {
+        "title": "Krom logo",
+        "desc": "Normal harita, materyal, prizma ve ton eşlemeyle parlak bir logo",
+        "steps": [
+          "Krom logo yapacağız. Yazı'nın arkasına <b>Materyal</b> ekle (varsayılan: Krom).",
+          "<b>Pah</b>'ı büyüt: kenarlar daha yuvarlak görünür.",
+          "<b>+ Modül</b> ile boş bir yere <b>Normal Harita</b> koy: parlaklıktan yüzey eğimi üretir.",
+          "Yazı'nın çıkışını Normal Harita'nın girişine bağla. Bir çıkış birden çok modüle gidebilir.",
+          "<b>Yayılma</b>'yı artır: eğimler yumuşar, harfler şişkin bir kabartma gibi görünür.",
+          "Normal Harita'yı Materyal'in <b>ikinci girişine</b> (Yükseklik / normal) bağla.",
+          "Materyal'de <b>İkinci giriş normal haritası</b>'nı aç: yüzey artık bu haritadan aydınlanır.",
+          "Materyal'in arkasına <b>Prizma</b> ekle: kenarlarda gökkuşağı gibi renk ayrışması.",
+          "Prizma'nın arkasına <b>Parlama</b> ekle: krom parlamaları ışık saçar.",
+          "Parlama'nın arkasına <b>Pozlama</b> ekle.",
+          "<b>Ton eşleme</b>'yi <b>Filmik</b> yap: aşırı parlak yerler yanmadan yumuşakça beyaza döner.",
+          "Krom logo hazır! Yazıyı değiştir ya da Materyal'i Altın yaparak farklı versiyonlar dene."
+        ]
+      },
+      "p_anahtar": {
+        "title": "Ritimle sahne değiştir",
+        "desc": "Anahtar, Ritim ve Biriktir ile vuruşta sahneler arasında geç",
+        "steps": [
+          "Üç sahne (Işın Sahnesi, Fraktal, Gürültü) bir <b>Anahtar</b> modülüne bağlı. Anahtar bunlardan birini seçer.",
+          "<b>Seçim</b>'i kaydır: 0 ilk sahne, 1 ikinci, 2 üçüncü; aradaki değerler geçiş yapar.",
+          "<b>+ Modül</b> ile bir <b>Ritim</b> ekle: BPM'e kilitli vuruş üretir.",
+          "Bir <b>Biriktir</b> ekle: gelen sayıyı zamanla toplar.",
+          "Ritim'in çıkışını Biriktir'in girişine bağla: her vuruşta toplam biraz artar.",
+          "Biriktir'i Anahtar'ın <b>Seçim</b> ayarına bağla: sahneler ritimle sırayla değişir.",
+          "<b>Geçiş yumuşaklığı</b>'nı artır: sahneler kesme yerine birbirine akar.",
+          "Anahtar'ın arkasına <b>Gradyan Harita</b> ekle: üç sahne de aynı renk paletine girer.",
+          "<b>Renk sayısı</b>'nı <b>4 renk</b> yap.",
+          "Son olarak <b>LUT / Film Görünümü</b> ekle.",
+          "Set hazır! Ritim'de tempoyu müziğe göre ayarla; Biriktir'in hızıyla sahnelerin ne kadar sık değiştiğini belirle."
+        ]
       }
-    }
+    },
+    "auto": "Otomatik oynat",
+    "steps_n": "{n} adım",
+    "level_temel": "Temel",
+    "level_proje": "Proje yap: karmaşık sahneler"
   }
 }

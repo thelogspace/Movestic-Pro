@@ -3,7 +3,7 @@ import { B, IMG, N } from '../../graph/params';
 
 export const colorAdjust: NodeDef = {
   key: 'renkayar',
-  cat: 'fx',
+  cat: 'col',
   ab: 'Ra',
   ins: IMG,
   out: 'img',

@@ -18,6 +18,8 @@ const get = (d: unknown, key: string): unknown =>
 function fakeApi() {
   const scenes: [TNode[], TWire[]][] = [];
   const types = new Set<string>();
+  /** tür.ayar çiftleri (setP, p, kind ve ayara bağlama) */
+  const params = new Set<string>();
   const api = new Proxy({} as TutApi, {
     get: (_t, prop: string) => {
       if (prop === 'fresh') return (n: TNode[], w: TWire[]) => scenes.push([n, w]);
@@ -25,11 +27,18 @@ function fakeApi() {
         if (['add', 'place', 'el', 'has', 'select', 'setP', 'p', 'listening', 'linked'].includes(prop))
           if (typeof args[0] === 'string') types.add(args[0]);
         if (prop === 'wired' || prop === 'link') for (const x of args.slice(0, 2)) types.add(String(x));
+        if (['setP', 'p', 'kind'].includes(prop)) params.add(`${String(args[0])}.${String(args[1])}`);
+        if ((prop === 'link' || prop === 'linked') && typeof args[prop === 'link' ? 2 : 1] === 'string')
+          params.add(`${String(args[prop === 'link' ? 1 : 0])}.${String(args[prop === 'link' ? 2 : 1])}`);
+        if (prop === 'wired' && typeof args[2] === 'string' && args[2] !== '*')
+          params.add(`${String(args[1])}.${String(args[2])}`);
+        if ((prop === 'wired' && typeof args[2] === 'number') || (prop === 'link' && typeof args[2] === 'number'))
+          params.add(`${String(args[1])}#${String(args[2])}`);
         return prop === 'p' ? 0 : null;
       };
     },
   });
-  return { api, scenes, types };
+  return { api, scenes, types, params };
 }
 
 const MODULES = Object.keys(T).length;
@@ -75,7 +84,7 @@ describe('tutorials', () => {
 
   for (const tp of TUTORIALS) {
     it(`${tp.key}: modules exist, texts match steps, selectors point to real ids`, () => {
-      const { api, scenes, types } = fakeApi();
+      const { api, scenes, types, params } = fakeApi();
       const steps: Step[] = tp.steps(api);
       expect(steps.length).toBeGreaterThanOrEqual(3);
       for (const s of steps) {
@@ -89,6 +98,17 @@ describe('tutorials', () => {
         }
       }
       for (const u of [...tp.uses, ...types]) if (u !== '*') expect(T[u], `${tp.key}: ${u}`).toBeTruthy();
+      for (const pk of params) {
+        const [type, k] = pk.split(/[.#]/) as [string, string];
+        const d = T[type];
+        if (pk.includes('#')) expect(d?.ins[Number(k)], `${tp.key}: ${pk}`).toBeTruthy();
+        else
+          expect(
+            d?.ps.some((x) => 'k' in x && x.k === k),
+            `${tp.key}: ${pk}`,
+          ).toBe(true);
+      }
+      if (tp.level === 'proje') expect(params.size, tp.key).toBeGreaterThanOrEqual(3);
       for (const [nodes, wires] of scenes) {
         const keys = new Set(nodes.map((n) => n[0]));
         for (const [, type, , , p] of nodes) {
