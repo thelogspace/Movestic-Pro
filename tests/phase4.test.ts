@@ -12,7 +12,7 @@ import {
   framesFolderName,
 } from '../src/export/export-plan';
 import { SUB_EDGES, subEdge } from '../src/nodes/particles/particles-node';
-import { QUALITY, LIVE_QUALITIES, resolutionFor } from '../src/core/state';
+import { QUALITY, liveMaxQFor, resolutionFor } from '../src/core/state';
 import { BANDS_HZ, bandBins, bandLevel, follow, onsetStep } from '../src/nodes/numbers/freq-band';
 
 describe('fft', () => {
@@ -127,8 +127,11 @@ describe('frame export plan', () => {
     expect(estimateBytes({ ...s, audio: true }, 1920, 1080)).toBeGreaterThan(estimateBytes(s, 1920, 1080));
   });
 
-  it('4K resolutions exist only beyond the live preview qualities', () => {
-    expect(QUALITY.length).toBeGreaterThan(LIVE_QUALITIES);
+  it('live 4K on computers, 1080p cap on phones and small GPUs', () => {
+    expect(QUALITY[liveMaxQFor(false, 16384)]).toBe(2160);
+    expect(QUALITY[liveMaxQFor(true, 16384)]).toBe(1080);
+    expect(QUALITY[liveMaxQFor(false, 2560)]).toBe(1440);
+    expect(QUALITY[liveMaxQFor(false, 2048)]).toBe(1080);
     expect(resolutionFor(5, 0)).toEqual([3840, 2160]);
     expect(resolutionFor(4, 2)).toEqual([1440, 2560]);
   });

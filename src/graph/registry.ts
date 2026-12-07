@@ -12,6 +12,7 @@ import { polyMask } from '../nodes/mapping/poly-mask';
 import { split } from '../nodes/mapping/split';
 import { mediaImage } from '../nodes/source/media-image';
 import { camera } from '../nodes/source/camera';
+import { remote } from '../nodes/source/remote';
 import { cells } from '../nodes/source/cells';
 import { fractal } from '../nodes/source/fractal';
 import { raymarch } from '../nodes/source/raymarch';
@@ -99,6 +100,7 @@ const ALL: NodeDef[] = [
   testPattern,
   mediaImage,
   camera,
+  remote,
   cells,
   fractal,
   raymarch,

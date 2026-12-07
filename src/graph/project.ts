@@ -1,4 +1,5 @@
-import { ASPECTS, G, IDX, LIVE_QUALITIES, RT, S, newRuntime, resolutionFor } from '../core/state';
+import { ASPECTS, G, IDX, QUALITY, RT, S, liveMaxQFor, newRuntime, resolutionFor } from '../core/state';
+import { COARSE } from '../core/dom';
 import { ui } from '../core/bus';
 import { clamp } from '../core/math';
 import { killTarget } from '../core/gl/target';
@@ -79,7 +80,7 @@ export function normalize(input: unknown, defs: Record<string, NodeDef> = T, fal
     app: 'ilmek',
     v: PROJECT_VERSION,
     res: {
-      q: res ? clamp(Number(res.q) | 0, 0, LIVE_QUALITIES - 1) : fallbackQ,
+      q: res ? clamp(Number(res.q) | 0, 0, QUALITY.length - 1) : fallbackQ,
       a: res ? clamp(Number(res.a) | 0, 0, ASPECTS.length - 1) : 0,
     },
     nodes: [],
@@ -154,9 +155,14 @@ export function normalize(input: unknown, defs: Record<string, NodeDef> = T, fal
   return out;
 }
 
-/** Çıkış çözünürlüğünü uygular; bütün modül dokuları yeni boyutta yeniden kurulur. */
+/** Bu cihazda canlı çalışabilecek en yüksek kalite indeksi (telefonda 1080p, bilgisayarda 4K'ya kadar). */
+export const liveMaxQ = (): number => liveMaxQFor(COARSE, caps?.maxTex || 4096);
+
+/** Çıkış çözünürlüğünü uygular; bütün modül dokuları yeni boyutta yeniden kurulur. Proje cihazın
+ * kaldıramayacağı bir kalitede kaydedildiyse (ör. 4K proje telefonda) canlıda cihazın en yükseği kullanılır;
+ * dosyadaki değer korunur. */
 export function applyRes(): void {
-  [S.W, S.H] = resolutionFor(S.res.q, S.res.a);
+  [S.W, S.H] = resolutionFor(Math.min(S.res.q, liveMaxQ()), S.res.a);
   // geniş en-boyda uzun kenar ekran kartının sınırını aşmasın (oran korunur)
   const lim = caps?.maxTex || 4096;
   if (Math.max(S.W, S.H) > lim) {

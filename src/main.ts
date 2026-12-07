@@ -45,6 +45,8 @@ import { stepOnce } from './export/frames';
 import { initCues } from './live/cues';
 import { initTimeline } from './live/timeline';
 import { loadFromLink } from './live/share-link';
+import { rtcFromLink } from './net/rtc-ui';
+import { decodeQR } from './net/qr-decode';
 import { createFrom } from './editor/actions';
 import { TEMPLATES, loadTemplate } from './templates/templates';
 import { initViewer, onResolution, requestThumb, updViewChip } from './viewer/viewer';
@@ -134,11 +136,16 @@ function start(): void {
   requestAnimationFrame(fit);
   commit();
   // paylaşılan bağlantı (#p=…): proje yüklenir, önceki proje geri al ile döner
+  // cihaz eşleme bağlantısı (#rtc=…): bu cihaz görüntü gönderen taraf olur
+  const paired = rtcFromLink();
   void loadFromLink().then((ok) => {
     if (ok) requestAnimationFrame(fit);
-    else if (!LS.get(KEYS.tips)) $('#tips').hidden = false;
+    else if (!paired && !LS.get(KEYS.tips)) $('#tips').hidden = false;
   });
-  addEventListener('hashchange', () => void loadFromLink().then((ok) => ok && requestAnimationFrame(fit)));
+  addEventListener('hashchange', () => {
+    if (rtcFromLink()) return;
+    void loadFromLink().then((ok) => ok && requestAnimationFrame(fit));
+  });
 
   // Yalnızca geliştirme / uçtan uca test derlemesinde test kancası.
   if (import.meta.env.DEV || import.meta.env.MODE === 'e2e') {
@@ -157,6 +164,7 @@ function start(): void {
       loadTemplate,
       TEMPLATES,
       stepOnce,
+      decodeQR,
     };
   }
   watchHiddenBottom();

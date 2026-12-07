@@ -48,20 +48,16 @@
     "png": "Görüntü kaydet",
     "png_sub": "önizlemenin PNG hali",
     "tips": "Hızlı başlangıç ipuçları",
-    "export": "Final dışa aktar",
-    "export_sub": "sesli video, süre ve kalite seçimi",
-    "out": "Ekrana gönder",
-    "out_sub": "projeksiyon, ikinci ekran, tam ekran çıkış",
     "cues": "Sahne hafızası",
     "cues_sub": "8 yuva, yumuşak geçişle çağır",
     "share": "Bağlantıyla paylaş",
     "share_sub": "proje adresin içinde; sunucu yok",
-    "timeline": "Zaman çizelgesi",
-    "timeline_sub": "ayarları anahtar karelerle zamana bağla",
     "about": "Hakkında",
     "about_sub": "sürüm notları, gizlilik, KVKK, koşullar",
     "comp": "Bileşen yap",
-    "comp_sub": "Modülleri tek kutuda topla"
+    "comp_sub": "Modülleri tek kutuda topla",
+    "send": "Görüntü gönder",
+    "send_sub": "Bu cihazı başka bir ilmek'e kamera yap"
   },
   "tpl": {
     "title": "Hazır sahneler",
@@ -528,6 +524,10 @@
     "comp_demo": {
       "name": "Bileşenli VJ Zinciri",
       "desc": "Kaleydo izi, VHS ve ritim üç bileşende: kutulara dokun, ayarları tek panelde"
+    },
+    "remote_neon": {
+      "name": "Telefon Kamerasıyla Neon",
+      "desc": "Telefonun kamerası Wi-Fi üzerinden gelir, kenarları neon çizgiye döner. Uzak Görüntü'de “Telefonla eşle”ye bas."
     }
   },
   "viewer": {
@@ -657,7 +657,10 @@
       "Bağlantının ortasındaki noktaya dokunmak bağlantıyı kaldırır."
     ],
     "keys": "Kısayollar",
-    "keys_text": "<kbd>Boşluk</kbd> oynat/durdur · <kbd>,</kbd> <kbd>.</kbd> bir kare geri/ileri · <kbd>&lt;</kbd> <kbd>&gt;</kbd> yavaşlat/hızlandır · <kbd>Home</kbd> başa sar · <kbd>Ctrl+E</kbd> dışa aktar · <kbd>Tab</kbd> modül ekle · <kbd>Ctrl+Z</kbd> geri al · <kbd>Ctrl+D</kbd> çoğalt · <kbd>Del</kbd> sil · <kbd>F</kbd> hepsini göster"
+    "keys_text": "<kbd>Boşluk</kbd> oynat/durdur · <kbd>,</kbd> <kbd>.</kbd> bir kare geri/ileri · <kbd>&lt;</kbd> <kbd>&gt;</kbd> yavaşlat/hızlandır · <kbd>Home</kbd> başa sar · <kbd>Ctrl+E</kbd> dışa aktar · <kbd>Tab</kbd> modül ekle · <kbd>Ctrl+Z</kbd> geri al · <kbd>Ctrl+D</kbd> çoğalt · <kbd>Del</kbd> sil · <kbd>F</kbd> hepsini göster",
+    "q_heavy": "1440p ve 4K canlıda ekran kartını çok yorar; kare hızı düşerse 1080p'ye in. Final 4K video için Dışa aktar › MP4 her kareyi eksiksiz çizer.",
+    "q_mobile": "Telefon ve tablette canlı kalite 1080p'ye kadar (bellek). 4K canlı çıkış için ilmek'i bilgisayarda aç.",
+    "q_gpu": "Bu ekran kartı daha yüksek canlı kaliteyi desteklemiyor."
   },
   "err": {
     "no_float": "Bu cihaz kayan noktalı doku desteklemiyor; parçacıklar çalışamıyor."
@@ -2672,6 +2675,20 @@
         "parlak": "LED'ler çok parlaktır ve güç kaynağını zorlar: düşük başla.",
         "hiz": "Saniyede kaç kez yollanır. Çoğu denetleyici için 30–44."
       }
+    },
+    "uzak": {
+      "name": "Uzak Görüntü",
+      "desc": "Telefonun ya da başka bir cihazın kamerasını veya ilmek çıkışını aynı Wi-Fi üzerinden kablosuz alır. QR kodla eşlenir, sunucu yoktur.",
+      "p": {
+        "esle": "Eşleme",
+        "fit": "Yerleşim",
+        "ayna": "Aynala"
+      },
+      "o": {
+        "fit": ["Doldur", "Sığdır"]
+      },
+      "act_start": "Telefonla eşle",
+      "act_stop": "Bağlantıyı kes"
     }
   },
   "export": {
@@ -2757,7 +2774,8 @@
     "spectrum": "Spektrum yalnızca girişine bağlı Ses modülünü dinler; bağlı değilse boş kalır. Bir Ses modülü ekleyip çıkışını Spektrum'un girişine bağla.",
     "band": "Girişine bir Ses modülü bağla (bağlı değilse 0 verir); çıkışını canlandırmak istediğin ayara bağla.",
     "gamepad": "Kumandayı bağla ve bir tuşuna bas: tarayıcı kumandayı ancak bir tuşa basılınca tanır.",
-    "bridge": "Ağa çıkmak için köprü gerekir: \"Köprü\" düğmesiyle indir, bilgisayarda node ilmek-kopru.mjs ile çalıştır."
+    "bridge": "Ağa çıkmak için köprü gerekir: \"Köprü\" düğmesiyle indir, bilgisayarda node ilmek-kopru.mjs ile çalıştır.",
+    "remote": "“Telefonla eşle”ye bas: çıkan kodu telefonun kamerasıyla okut. İki cihaz aynı Wi-Fi'de olmalı."
   },
   "out": {
     "title": "ilmek · çıkış",
@@ -2818,7 +2836,8 @@
       "klavye": "klavye 1-2-3",
       "dokun": "dokun / sürükle",
       "seri": "Arduino (USB)",
-      "ag": "OSC / Art-Net köprüsü"
+      "ag": "OSC / Art-Net köprüsü",
+      "telefon": "telefon (Wi-Fi)"
     }
   },
   "learn": {
@@ -3165,7 +3184,7 @@
           "<b>3B mapping efekti</b> grubunda <b>Efekt</b>'i <b>Kenar çizgileri</b> yap: kutunun keskin kenarları ışıkla çizilir.",
           "<b>Gölgelemeyi karart</b>'ı 1 yap: kutunun kendisi karanlık kalır, yalnız çizgiler yansır.",
           "Efekti <b>Tarama çizgisi</b> yap: ışık kutunun üstünde aşağıdan yukarı gezer.",
-          "Gerçek kutuya yansıtmak için Menü → Ekrana gönder ile projektöre çıkış ver, kalibrasyonu orada yap. Hazır sahnelerde <b>3B Mapping</b> kategorisinde 13 örnek var."
+          "Gerçek kutuya yansıtmak için önizlemedeki ekran düğmesiyle (Ekrana gönder) projektöre çıkış ver, kalibrasyonu orada yap. Hazır sahnelerde <b>3B Mapping</b> kategorisinde 13 örnek var."
         ]
       },
       "p_takip": {
@@ -3334,6 +3353,18 @@
           "<b>Kütüphaneye kaydet</b>'e bas: bileşen bu cihazda saklanır ve her projede kullanılabilir.",
           "<b>+ Modül</b>'ü aç ve <b>Bileşenler</b> sekmesine geç: kaydettiklerin ve hazır bileşenler (VHS, Neon, Kaleydo izi, Yumuşak ritim) burada. Dokununca kapalı bir kutu olarak eklenir."
         ]
+      },
+      "telefon": {
+        "title": "Telefonu kamera yap",
+        "desc": "Telefonun kamerasını Wi-Fi üzerinden kablosuz kaynak yap: QR kodla eşle, sunucu yok",
+        "steps": [
+          "<b>Uzak Görüntü</b> modülünü ekle: başka bir cihazın görüntüsünü kablosuz alır.",
+          "Uzak Görüntü'nün çıkışını <b>Çıkış</b>'a bağla.",
+          "Panelde <b>Telefonla eşle</b>'ye dokun: eşleme penceresi açılır.",
+          "Bu QR kodu telefonun kamera uygulamasıyla okut. Telefonda ilmek açılır; ne göndereceğini seç (arka kamera, ön kamera ya da telefondaki ilmek çıkışı).",
+          "Telefonda ikinci bir QR kod çıkar. <b>Kamerayla oku</b>'ya basıp onu bu cihazın kamerasına göster ya da kodu kopyalayıp aşağıya yapıştır. Bağlanınca görüntü modülden akar.",
+          "Şimdi telefonun yoksa pencereyi kapat; modüldeki düğmeyle istediğin an yeniden açarsın. İki cihaz aynı Wi-Fi'de olmalı; görüntü doğrudan cihazdan cihaza gider."
+        ]
       }
     },
     "auto": "Otomatik oynat",
@@ -3496,7 +3527,7 @@
     "testdesen": {
       "what": "Projektörü yüzeye hizalamak için hazır test görüntüleri: hizalama ızgarası, dama, numaralı hücreler, renk çubukları, gri basamaklar ve düz renk. Çizgiler tam piksel kalınlığında, hücreler kare kalır; böylece eğrilik ve odak kolayca görülür.",
       "how": [
-        "Test Deseni ekle ve Çıkış'a bağla; çıkışı projektöre gönder (Menü › Ekrana gönder).",
+        "Test Deseni ekle ve Çıkış'a bağla; çıkışı projektöre gönder (önizlemedeki ekran düğmesi › Ekrana gönder).",
         "Tip ile deseni seç; Yatay hücre sayısı ile ızgara sıklığını ayarla.",
         "Köşe Sabitle, Izgara Bükme ya da Render kalibrasyonunu bu desene bakarak yap.",
         "Bitince Test Deseni'ni gerçek içerikle değiştir."
@@ -4065,7 +4096,7 @@
         "Geniş içeriği (32:9 gibi) hazırla; her projektör için bir Projektör Bölme + Çıkış koy.",
         "Düzen ve projektör sayılarını gir; Parça ile bu çıkışın sırasını seç.",
         "Örtüşme ve Kenar harmanlama ile ortak bölgeyi ayarla; Örtüşmeyi göster kurulumda yardımcı olur.",
-        "Menü › Ekrana gönder › Her çıkışı ayrı ekrana yerleştir."
+        "Önizlemedeki ekran düğmesi › Her çıkışı ayrı ekrana yerleştir."
       ]
     },
     "optik": {
@@ -4326,6 +4357,21 @@
         "Hedef IP'ye denetleyicinin adresini, Evren'e ilk evreni yaz; Parlaklık'ı düşük başlat."
       ],
       "tips": ["RGB'de bir evren 170 LED taşır; fazlası sonraki evrenlere geçer."]
+    },
+    "uzak": {
+      "what": "Başka bir cihazın görüntüsünü kablosuz kaynak yapar: telefonun arka / ön kamerası ya da o cihazda açık ilmek projesinin çıkışı. Bağlantı iki cihaz arasında doğrudan kurulur (WebRTC, tarayıcının kendi özelliği); arada sunucu yoktur, görüntü hiçbir yere kaydedilmez. İki cihaz aynı yerel ağda (aynı Wi-Fi) olmalıdır.",
+      "how": [
+        "Uzak Görüntü ekle ve “Telefonla eşle”ye bas: ekranda bir QR kod çıkar.",
+        "Telefonun kamera uygulamasıyla kodu okut: telefonda ilmek açılır. Ne gönderileceğini seç (arka kamera, ön kamera ya da telefondaki ilmek çıkışı).",
+        "Telefonda çıkan ikinci QR kodu bu bilgisayarın kamerasına göster (“Kamerayla oku”) ya da kodu kopyalayıp buraya yapıştır.",
+        "Bağlanınca görüntü modülün çıkışından gelir; ardına istediğin efekti, takibi ya da maskeyi koy."
+      ],
+      "tips": [
+        "Misafir ve kurumsal Wi-Fi'ler cihazların birbirini görmesini engelleyebilir; telefonun kişisel erişim noktasına bağlanmak da işe yarar.",
+        "Telefonda ekran kapanmasın diye bağlıyken uyku engellenir; pil için telefonu şarja tak.",
+        "Birden çok Uzak Görüntü ekleyip birden çok telefonu aynı anda bağlayabilirsin.",
+        "Telefonda menüden “Görüntü gönder” ile kodu kendin okutup ya da yapıştırıp da bağlanabilirsin."
+      ]
     }
   },
   "helpui": {
@@ -4417,5 +4463,42 @@
       "Yayımlanan bir sayı ayarına dışarıdan kablo bağlayabilirsin: kabloyu kutuya bırakınca listede çıkar.",
       "Kaydedilen bileşenler yalnız bu cihazda durur; projeyi paylaşırsan bileşenler projeyle birlikte gider."
     ]
+  },
+  "rtc": {
+    "host_title": "Telefonla eşle",
+    "guest_title": "Görüntü gönder",
+    "preparing": "Hazırlanıyor…",
+    "host_s1": "Bu kodu telefonun kamerasıyla okut",
+    "host_s1_note": "Telefonda ilmek açılır. Kod okunmuyorsa bağlantıyı kopyalayıp telefona gönder.",
+    "host_s2": "Telefonda çıkan kodu buraya göster",
+    "scan": "Kamerayla oku",
+    "paste": "ya da kodu buraya yapıştır",
+    "paste_link": "ya da bağlantıyı buraya yapıştır",
+    "copy_link": "Bağlantıyı kopyala",
+    "copy_code": "Kodu kopyala",
+    "share": "Paylaş",
+    "copied": "Kopyalandı",
+    "lan_note": "İki cihaz aynı Wi-Fi'de olmalı. Bağlantı doğrudan iki cihaz arasında kurulur; görüntü sunucuya gitmez.",
+    "not_answer": "Bu, telefonun cevap kodu değil.",
+    "wrong_code": "Bu kod bu eşlemeye ait değil. Telefonda bağlantıyı yeniden aç.",
+    "not_offer": "Bu bir eşleme bağlantısı değil.",
+    "bad_offer": "Eşleme kodu bozuk ya da eskimiş. Bilgisayarda yeniden “Telefonla eşle”ye bas.",
+    "guest_need_code": "Bilgisayarda Uzak Görüntü modülünde “Telefonla eşle”ye bas ve çıkan kodu okut.",
+    "guest_s1": "Ne gönderilsin?",
+    "guest_s1_note": "Tarayıcı kamera izni isterse onayla.",
+    "guest_s2": "Bu kodu bilgisayarın kamerasına göster",
+    "src_back": "Arka kamera",
+    "src_front": "Ön kamera",
+    "src_out": "Bu ilmek çıkışı",
+    "src_none": "Yalnız bağlan",
+    "st_waiting": "Telefon bekleniyor…",
+    "st_connecting": "Bağlanıyor…",
+    "st_open": "Bağlandı: {name}",
+    "st_closed": "Bağlantı kapandı",
+    "st_failed": "Bağlanamadı. İki cihaz aynı Wi-Fi'de mi? Bazı ağlar cihazların birbirini görmesini engeller.",
+    "device": "cihaz",
+    "disconnect": "Bağlantıyı kes",
+    "cam_fail": "Kamera açılamadı. Tarayıcının kamera iznini kontrol et.",
+    "unsupported": "Bu tarayıcı doğrudan cihaz bağlantısını (WebRTC) desteklemiyor."
   }
 }

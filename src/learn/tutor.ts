@@ -25,6 +25,7 @@ import { TUTORIALS, type Step, type TutApi, type Tutorial } from './tutorials';
 import { picking, pickedIds, togglePick } from '../editor/comp-pick';
 import { compById, compOf, togglePub } from '../graph/comps';
 import { libComps } from '../library/comp-lib';
+import { rtcOpen } from '../net/rtc-ui';
 
 /**
  * Eğitim motoru. Uygulamayı kilitlemez: kart ve parlayan çerçeve üstte durur, tıklamalar alttaki
@@ -233,6 +234,7 @@ const API: TutApi = {
     ui.renderPanel();
   },
   libComps: () => libComps().length,
+  rtcOpen,
 };
 function T(type: string) {
   try {

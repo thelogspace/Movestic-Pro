@@ -11,6 +11,8 @@
 // - MIDI, USB seri kapı, oyun kumandası, klavye ve dokunma yalnız cihazda okunur;
 // - OSC / Art-Net yalnız kullanıcının kendi bilgisayarında çalışan köprü üzerinden, kullanıcının yazdığı adreslere gider;
 // - paylaşım bağlantısı projeyi adresin # kısmında taşır (sunucuya gitmez); yüklenen dosyaları içermez;
+// - cihaz eşleme (Uzak Görüntü): WebRTC, iceServers boş (STUN/TURN yok), yalnız yerel ağ, eşleme kodu kullanıcı elinde
+//   (QR / kopyala); görüntü iki cihaz arasında DTLS-SRTP ile şifreli gider, kaydedilmez;
 // - site GitHub Pages'te barınır: sayfa açılınca GitHub, IP adresi gibi teknik kayıtları kendi sorumluluğunda işler.
 // Açık rızaya dayanan işleme yoktur; bu yüzden rıza formu gösterilmez.
 
@@ -62,6 +64,7 @@ const TR: LegalDoc[] = [
         p: [
           'MIDI aygıtları, USB ile bağlanan kartlar (Arduino gibi), oyun kumandası, klavye ve dokunma yalnızca cihazınızda okunur. Tarayıcı bir aygıta erişmeden önce izin ister.',
           'OSC ve Art-Net modülleri, verileri yalnızca kendi bilgisayarınızda çalıştırdığınız ilmek köprüsü üzerinden ve yalnızca sizin yazdığınız ağ adreslerine gönderir. Bu veriler bize ulaşmaz.',
+          'Uzak Görüntü ve “Görüntü gönder” ile iki cihazınızı eşlediğinizde görüntü, tarayıcının WebRTC özelliğiyle yalnızca bu iki cihaz arasında, aynı yerel ağ üzerinden ve şifreli olarak gider. Eşleme kodu QR kod ya da kopyala / yapıştır ile sizin elinizle aktarılır; arada sunucu yoktur, görüntü kaydedilmez ve bize ulaşmaz. Bağlantıyı istediğiniz an kesebilirsiniz.',
           'Dışa aktardığınız video, görüntü ve proje dosyaları yalnızca sizin seçtiğiniz yere kaydedilir.',
         ],
       },
@@ -112,7 +115,7 @@ const TR: LegalDoc[] = [
       {
         h: 'İşlenen kişisel veriler',
         p: [
-          'ilmek uygulaması kişisel veri toplamaz ve cihazınızdan dışarı hiçbir veri göndermez. Projeleriniz, ayarlarınız, yüklediğiniz dosyalar ile kamera, mikrofon ve bağlı aygıtlardan gelen veriler yalnızca kendi cihazınızda işlenir ve tarafımıza ulaşmaz.',
+          'ilmek uygulaması kişisel veri toplamaz ve sizin başlattığınız bağlantılar (köprü, cihaz eşleme) dışında cihazınızdan dışarı hiçbir veri göndermez. Projeleriniz, ayarlarınız, yüklediğiniz dosyalar ile kamera, mikrofon ve bağlı aygıtlardan gelen veriler yalnızca kendi cihazınızda işlenir ve tarafımıza ulaşmaz.',
           'Bize e-posta ile başvurursanız yalnızca e-posta adresiniz ve mesajınızın içeriği işlenir.',
         ],
       },
@@ -231,6 +234,7 @@ const EN: LegalDoc[] = [
         p: [
           'MIDI devices, boards connected over USB (such as Arduino), gamepads, the keyboard and touch are read only on your device. The browser asks for permission before reaching a device.',
           'The OSC and Art-Net modules send data only through the ilmek bridge you run on your own computer, and only to network addresses you enter. This data never reaches us.',
+          'When you pair two of your devices with Remote Video and “Send video”, the picture travels only between those two devices, over the same local network and encrypted, using the browser’s WebRTC feature. The pairing code is carried by you, as a QR code or by copy / paste; there is no server in between, the picture is not recorded and never reaches us. You can disconnect at any time.',
           'Videos, images and project files you export are saved only where you choose.',
         ],
       },
@@ -287,7 +291,7 @@ const EN: LegalDoc[] = [
       {
         h: 'Personal data processed',
         p: [
-          'The ilmek app collects no personal data and sends nothing off your device. Your projects, settings, loaded files and the data coming from the camera, microphone and connected devices are processed only on your own device and never reach us.',
+          'The ilmek app collects no personal data and sends nothing off your device apart from the connections you start yourself (the bridge, device pairing). Your projects, settings, loaded files and the data coming from the camera, microphone and connected devices are processed only on your own device and never reach us.',
           'If you contact us by email, only your email address and the content of your message are processed.',
         ],
       },

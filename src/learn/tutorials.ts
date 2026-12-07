@@ -69,6 +69,8 @@ export interface TutApi {
   pub(type: string, k: string): void;
   /** kütüphanedeki bileşen sayısı */
   libComps(): number;
+  /** cihaz eşleme penceresi açık mı */
+  rtcOpen(): boolean;
 }
 
 export interface Step {
@@ -425,6 +427,31 @@ const BASIC: Tutorial[] = [
       look('#exp [data-k="mode"]'),
       look('#exp [data-k="q"]'),
       look('#exp .expbody'),
+    ],
+  },
+  {
+    key: 'telefon',
+    level: 'temel',
+    uses: ['uzak', 'cikis'],
+    steps: (a) => [
+      withScene(() => a.fresh([OUT], []), addStep(a, 'uzak')),
+      linkStep(a, 'uzak', 'cikis', 0),
+      {
+        at: () => (a.selected() === 'uzak' ? a.q('#panel .row[data-k="esle"] [data-act="act"]') : a.el('uzak')),
+        enter: () => a.select('uzak'),
+        done: () => a.rtcOpen(),
+        show: () => {
+          a.select('uzak');
+          a.click('#panel .row[data-k="esle"] [data-act="act"]');
+        },
+      },
+      look(() => a.q('#rtc .rtcqr') ?? a.q('#rtc .rtcbody')),
+      look(() => a.q('#rtc .rtccam')),
+      {
+        at: () => a.q('#rtc [data-act="close"]'),
+        done: () => !a.rtcOpen(),
+        show: () => a.click('#rtc [data-act="close"]'),
+      },
     ],
   },
 ];

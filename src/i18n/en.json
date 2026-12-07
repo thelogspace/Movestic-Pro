@@ -48,20 +48,16 @@
     "png": "Save image",
     "png_sub": "PNG of the preview",
     "tips": "Quick start tips",
-    "export": "Final export",
-    "export_sub": "video with audio, duration and quality",
-    "out": "Send to display",
-    "out_sub": "projector, second screen, fullscreen output",
     "cues": "Scene memory",
     "cues_sub": "8 slots, recall with a smooth morph",
     "share": "Share as link",
     "share_sub": "the project lives in the address; no server",
-    "timeline": "Timeline",
-    "timeline_sub": "tie settings to time with keyframes",
     "about": "About",
     "about_sub": "release notes, privacy, KVKK, terms",
     "comp": "Make component",
-    "comp_sub": "Pack modules into one box"
+    "comp_sub": "Pack modules into one box",
+    "send": "Send video",
+    "send_sub": "Use this device as a camera for another ilmek"
   },
   "tpl": {
     "title": "Ready-made scenes",
@@ -528,6 +524,10 @@
     "comp_demo": {
       "name": "Component VJ Chain",
       "desc": "Kaleido trail, VHS and beat in three components: tap a box, its settings sit in one panel"
+    },
+    "remote_neon": {
+      "name": "Neon from a Phone Camera",
+      "desc": "The phone camera arrives over Wi-Fi and its edges turn into neon lines. Press “Pair a phone” in Remote Video."
     }
   },
   "viewer": {
@@ -657,7 +657,10 @@
       "Tap the dot in the middle of a connection to remove it."
     ],
     "keys": "Shortcuts",
-    "keys_text": "<kbd>Space</kbd> play/pause · <kbd>,</kbd> <kbd>.</kbd> one frame back/forward · <kbd>&lt;</kbd> <kbd>&gt;</kbd> slower/faster · <kbd>Home</kbd> rewind · <kbd>Ctrl+E</kbd> export · <kbd>Tab</kbd> add module · <kbd>Ctrl+Z</kbd> undo · <kbd>Ctrl+D</kbd> duplicate · <kbd>Del</kbd> delete · <kbd>F</kbd> show all"
+    "keys_text": "<kbd>Space</kbd> play/pause · <kbd>,</kbd> <kbd>.</kbd> one frame back/forward · <kbd>&lt;</kbd> <kbd>&gt;</kbd> slower/faster · <kbd>Home</kbd> rewind · <kbd>Ctrl+E</kbd> export · <kbd>Tab</kbd> add module · <kbd>Ctrl+Z</kbd> undo · <kbd>Ctrl+D</kbd> duplicate · <kbd>Del</kbd> delete · <kbd>F</kbd> show all",
+    "q_heavy": "1440p and 4K are heavy on the graphics card live; drop to 1080p if the frame rate falls. For a final 4K video, Export › MP4 draws every frame in full.",
+    "q_mobile": "On phones and tablets live quality goes up to 1080p (memory). Open ilmek on a computer for live 4K output.",
+    "q_gpu": "This graphics card does not support a higher live quality."
   },
   "err": {
     "no_float": "This device does not support floating-point textures; particles cannot run."
@@ -2672,6 +2675,20 @@
         "parlak": "LEDs are very bright and load the power supply: start low.",
         "hiz": "Packets per second. 30–44 suits most controllers."
       }
+    },
+    "uzak": {
+      "name": "Remote Video",
+      "desc": "Receives a phone's or another device's camera or ilmek output wirelessly over the same Wi-Fi. Paired with a QR code, no server.",
+      "p": {
+        "esle": "Pairing",
+        "fit": "Layout",
+        "ayna": "Mirror"
+      },
+      "o": {
+        "fit": ["Fill", "Fit"]
+      },
+      "act_start": "Pair a phone",
+      "act_stop": "Disconnect"
     }
   },
   "export": {
@@ -2757,7 +2774,8 @@
     "spectrum": "Spectrum listens only to the Audio module connected to its input; without one it stays empty. Add an Audio module and connect its output to Spectrum's input.",
     "band": "Connect an Audio module to its input (without one it outputs 0); connect its output to the setting you want to animate.",
     "gamepad": "Connect the gamepad and press any button: browsers only detect a gamepad after a button press.",
-    "bridge": "Reaching the network needs the bridge: download it with the \"Bridge\" button and run node ilmek-kopru.mjs on the computer."
+    "bridge": "Reaching the network needs the bridge: download it with the \"Bridge\" button and run node ilmek-kopru.mjs on the computer.",
+    "remote": "Press “Pair a phone” and scan the code with the phone's camera. Both devices must be on the same Wi-Fi."
   },
   "out": {
     "title": "ilmek · output",
@@ -2818,7 +2836,8 @@
       "klavye": "keys 1-2-3",
       "dokun": "touch / drag",
       "seri": "Arduino (USB)",
-      "ag": "OSC / Art-Net bridge"
+      "ag": "OSC / Art-Net bridge",
+      "telefon": "phone (Wi-Fi)"
     }
   },
   "learn": {
@@ -3165,7 +3184,7 @@
           "In the <b>3D mapping effect</b> group set <b>Effect</b> to <b>Edge lines</b>: the box's sharp edges are drawn in light.",
           "Set <b>Darken shading</b> to 1: the box itself stays dark and only the lines are projected.",
           "Switch the effect to <b>Scan line</b>: light travels up across the box.",
-          "To project onto a real box, send the output to the projector with Menu → Send to screen and calibrate there. Ready scenes have 13 examples in the <b>3D Mapping</b> category."
+          "To project onto a real box, send the output to the projector with the screen button on the preview (Send to display) and calibrate there. Ready scenes have 13 examples in the <b>3D Mapping</b> category."
         ]
       },
       "p_takip": {
@@ -3334,6 +3353,18 @@
           "Press <b>Save to library</b>: the component is kept on this device and can be used in any project.",
           "Open <b>+ Module</b> and switch to the <b>Components</b> tab: your saved ones and the built-ins (VHS, Neon, Kaleido trail, Smooth beat) are here. Tap one to add it as a closed box."
         ]
+      },
+      "telefon": {
+        "title": "Phone as a camera",
+        "desc": "Make a phone camera a wireless source over Wi-Fi: pair with a QR code, no server",
+        "steps": [
+          "Add the <b>Remote Video</b> module: it receives another device's picture wirelessly.",
+          "Wire Remote Video's output to <b>Output</b>.",
+          "Tap <b>Pair a phone</b> in the panel: the pairing window opens.",
+          "Scan this QR code with the phone's camera app. ilmek opens on the phone; choose what to send (back camera, front camera or the phone's ilmek output).",
+          "A second QR code appears on the phone. Press <b>Scan with camera</b> and show it to this device's camera, or copy the code and paste it below. Once connected the picture flows from the module.",
+          "If you have no phone at hand, close the window; the module's button opens it again any time. Both devices must be on the same Wi-Fi; the picture goes straight from device to device."
+        ]
       }
     },
     "auto": "Autoplay",
@@ -3493,7 +3524,7 @@
     "testdesen": {
       "what": "Ready test images for aligning a projector to a surface: alignment grid, checker, numbered cells, color bars, gray steps and flat color. Lines are exactly one pixel wide and cells stay square, so keystone and focus errors are easy to see.",
       "how": [
-        "Add Test Pattern, connect it to Output and send the output to the projector (Menu › Send to display).",
+        "Add Test Pattern, connect it to Output and send the output to the projector (screen button on the preview › Send to display).",
         "Pick the pattern with Type; set grid density with Columns.",
         "Do Corner Pin, Grid Warp or Render calibration while looking at this pattern.",
         "When done, replace the Test Pattern with your real content."
@@ -4067,7 +4098,7 @@
         "Prepare wide content (like 32:9); put one Projector Split + Output per projector.",
         "Enter the layout and projector counts; pick this output's position with Part.",
         "Set the shared area with Overlap and Edge blend; Show overlap helps during setup.",
-        "Menu › Send to display › Place each output on its own screen."
+        "Screen button on the preview › Place each output on its own screen."
       ]
     },
     "optik": {
@@ -4325,6 +4356,21 @@
         "Enter the controller's address in Target IP and the first universe in Universe; start with low Brightness."
       ],
       "tips": ["In RGB one universe carries 170 LEDs; more spill into the next universes."]
+    },
+    "uzak": {
+      "what": "Makes another device's picture a wireless source: the phone's back / front camera or the output of the ilmek project open on that device. The connection goes directly between the two devices (WebRTC, built into the browser); there is no server in between and the picture is not stored anywhere. Both devices must be on the same local network (same Wi-Fi).",
+      "how": [
+        "Add Remote Video and press “Pair a phone”: a QR code appears.",
+        "Scan it with the phone's camera app: ilmek opens on the phone. Choose what to send (back camera, front camera or the phone's ilmek output).",
+        "Show the second QR code on the phone to this computer's camera (“Scan with camera”), or copy the code and paste it here.",
+        "Once connected the picture comes from the module's output; add any effect, tracking or mask after it."
+      ],
+      "tips": [
+        "Guest and office Wi-Fi may stop devices from seeing each other; joining the phone's personal hotspot also works.",
+        "While connected the phone screen is kept awake; plug the phone in to save battery.",
+        "Add several Remote Video modules to connect several phones at once.",
+        "On the phone, Menu › “Send video” lets you scan or paste the code yourself."
+      ]
     }
   },
   "helpui": {
@@ -4416,5 +4462,42 @@
       "You can wire a number into a published setting from outside: drop the wire on the box and it shows in the list.",
       "Saved components stay on this device only; a shared project carries its components with it."
     ]
+  },
+  "rtc": {
+    "host_title": "Pair a phone",
+    "guest_title": "Send video",
+    "preparing": "Preparing…",
+    "host_s1": "Scan this code with the phone's camera",
+    "host_s1_note": "ilmek opens on the phone. If the code does not scan, copy the link and send it to the phone.",
+    "host_s2": "Show the code from the phone here",
+    "scan": "Scan with camera",
+    "paste": "or paste the code here",
+    "paste_link": "or paste the link here",
+    "copy_link": "Copy link",
+    "copy_code": "Copy code",
+    "share": "Share",
+    "copied": "Copied",
+    "lan_note": "Both devices must be on the same Wi-Fi. The connection goes directly between them; the picture never goes to a server.",
+    "not_answer": "This is not the phone's reply code.",
+    "wrong_code": "This code belongs to another pairing. Open the link on the phone again.",
+    "not_offer": "This is not a pairing link.",
+    "bad_offer": "The pairing code is damaged or old. Press “Pair a phone” on the computer again.",
+    "guest_need_code": "On the computer, press “Pair a phone” in a Remote Video module and scan the code.",
+    "guest_s1": "What should be sent?",
+    "guest_s1_note": "Allow camera access if the browser asks.",
+    "guest_s2": "Show this code to the computer's camera",
+    "src_back": "Back camera",
+    "src_front": "Front camera",
+    "src_out": "This ilmek output",
+    "src_none": "Connect only",
+    "st_waiting": "Waiting for the phone…",
+    "st_connecting": "Connecting…",
+    "st_open": "Connected: {name}",
+    "st_closed": "Connection closed",
+    "st_failed": "Could not connect. Are both devices on the same Wi-Fi? Some networks stop devices from seeing each other.",
+    "device": "device",
+    "disconnect": "Disconnect",
+    "cam_fail": "Could not open the camera. Check the browser's camera permission.",
+    "unsupported": "This browser does not support direct device connections (WebRTC)."
   }
 }

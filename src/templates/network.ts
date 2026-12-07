@@ -115,4 +115,27 @@ export const NETWORK_TPL: Template[] = [
         ],
       ),
   },
+  {
+    key: 'remote_neon',
+    cat: 'canli',
+    tags: ['telefon'],
+    g: () =>
+      build(
+        [
+          ['ds', 'desen', 0, 40, { tip: 2, sik: 9, kal: 0.25, spd: 0.25, c1: '#3a1d6e', c2: '#07040f' }],
+          ['uz', 'uzak', 0, 260, {}],
+          ['kn', 'kenar', 230, 260, { guc: 4, esik: 0.12 }],
+          ['pr', 'parlama', 460, 260, { esik: 0.15, rad: 18, guc: 2.2 }],
+          ['kr', 'karistir', 690, 40, { mod: 1, mik: 1 }],
+          ['o', 'cikis', 920, 40, {}],
+        ],
+        [
+          ['ds', 'kr', 0],
+          ['uz', 'kn', 0],
+          ['kn', 'pr', 0],
+          ['pr', 'kr', 1],
+          ['kr', 'o', 0],
+        ],
+      ),
+  },
 ];

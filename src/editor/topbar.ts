@@ -21,7 +21,6 @@ import { fit } from './node-view';
 import { select } from './panel';
 import { toast } from './toast';
 import { exportOpen, openExport } from '../export/export-dialog';
-import { outMenu } from '../viewer/out-window';
 import { toggleCues } from '../live/cues';
 import { toggleTimeline } from '../live/timeline';
 import { shareLink } from '../live/share-link';
@@ -30,6 +29,7 @@ import { learnOpen, openLearn } from '../learn/learn';
 import { openAbout } from '../about/about';
 import { startTutorial } from '../learn/tutor';
 import { endPick, picking, startPick } from './comp-pick';
+import { openGuest, rtcOpen } from '../net/rtc-ui';
 import { compById, compOf, upstream } from '../graph/comps';
 
 export function updUndo(): void {
@@ -108,17 +108,17 @@ export function initTopbar(): void {
   $('#bMenu').onclick = (e) => {
     if (popOpen()) return closePop();
     const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    // sade menü: final dışa aktar (üst çubuk), ekrana gönder (önizleme / Çıkış modülü) ve zaman çizelgesi
+    // (alt çubuk) kendi düğmelerinden açılır, burada tekrar edilmez
     openPop(r.right - 260, r.bottom + 6, '', [
-      { label: t('menu.export'), sub: t('menu.export_sub'), act: openExport },
-      { label: t('menu.out'), sub: t('menu.out_sub'), act: () => void outMenu(r.right - 260, r.bottom + 6) },
       { label: t('menu.cues'), sub: t('menu.cues_sub'), act: () => toggleCues() },
-      { label: t('menu.timeline'), sub: t('menu.timeline_sub'), act: () => toggleTimeline() },
       {
         label: t('menu.comp'),
         sub: t('menu.comp_sub'),
         act: () => startPick(S.sel && !compById(S.sel) && !compOf(S.sel) ? upstream(S.sel) : []),
       },
       { label: t('menu.share'), sub: t('menu.share_sub'), act: () => void shareLink() },
+      { label: t('menu.send'), sub: t('menu.send_sub'), act: () => openGuest() },
       { label: t('menu.settings'), sub: t('menu.settings_sub'), act: openProjectSettings },
       { label: t('menu.new'), sub: t('menu.new_sub'), act: () => loadTemplate(TEMPLATES.length - 1) },
       {
@@ -187,7 +187,7 @@ export function initTopbar(): void {
       else if (document.body.classList.contains('fs')) toggleFullscreen();
       return;
     }
-    if (typing || pickerOpen() || exportOpen() || galleryOpen() || learnOpen() || helpOpen()) return;
+    if (typing || pickerOpen() || exportOpen() || galleryOpen() || learnOpen() || helpOpen() || rtcOpen()) return;
     const mod = e.ctrlKey || e.metaKey;
     const k = e.key.toLowerCase();
     if (mod && k === 'z') {

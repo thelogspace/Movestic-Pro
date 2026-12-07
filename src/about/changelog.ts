@@ -2,7 +2,7 @@
 // package.json'daki sürüm aynı olmalıdır (testle denetlenir). Bütün geçmiş uygulamada gösterilir:
 // Menü › Hakkında › Sürüm notları.
 
-export const APP_VERSION = '2.20.0';
+export const APP_VERSION = '2.21.0';
 
 export interface ChangelogEntry {
   version: string;
@@ -13,6 +13,22 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '2.21.0',
+    date: '2026-12-07',
+    tr: [
+      'Uzak Görüntü: telefonun (ya da başka bir cihazın) kamerası aynı yerel ağdan doğrudan ilmek’e gelir. Modülde “Telefonla eşle” bir QR gösterir; telefonla okut, kaynağı seç (arka / ön kamera ya da o cihazdaki ilmek çıkışı), cevap QR’ını bilgisayarın kamerasına göster ya da kodu yapıştır. Telefondan Menü › “Görüntü gönder” de aynı işi yapar.',
+      'Bağlantı tarayıcının kendi WebRTC’siyle kurulur: sunucu, STUN ya da TURN yok; görüntü iki cihaz arasında şifreli gider, hiçbir yere kaydedilmez. QR kodlayıcı ve çözücü (Reed–Solomon hata düzeltmeli) kendi kodumuzdur; yeni örnek sahne “Telefon Kamerasıyla Neon”, yeni eğitim “Telefonu kamera yap” (34. eğitim).',
+      'Canlı 4K: proje ayarlarında 1440p ve 4K artık canlıda da seçilebilir (bilgisayarda, ekran kartı izin verdikçe); ikinci ekran / projektör çıkışı 4K televizyonu tam çözünürlükte sürer. Telefon ve tablette canlı kalite 1080p’de kalır; 4K proje orada 1080p açılır, dosyadaki değer korunur.',
+      'Sade menü: final dışa aktar (üst çubuktaki düğme), ekrana gönder (önizlemedeki ekran düğmesi ve Çıkış modülü) ve zaman çizelgesi (alt çubuk) kendi düğmelerinden açıldığı için üç çizgili menüden çıkarıldı.',
+    ],
+    en: [
+      'Remote Video: a phone’s (or another device’s) camera comes straight into ilmek over the same local network. “Pair a phone” in the module shows a QR code; scan it with the phone, pick the source (back / front camera or that device’s ilmek output) and show the answer QR to the computer’s camera, or paste the code. Menu › “Send video” on the phone does the same.',
+      'The connection uses the browser’s own WebRTC: no server, STUN or TURN; video goes encrypted between the two devices and is never stored. The QR encoder and decoder (with Reed–Solomon error correction) are our own code; new example scene “Neon from a Phone Camera”, new tutorial “Phone as a camera” (34th tutorial).',
+      'Live 4K: 1440p and 4K can now be chosen live in project settings (on computers, as far as the graphics card allows); the second screen / projector output drives a 4K TV at full resolution. Phones and tablets stay at 1080p live; a 4K project opens at 1080p there and the saved value is kept.',
+      'Simpler menu: final export (the button in the top bar), send to display (the screen button on the preview and the Output module) and the timeline (bottom bar) have their own buttons, so they were removed from the three-line menu.',
+    ],
+  },
   {
     version: '2.20.0',
     date: '2026-12-07',

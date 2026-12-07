@@ -3,10 +3,19 @@ import type { Cues } from '../live/cue-data';
 import { emptyAnim, type Anim } from '../live/anim';
 import { COARSE } from './dom';
 
-/** Çıkış çözünürlüğü seçenekleri. İlk LIVE_QUALITIES tanesi canlı önizleme içindir; üstü yalnızca kare kare çıktıda. */
+/** Çıkış çözünürlüğü seçenekleri (canlı da, dışa aktarma da). */
 export const QUALITY = [360, 540, 720, 1080, 1440, 2160] as const;
 export const QUALITY_NAMES = ['360p', '540p', '720p', '1080p', '1440p', '4K'] as const;
-export const LIVE_QUALITIES = 4;
+/** Telefon / tablette canlı kalite 1080p'de durur (bellek); bilgisayarda ekran kartı izin verdikçe 4K'ya kadar. */
+export const MOBILE_LIVE_Q = 3;
+
+/** Bu cihazda canlı çalışabilecek en yüksek kalite indeksi (saf; testte cihaz bilgisi verilir). */
+export function liveMaxQFor(coarse: boolean, maxTex: number): number {
+  if (coarse) return MOBILE_LIVE_Q;
+  let q = MOBILE_LIVE_Q;
+  for (let i = q + 1; i < QUALITY.length; i++) if (resolutionFor(i, 0)[0] <= maxTex) q = i;
+  return q;
+}
 export const ASPECTS: ReadonlyArray<readonly [number, number]> = [
   [16, 9],
   [1, 1],

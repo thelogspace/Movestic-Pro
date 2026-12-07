@@ -1,7 +1,7 @@
-import { $, esc, isMobile } from '../core/dom';
+import { $, COARSE, esc, isMobile } from '../core/dom';
 import { fmt } from '../core/format';
 import { t, tl } from '../core/i18n';
-import { ASPECT_NAMES, IDX, LIVE_QUALITIES, QUALITY_NAMES, RT, S, invalidate } from '../core/state';
+import { ASPECT_NAMES, IDX, QUALITY_NAMES, RT, S, invalidate } from '../core/state';
 import { caps } from '../core/gl/context';
 import { clamp } from '../core/math';
 import type { Comp, GraphNode, NumParam, ParamDef } from '../core/types';
@@ -10,7 +10,7 @@ import { P, tlTime } from '../graph/evaluate';
 import { CURVE_N, curveStr, curveVals } from '../graph/params';
 import { connect, removeWire, reaches, addNode } from '../graph/model';
 import { commit, undo } from '../graph/history';
-import { applyRes } from '../graph/project';
+import { applyRes, liveMaxQ } from '../graph/project';
 import { G } from '../core/state';
 import { IC } from './icons';
 import { openCompHelp, openHelp } from './help';
@@ -205,11 +205,15 @@ function paramsHTML(n: GraphNode): string {
 function projectHTML(): string {
   const nw = G.wires.length;
   const langs = Object.entries({ tr: 'Türkçe', en: 'English' });
+  const maxQ = liveMaxQ();
+  const curQ = Math.min(S.res.q, maxQ);
   return `<button class="grab" type="button" data-act="tall" aria-label="${esc(t('panel.grow'))}"></button>
  <div class="phd" style="--c:var(--acc)"><span class="mono">il</span><div><h2>${esc(t('project.title'))}</h2><small>${esc(t('project.stats', { nodes: G.nodes.length, wires: nw, w: S.W, h: S.H, bits: caps?.half ? '16-bit' : '8-bit' }))}</small></div><div class="pact"><button class="ib only-m" type="button" data-act="close" aria-label="${esc(t('common.close'))}">${IC.x}</button></div></div>
- <h3>${esc(t('project.quality'))}</h3><div class="seg" data-res="q">${QUALITY_NAMES.slice(0, LIVE_QUALITIES)
-   .map((x, i) => `<button type="button" data-v="${i}" aria-pressed="${S.res.q === i}">${x}</button>`)
-   .join('')}</div>
+ <h3>${esc(t('project.quality'))}</h3><div class="seg" data-res="q">${QUALITY_NAMES.slice(0, maxQ + 1)
+   .map((x, i) => `<button type="button" data-v="${i}" aria-pressed="${curQ === i}">${x}</button>`)
+   .join(
+     '',
+   )}</div>${curQ >= 4 ? `<p class="keys">${esc(t('project.q_heavy'))}</p>` : ''}${maxQ < QUALITY_NAMES.length - 1 ? `<p class="keys">${esc(t(COARSE ? 'project.q_mobile' : 'project.q_gpu'))}</p>` : ''}
  <h3>${esc(t('project.aspect'))}</h3><div class="seg" data-res="a">${ASPECT_NAMES.map((x, i) => `<button type="button" data-v="${i}" aria-pressed="${S.res.a === i}">${x}</button>`).join('')}</div>
  <h3>${esc(t('project.gpu'))}</h3><p class="keys gpu"><b>${esc(caps?.gpu ?? '?')}</b><br>${esc(t(`project.gpu_${caps?.gpuKind ?? 'unknown'}`))}</p>
  <h3>${esc(t('project.language'))}</h3><div class="seg" data-lang>${langs.map(([k, v]) => `<button type="button" data-v="${k}" aria-pressed="${document.documentElement.lang === k}">${v}</button>`).join('')}</div>
