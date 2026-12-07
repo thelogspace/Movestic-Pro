@@ -9,6 +9,10 @@ import { defOf } from './defs';
 import { defaults } from './params';
 
 /** Dizinleri ve topolojik sırayı yeniler, portları ve kabloları yeniden çizer. */
+let changeHook: () => void = () => undefined;
+/** Grafik her değiştiğinde çağrılır (ör. saklı dosyaları modüllere geri yüklemek için; main bağlar). */
+export const setGraphHook = (fn: () => void): void => void (changeHook = fn);
+
 export function graphChanged(): void {
   IDX.byId = new Map(G.nodes.map((n) => [n.id, n]));
   G.wires = G.wires.filter((w) => IDX.byId.has(w.a) && IDX.byId.has(w.b));
@@ -26,6 +30,7 @@ export function graphChanged(): void {
   for (const n of G.nodes) ui.refreshPorts(n.id);
   ui.drawWires();
   invalidate();
+  changeHook();
 }
 
 function pushTo(m: Map<string, Wire[]>, k: string, w: Wire): void {

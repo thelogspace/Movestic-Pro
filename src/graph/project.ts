@@ -7,6 +7,7 @@ import { T, defOf } from './defs';
 import { curveStr, curveVals, hasValue } from './params';
 import { disposeRuntime, graphChanged } from './model';
 import { normalizeCues, type Cues } from '../live/cue-data';
+import { ASSET_ID } from '../library/assets';
 
 export const PROJECT_VERSION = 2;
 const MAX_TEXT = 2000;
@@ -76,6 +77,9 @@ export function normalize(input: unknown, defs: Record<string, NodeDef> = T, fal
     const src = obj(n.p) ?? {};
     const p: Params = {};
     for (const q of d.ps) {
+      // dosya ayarı: yalnız dosya deposundaki içerik özeti saklanır
+      if (q.t === 'file' && typeof src[q.k] === 'string' && ASSET_ID.test(src[q.k] as string))
+        p[q.k] = src[q.k] as string;
       if (!hasValue(q)) continue;
       const v = src[q.k];
       if (q.t === 'num') {

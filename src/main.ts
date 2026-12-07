@@ -17,7 +17,8 @@ import { KEYS, LS } from './core/storage';
 import { createContext } from './core/gl/context';
 import { applyRes, restore, serialize } from './graph/project';
 import { commit, setSaveHook } from './graph/history';
-import { addNode, connect } from './graph/model';
+import { addNode, connect, setGraphHook } from './graph/model';
+import { syncAssets } from './library/asset-sync';
 import { T } from './graph/defs';
 import { IC } from './editor/icons';
 import { toast } from './editor/toast';
@@ -119,6 +120,8 @@ function start(): void {
   if (!saved) markBaseline(); // ilk açılıştaki örnek sahne geçmişe ancak değişince girer
   setRecordGuard(() => !tutorialOn());
   setSaveHook(noteSaved);
+  setGraphHook(syncAssets);
+  syncAssets(); // açılışta yüklenen projenin dosyaları
   setThumbSource(requestThumb);
   void initLibrary();
   requestAnimationFrame(fit);

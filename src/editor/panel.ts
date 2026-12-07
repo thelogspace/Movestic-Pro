@@ -22,6 +22,7 @@ import { deleteSelected, duplicate } from './actions';
 import { updViewChip } from '../viewer/viewer';
 import { syncPins } from '../viewer/corner-handles';
 import { syncTrackSelect } from '../viewer/track-select';
+import { keepFile } from '../library/asset-sync';
 
 const panel = () => $('#panel');
 const pdef = (n: GraphNode, k: string): ParamDef | undefined => defOf(n.type).ps.find((p) => p.k === k);
@@ -386,7 +387,8 @@ export function initPanel(): void {
       if (f && rt) {
         defOf(n.type).onFile?.(n, rt, f);
         renderPanel();
-        commit();
+        // dosya cihazda saklanır; proje yeniden açılınca geri yüklenir
+        keepFile(n.id, k, f, commit);
       }
       return;
     }
