@@ -29,6 +29,8 @@ export interface ProjectFile {
   cues?: Cues;
   /** zaman çizelgesi (anahtar kare varsa ya da süre/kip değiştiyse yazılır) */
   anim?: Anim;
+  /** sahne kipinde gösterilen ayarlar ('modül|ayar'; varsa yazılır) */
+  stage?: string[];
   /** geçmişteki kimlik: yoksa yüklenince yenisi verilir (hazır sahne, içe aktarılan dosya, paylaşım bağlantısı) */
   sid?: string;
   name?: string;
@@ -51,6 +53,7 @@ export function serialize(): ProjectFile {
       : {}),
     ...(G.cues.some(Boolean) ? { cues: JSON.parse(JSON.stringify(G.cues)) as Cues } : {}),
     ...animOut(),
+    ...(G.stage.length ? { stage: [...G.stage] } : {}),
     sid: G.sid,
     ...(G.name ? { name: G.name } : {}),
   };
@@ -150,6 +153,8 @@ export function normalize(input: unknown, defs: Record<string, NodeDef> = T, fal
   if (anim) out.anim = anim;
   const cues = normalizeCues(g?.cues, out.nodes, (t) => defs[t]);
   if (cues.some(Boolean)) out.cues = cues;
+  const stage = normalizeStage(g?.stage, out.nodes, defs);
+  if (stage.length) out.stage = stage;
   if (typeof g?.sid === 'string' && SID.test(g.sid)) out.sid = g.sid;
   if (typeof g?.name === 'string' && g.name.trim()) out.name = g.name.trim().slice(0, MAX_NAME);
   return out;
@@ -157,6 +162,26 @@ export function normalize(input: unknown, defs: Record<string, NodeDef> = T, fal
 
 /** Bu cihazda canlı çalışabilecek en yüksek kalite indeksi (telefonda 1080p, bilgisayarda 4K'ya kadar). */
 export const liveMaxQ = (): number => liveMaxQFor(COARSE, caps?.maxTex || 4096);
+
+/** Sahne kipinde gösterilebilen ayar türleri. */
+export const STAGE_TYPES = new Set(['num', 'bool', 'sel', 'col']);
+export const MAX_STAGE = 32;
+
+/** Sahne listesi: yalnız var olan modüllerin gösterilebilen ayarları, tekrarsız. */
+export function normalizeStage(v: unknown, nodes: GraphNode[], defs: Record<string, NodeDef> = T): string[] {
+  if (!Array.isArray(v)) return [];
+  const types = new Map(nodes.map((n) => [n.id, n.type]));
+  const out: string[] = [];
+  for (const x of v) {
+    if (typeof x !== 'string' || out.includes(x)) continue;
+    const [id = '', k = ''] = x.split('|');
+    const d = defs[types.get(id) ?? ''];
+    const p = d?.ps.find((q) => q.k === k);
+    if (p && STAGE_TYPES.has(p.t)) out.push(x);
+    if (out.length >= MAX_STAGE) break;
+  }
+  return out;
+}
 
 /** Çıkış çözünürlüğünü uygular; bütün modül dokuları yeni boyutta yeniden kurulur. Proje cihazın
  * kaldıramayacağı bir kalitede kaydedildiyse (ör. 4K proje telefonda) canlıda cihazın en yükseği kullanılır;
@@ -208,6 +233,7 @@ export function restore(input: unknown, fresh = false): void {
   G.comps = g.comps ?? [];
   G.cues = g.cues ?? [];
   G.anim = g.anim ?? emptyAnim();
+  G.stage = g.stage ?? [];
   G.sid = g.sid ?? newSid();
   G.name = g.name ?? '';
   S.res.q = g.res.q;

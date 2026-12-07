@@ -1,0 +1,246 @@
+/* Sahne kipi: büyük önizleme + ayar destesi (bilgisayarda sağda, dik telefonda altta) */
+#stage {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 360px;
+  z-index: 101;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg2);
+  border-left: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+#stage[hidden] {
+  display: none;
+}
+body.stage #vw {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 360px;
+  bottom: 0;
+  width: auto;
+  max-height: none;
+  aspect-ratio: auto;
+  z-index: 100;
+  border-radius: 0;
+  border: 0;
+  cursor: default;
+}
+body.stage #vw .opt {
+  display: inline-grid !important;
+}
+body.stage.fs #vw {
+  right: 0;
+}
+body.stage.fs #stage {
+  display: none;
+}
+.sthd {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 12px;
+  padding-top: max(10px, env(safe-area-inset-top));
+  border-bottom: 1px solid var(--line);
+}
+.sthd b {
+  font-size: 17px;
+}
+.sthd .sp {
+  flex: 1;
+}
+.stbody {
+  flex: 1;
+  overflow: auto;
+  padding: 4px 14px 16px;
+}
+.stsec h4 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 14px 0 8px;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--mut);
+}
+.stcues {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.stcues button {
+  height: 52px;
+  border-radius: 12px;
+  border: 1px dashed var(--line);
+  background: transparent;
+  color: var(--mut);
+  font: inherit;
+  font-size: 18px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.stcues button.has {
+  border-style: solid;
+  border-color: var(--acc);
+  color: var(--ink);
+  background: color-mix(in srgb, var(--acc) 16%, transparent);
+}
+.stcues button:active {
+  transform: scale(0.96);
+}
+.strow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.strow .stl {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+.strow .stl b {
+  font-size: 15px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.strow .stl small {
+  color: var(--mut);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.strow .stc {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.strow > .ib {
+  grid-row: 1;
+  grid-column: 2;
+}
+.strow.st-bool .stc,
+.strow.st-col .stc {
+  grid-column: 2;
+  grid-row: 1;
+}
+.strow.st-bool > .ib,
+.strow.st-col > .ib {
+  grid-column: 3;
+}
+.strow.st-bool,
+.strow.st-col {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+.strow input[type='range'] {
+  flex: 1;
+  height: 36px;
+  min-width: 0;
+}
+.strow output {
+  min-width: 48px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+.strow select {
+  flex: 1;
+  height: 40px;
+}
+.strow .seg {
+  flex: 1;
+}
+.strow input[type='color'] {
+  width: 56px;
+  height: 36px;
+}
+.stbound {
+  flex: 1;
+  color: var(--mut);
+  font-size: 13px;
+}
+.stempty {
+  color: var(--mut);
+  font-size: 14px;
+}
+.stempty p {
+  margin: 4px 0 12px;
+}
+.stadd {
+  margin-top: 12px;
+  width: 100%;
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.stadd svg {
+  width: 18px;
+  height: 18px;
+}
+.stq {
+  width: 100%;
+  height: 42px;
+  margin-bottom: 8px;
+}
+.stgrp h5 {
+  margin: 12px 0 6px;
+  font-size: 14px;
+}
+.stgrp h5 small {
+  color: var(--mut);
+  font-weight: 500;
+}
+.stchips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.stchips .chip[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+}
+/* dik telefon: önizleme üstte (16:9), deste altta */
+@media (max-width: 899px) and (orientation: portrait) {
+  body.stage #vw {
+    right: 0;
+    bottom: auto;
+    height: min(56.25vw, 42vh);
+  }
+  #stage {
+    top: min(56.25vw, 42vh);
+    left: 0;
+    width: auto;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  .sthd {
+    padding-top: 10px;
+  }
+}
+@media (max-width: 899px) and (orientation: landscape) {
+  #stage {
+    width: min(320px, 44vw);
+  }
+  body.stage #vw {
+    right: min(320px, 44vw);
+  }
+}

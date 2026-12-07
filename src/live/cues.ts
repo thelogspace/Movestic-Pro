@@ -32,7 +32,8 @@ function render(): void {
     const tip = has ? t(saveMode ? 'cues.overwrite' : 'cues.recall', { n: i + 1 }) : t('cues.empty', { n: i + 1 });
     return `<button type="button" data-slot="${i}" class="${cls}" title="${esc(tip)}" aria-label="${esc(tip)}">${i + 1}</button>`;
   }).join('');
-  el.innerHTML = `<div class="cslots">${slots}</div><div class="ctools"><button type="button" class="chip" data-act="save" aria-pressed="${saveMode}">${esc(
+  const hint = G.cues.some(Boolean) ? '' : `<p class="chint">${esc(t('cues.hint'))}</p>`;
+  el.innerHTML = `${hint}<div class="cslots">${slots}</div><div class="ctools"><button type="button" class="chip" data-act="save" aria-pressed="${saveMode}">${esc(
     t('cues.save'),
   )}</button><button type="button" class="chip" data-act="time" title="${esc(t('cues.time_title'))}">${esc(
     t('cues.time', { s: TIMES[timeI] ?? 0 }),

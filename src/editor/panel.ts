@@ -29,6 +29,7 @@ import { syncTrackSelect } from '../viewer/track-select';
 import { syncCalib } from '../viewer/calib-handles';
 import { syncPointHandles } from '../viewer/point-handles';
 import { keepFile } from '../library/asset-sync';
+import { applyLook, canLuck, lookImg, lookName, looksFor, luck } from './looks';
 import { fmtT, keyFromSlider, keyState, seekTo, toggleKey, toggleTimeline } from '../live/timeline';
 
 const panel = () => $('#panel');
@@ -244,6 +245,35 @@ function paramsHTML(n: GraphNode): string {
   return `${basic.join('')}<details class="pmore" data-g="${MORE}"${isOpen ? ' open' : ''}><summary>${esc(label)}</summary>${extra.join('')}</details>`;
 }
 
+/** Görünüm şeridi: örnek sahnelerden hazır takımlar + "Şans". */
+function looksHTML(n: GraphNode): string {
+  const ls = looksFor(n.type);
+  const lucky = canLuck(n);
+  if (!ls.length && !lucky) return '';
+  const chips = ls
+    .map((l, i) => {
+      const img = lookImg(l);
+      return `<button type="button" class="lkc" data-look="${i}"><span class="lki"${img ? ` style="background-image:url(${img})"` : ''}></span><span>${esc(lookName(l))}</span></button>`;
+    })
+    .join('');
+  const luckBtn = lucky
+    ? `<button type="button" class="lkc luck" data-look="luck" title="${esc(t('panel.luck_title'))}">${IC.dice}<span>${esc(t('panel.luck'))}</span></button>`
+    : '';
+  return `<h3>${esc(t('panel.looks'))}</h3><div class="lkrow">${luckBtn}${chips}</div>`;
+}
+
+/** Fareyle görünümün üstüne gelince geçici önizleme (tıklanmazsa eski hâline döner). */
+let lookPrev: { id: string; p: GraphNode['p'] } | null = null;
+function endLookPreview(): void {
+  if (!lookPrev) return;
+  const n = IDX.byId.get(lookPrev.id);
+  if (n) {
+    n.p = { ...lookPrev.p };
+    invalidate();
+  }
+  lookPrev = null;
+}
+
 function projectHTML(): string {
   const nw = G.wires.length;
   const langs = Object.entries({ tr: 'Türkçe', en: 'English' });
@@ -320,6 +350,7 @@ function compHTML(c: Comp): string {
 }
 
 export function renderPanel(): void {
+  endLookPreview(); // panel yeniden çizilirken yarım kalan görünüm önizlemesi bırakılmaz
   syncCalib(); // "Kalibre et" açılıp kapanınca tutamaçlar
   const el = panel();
   const n = S.sel ? IDX.byId.get(S.sel) : undefined;
@@ -367,6 +398,7 @@ export function renderPanel(): void {
   // anahtar kareli ayarı olan modülde zaman kaydırıcısı (telefonda ayar sayfası şeridi örter)
   if (d.ps.some((p) => p.t === 'num' && keyState(n, p.k)))
     h += `<div class="tlmini"><button class="ib sm" type="button" data-act="tlopen" title="${esc(t('tl.title'))}" aria-label="${esc(t('tl.title'))}">${IC.timeline}</button><input type="range" min="0" max="${G.anim.len}" step="0.01" value="${tlTime()}" aria-label="${esc(t('tl.title'))}"><output>${fmtT(tlTime())}</output></div>`;
+  h += looksHTML(n);
   const grouped = d.ps.some((p) => p.t === 'grp');
   h += (grouped ? '' : `<h3>${esc(t('panel.settings'))}</h3>`) + paramsHTML(n);
   const inComp = compOf(n.id);
@@ -626,7 +658,46 @@ export function initPanel(): void {
     },
     true,
   );
+  el.addEventListener('pointerover', (e) => {
+    if (COARSE || (e as PointerEvent).pointerType !== 'mouse') return;
+    const b = (e.target as HTMLElement).closest<HTMLElement>('.lkc[data-look]');
+    const n = b && nodeFor(b);
+    if (!b || !n || b.dataset.look === 'luck') return;
+    const l = looksFor(n.type)[Number(b.dataset.look)];
+    if (!l) return;
+    if (!lookPrev) lookPrev = { id: n.id, p: { ...n.p } };
+    else n.p = { ...lookPrev.p };
+    applyLook(n, l);
+    invalidate();
+  });
+  el.addEventListener('pointerout', (e) => {
+    const from = (e.target as HTMLElement).closest('.lkrow');
+    const to = (e.relatedTarget as HTMLElement | null)?.closest('.lkc[data-look]');
+    if (from && !to) endLookPreview();
+  });
   el.addEventListener('click', (e) => {
+    const lkb = (e.target as HTMLElement).closest<HTMLElement>('.lkc[data-look]');
+    const ln = lkb && nodeFor(lkb);
+    if (lkb && ln) {
+      // önizleme değil, kalıcı: önceki değerler geri alma geçmişinde kalır
+      if (lookPrev) {
+        ln.p = { ...lookPrev.p };
+        lookPrev = null;
+      }
+      let name = t('panel.luck');
+      if (lkb.dataset.look === 'luck') luck(ln);
+      else {
+        const l = looksFor(ln.type)[Number(lkb.dataset.look)];
+        if (!l) return;
+        applyLook(ln, l);
+        name = lookName(l);
+      }
+      invalidate();
+      commit();
+      renderPanel();
+      toast(t('panel.look_applied', { name }), t('common.undo'), undo);
+      return;
+    }
     const target = e.target as HTMLElement;
     const sv = target.closest<HTMLElement>('[data-res] button');
     if (sv) {

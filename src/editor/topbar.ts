@@ -31,6 +31,12 @@ import { startTutorial } from '../learn/tutor';
 import { endPick, picking } from './comp-pick';
 import { openGuest, rtcOpen } from '../net/rtc-ui';
 import { hideStarter, starterOpen } from '../learn/starter';
+import { closeStage, openStage, stageOpen } from '../live/stage';
+import { closeSearch, openSearch, registerCommands, searchOpen, type Command } from './search';
+import { tidyGraph } from './tidy';
+import { openGallery } from '../templates/gallery';
+import { outMenu } from '../viewer/out-window';
+import { requestShot } from '../viewer/viewer';
 
 export function updUndo(): void {
   $<HTMLButtonElement>('#bUndo').disabled = !canUndo();
@@ -75,6 +81,57 @@ function openProjectSettings(): void {
   if (isMobile()) document.body.classList.add('sheet');
 }
 
+function downloadProject(): void {
+  saveFile(`ilmek-${stamp()}.json`, new Blob([JSON.stringify(serialize(), null, 1)], { type: 'application/json' }));
+}
+
+/** Arama kutusundaki komutlar (boş aramada ilk 12'si önerilir). */
+function appCommands(): Command[] {
+  return [
+    { label: t('html.picker'), sub: t('search.c_add_sub'), act: addModule, words: 'yeni modul ekle add' },
+    { label: t('menu.stage'), sub: t('menu.stage_sub'), act: openStage, words: 'vj performans canli' },
+    { label: t('html.export'), sub: t('menu.export_sub'), act: openExport, words: 'video mp4 png kaydet render' },
+    {
+      label: t('html.timeline'),
+      sub: t('search.c_tl_sub'),
+      act: () => toggleTimeline(),
+      words: 'anahtar kare animasyon',
+    },
+    { label: t('html.tidy'), sub: t('search.c_tidy_sub'), act: tidyGraph, words: 'hizala diz duzen' },
+    { label: t('menu.cues'), sub: t('menu.cues_sub'), act: () => toggleCues() },
+    {
+      label: t('menu.out'),
+      sub: t('menu.out_sub'),
+      act: () => void outMenu(innerWidth / 2 - 130, 80),
+      words: 'projeksiyon ikinci ekran projektor',
+    },
+    { label: t('html.shot'), act: requestShot, words: 'png fotograf ekran goruntusu' },
+    { label: t('html.fullscreen'), act: toggleFullscreen },
+    { label: t('menu.new'), sub: t('menu.new_sub'), act: () => loadTemplate(TEMPLATES.length - 1) },
+    {
+      label: t('starter.all'),
+      sub: t('search.c_gallery_sub'),
+      act: () => openGallery(),
+      words: 'ornek sahne galeri sablon',
+    },
+    { label: t('html.learn'), sub: t('search.c_learn_sub'), act: openLearn, words: 'egitim gecmis' },
+    { label: t('menu.open'), sub: t('menu.open_sub'), act: () => $('#fImport').click() },
+    { label: t('menu.download'), sub: t('menu.download_sub'), act: downloadProject, words: 'kaydet json' },
+    { label: t('menu.share'), sub: t('menu.share_sub'), act: () => void shareLink() },
+    {
+      label: t('menu.settings'),
+      sub: t('menu.settings_sub'),
+      act: openProjectSettings,
+      words: 'kalite 4k cozunurluk dil',
+    },
+    { label: t('menu.send'), sub: t('menu.send_sub'), act: () => openGuest(), words: 'telefon kamera qr' },
+    { label: t('html.fit'), act: fit },
+    { label: t('html.restart'), act: restartTime },
+    { label: t('menu.tips'), act: () => ($('#tips').hidden = false) },
+    { label: t('menu.about'), sub: t('menu.about_sub'), act: () => openAbout(), words: 'surum gizlilik lisans' },
+  ];
+}
+
 function addModule(): void {
   openPicker(S.sel ? { mode: 'chain', src: S.sel } : { mode: 'free' });
 }
@@ -84,6 +141,8 @@ export function initTopbar(): void {
   $('#bRedo').innerHTML = IC.redo;
   $('#bMenu').innerHTML = IC.menu;
   $('#bFit').innerHTML = IC.fit;
+  $('#bTidy').innerHTML = IC.tidy;
+  $('#bSearch').innerHTML = IC.search;
   $('#bTl').innerHTML = IC.timeline;
   $('#bRestart').innerHTML = IC.restart;
   $('#bExport').innerHTML = `${IC.film}<span>${t('html.export')}</span>`;
@@ -98,6 +157,9 @@ export function initTopbar(): void {
   $('#bUndo').onclick = undo;
   $('#bRedo').onclick = redo;
   $('#bFit').onclick = fit;
+  $('#bTidy').onclick = tidyGraph;
+  $('#bSearch').onclick = () => openSearch();
+  registerCommands(appCommands);
   $('#bTl').onclick = () => toggleTimeline();
   $('#fab').onclick = addModule;
 
@@ -115,18 +177,11 @@ export function initTopbar(): void {
       { sep: t('menu.g_project') },
       { label: t('menu.new'), sub: t('menu.new_sub'), act: () => loadTemplate(TEMPLATES.length - 1) },
       { label: t('menu.open'), sub: t('menu.open_sub'), act: () => $('#fImport').click() },
-      {
-        label: t('menu.download'),
-        sub: t('menu.download_sub'),
-        act: () =>
-          saveFile(
-            `ilmek-${stamp()}.json`,
-            new Blob([JSON.stringify(serialize(), null, 1)], { type: 'application/json' }),
-          ),
-      },
+      { label: t('menu.download'), sub: t('menu.download_sub'), act: downloadProject },
       { label: t('menu.share'), sub: t('menu.share_sub'), act: () => void shareLink() },
       { label: t('menu.settings'), sub: t('menu.settings_sub'), act: openProjectSettings },
       { sep: t('menu.g_live') },
+      { label: t('menu.stage'), sub: t('menu.stage_sub'), act: openStage },
       { label: t('menu.cues'), sub: t('menu.cues_sub'), act: () => toggleCues() },
       { label: t('menu.send'), sub: t('menu.send_sub'), act: () => openGuest() },
       // dar ekranda üst çubuktaki başa sar düğmesi gizlenir; menüden ulaşılır
@@ -183,10 +238,22 @@ export function initTopbar(): void {
       else if (tapConnecting()) endTap();
       else if (picking()) endPick();
       else if (starterOpen()) hideStarter();
+      else if (stageOpen()) closeStage();
+      else if (searchOpen()) closeSearch();
       else if (document.body.classList.contains('fs')) toggleFullscreen();
       return;
     }
-    if (typing || pickerOpen() || exportOpen() || galleryOpen() || learnOpen() || helpOpen() || rtcOpen()) return;
+    if (
+      typing ||
+      pickerOpen() ||
+      exportOpen() ||
+      galleryOpen() ||
+      learnOpen() ||
+      helpOpen() ||
+      rtcOpen() ||
+      searchOpen()
+    )
+      return;
     const mod = e.ctrlKey || e.metaKey;
     const k = e.key.toLowerCase();
     if (mod && k === 'z') {

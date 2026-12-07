@@ -91,6 +91,12 @@
     display: none;
   }
 }
+/* en dar telefonlar (320 px): logo yer açar, düğmeler dokunma boyutunda kalır */
+@media (max-width: 350px) {
+  .brand {
+    display: none;
+  }
+}
 
 /* Final dışa aktarma: üst çubukta vurgulu düğme */
 .tb.exp {

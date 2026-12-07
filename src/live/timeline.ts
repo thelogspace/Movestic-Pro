@@ -1,4 +1,5 @@
 import { $, esc } from '../core/dom';
+import { emptyBtn, emptyCard } from '../editor/empty';
 import { t } from '../core/i18n';
 import { G, IDX, S, invalidate } from '../core/state';
 import { KEYS, LS } from '../core/storage';
@@ -157,7 +158,7 @@ function render(): void {
               .join('')}</div></div>`,
         )
         .join('')
-    : `<p class="tlempty">${t('tl.empty')}</p>`;
+    : emptyCard(t('tl.empty_title'), t('tl.empty').replace(/<[^>]+>/g, ''), emptyBtn('data-act="tut"', t('empty.how')));
   const ib = (act: string, key: string, ic: string) =>
     `<button type="button" class="ib sm" data-act="${act}" title="${esc(t(key))}" aria-label="${esc(t(key))}">${ic}</button>`;
   el().innerHTML = `<div class="tlh"><div class="tltr">${ib('start', 'tl.start', IC.restart)}${ib('back', 'tl.back', IC.fback)}${ib(
@@ -381,6 +382,7 @@ export function initTimeline(): void {
     if (!b || b.classList.contains('kf')) return;
     if (b.dataset.node) return ui.select(b.dataset.node);
     const act = b.dataset.act;
+    if (act === 'tut') return ui.startTut('p_zaman');
     if (act === 'x') toggleTimeline(false);
     else if (act === 'start') seek(0);
     else if (act === 'play') {

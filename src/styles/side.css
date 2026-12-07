@@ -1033,3 +1033,57 @@ body.fs #ptsed {
   width: 100%;
   min-width: 0;
 }
+/* Görünüm şeridi: örnek sahnelerden hazır takımlar ve "Şans" */
+.lkrow {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 0 8px;
+  scrollbar-width: thin;
+}
+.lkc {
+  flex: none;
+  width: 96px;
+  display: grid;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.lkc > span:last-child {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lki {
+  display: block;
+  aspect-ratio: 16/9;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--c, var(--acc)) 18%, var(--bg)) center / cover no-repeat;
+}
+.lkc:hover .lki,
+.lkc:focus-visible .lki {
+  border-color: var(--c, var(--acc));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--c, var(--acc)) 50%, transparent);
+}
+.lkc.luck {
+  width: 64px;
+  justify-items: center;
+  text-align: center;
+}
+.lkc.luck svg {
+  width: 100%;
+  aspect-ratio: 16/9;
+  height: auto;
+  padding: 6px;
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+  box-sizing: border-box;
+}

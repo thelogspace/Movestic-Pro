@@ -31,7 +31,10 @@
     "out": "Ekrana gönder (projeksiyon / ikinci ekran)",
     "learn": "Başla",
     "tips_learn": "Eğitime başla",
-    "timeline": "Zaman çizelgesi"
+    "timeline": "Zaman çizelgesi",
+    "stage": "Sahne kipi (büyük önizleme ve kumanda)",
+    "tidy": "Modülleri düzenle",
+    "search_all": "Her şeyi ara (Ctrl+K)"
   },
   "top": {
     "add": "Modül"
@@ -56,7 +59,9 @@
     "send_sub": "Bu cihazı başka bir ilmek'e kamera yap",
     "g_project": "Proje",
     "g_live": "Canlı",
-    "g_help": "Yardım"
+    "g_help": "Yardım",
+    "stage": "Sahne kipi",
+    "stage_sub": "büyük önizleme, seçtiğin ayarlar, sahne hafızası"
   },
   "tpl": {
     "title": "Hazır sahneler",
@@ -584,7 +589,8 @@
     "bridge_help": "ilmek-kopru.mjs indirildi. Node.js 18+ kurulu bilgisayarda bir terminalde çalıştır: node ilmek-kopru.mjs — ilmek birkaç saniyede kendiliğinden bağlanır. Tarayıcı \"bu cihazdaki uygulamalara erişim\" izni sorarsa İzin ver.",
     "bridge_mobile": "Köprü yalnız bilgisayarda çalışır: telefondaki tarayıcı ağa UDP yollayamaz. OSC / Art-Net için ilmek'i köprünün çalıştığı bilgisayarda aç.",
     "osc_learned": "Adres öğrenildi: {a}",
-    "bridge_blocked": "Tarayıcı bu sitenin bilgisayardaki uygulamalara (köprüye) erişimini engelliyor. Adres çubuğundaki site ayarlarından \"Yerel ağ erişimi\" / \"Bu cihazdaki uygulamalar\" iznini aç, sayfayı yenile."
+    "bridge_blocked": "Tarayıcı bu sitenin bilgisayardaki uygulamalara (köprüye) erişimini engelliyor. Adres çubuğundaki site ayarlarından \"Yerel ağ erişimi\" / \"Bu cihazdaki uygulamalar\" iznini aç, sayfayı yenile.",
+    "tidied": "Modüller düzenlendi"
   },
   "connect": {
     "expects": "Bu giriş {type} bekliyor",
@@ -625,7 +631,11 @@
     "unlink": "Bağlantıyı kaldır",
     "view": "Önizlemede göster",
     "more": "Daha fazla ayar ({n})",
-    "more_changed": "{n} değişti"
+    "more_changed": "{n} değişti",
+    "looks": "Görünüm",
+    "luck": "Şans",
+    "luck_title": "Temel ayarları rastgele değiştir (geri alınabilir)",
+    "look_applied": "Görünüm: {name}"
   },
   "picker": {
     "all": "Tümü",
@@ -635,7 +645,10 @@
     "from": "{name} çıkışına bağla",
     "new": "Yeni",
     "to": "{name} · {input} girişine bağla",
-    "comps": "Bileşenler"
+    "comps": "Bileşenler",
+    "wire": "{a} → {b} arasına ekle",
+    "empty_sub": "Örnek sahnelerde, eğitimlerde ve komutlarda da arayabilirsin.",
+    "search_all": "Her yerde ara"
   },
   "project": {
     "title": "Proje",
@@ -3380,7 +3393,8 @@
     "saved": "Sahne {n} kaydedildi",
     "recall": "Sahne {n}: dokun, gelsin",
     "overwrite": "Sahne {n}: üstüne kaydet",
-    "empty": "Boş yuva {n}: dokun, o anki ayarlar kaydedilsin"
+    "empty": "Boş yuva {n}: dokun, o anki ayarlar kaydedilsin",
+    "hint": "Boş yuvaya dokun: o anki ayarlar o yuvaya kaydedilir."
   },
   "share": {
     "copied": "Bağlantı kopyalandı ({n} KB). Açan kişi projeyi aynen görür.",
@@ -3411,7 +3425,8 @@
     "ago_now": "az önce",
     "ago_m": "{n} dk önce",
     "ago_h": "{n} sa önce",
-    "ago_d": "{n} gün önce"
+    "ago_d": "{n} gün önce",
+    "empty_title": "Henüz proje yok"
   },
   "tl": {
     "title": "Zaman çizelgesi",
@@ -3446,7 +3461,8 @@
     "rate_title": "Oynatma hızı (< >)",
     "rate_normal": "Normal hız",
     "rate_slow": "Yavaş çekim: zaman, simülasyonlar, ses ve video yavaşlar",
-    "rate_fast": "İki kat hızlı"
+    "rate_fast": "İki kat hızlı",
+    "empty_title": "Henüz anahtar kare yok"
   },
   "about": {
     "title": "Hakkında",
@@ -4446,7 +4462,8 @@
         "name": "Yumuşak ritim",
         "desc": "Tempoya göre atan, yumuşatılmış 0–1 sayı: ayarları ritimle oynat"
       }
-    }
+    },
+    "lib_empty_title": "Kütüphanen boş"
   },
   "helpcomp": {
     "sub": "Modül grubu",
@@ -4513,5 +4530,55 @@
     "c_abstract": "Soyut desen",
     "all": "Bütün örnekler",
     "blank": "Boş başla"
+  },
+  "stage": {
+    "title": "Sahne",
+    "exit": "Çık",
+    "remove": "Listeden çıkar",
+    "bound": "bağlı (canlandırılıyor)",
+    "search": "Ayar ya da modül ara",
+    "no_match": "Eşleşen ayar yok.",
+    "add_title": "Sahneye ayar ekle",
+    "done": "Bitti",
+    "settings": "Ayarlar",
+    "edit": "Düzenle",
+    "empty": "Sahnede göstermek istediğin ayarları ekle: canlıyken yalnız onlar büyük kaydırıcılarla görünür.",
+    "suggest": "Önerilenleri ekle",
+    "add": "Ayar ekle",
+    "nothing": "Eklenecek ayar yok: önce modül ekle.",
+    "full": "Sahnede en çok {n} ayar olabilir."
+  },
+  "search": {
+    "title": "Her şeyi ara",
+    "ph": "Modül, sahne, eğitim, ayar ya da komut ara…",
+    "foot": "↑ ↓ seç · Enter aç · Esc kapat · Ctrl+K her yerden açar",
+    "empty": "“{q}” bulunamadı",
+    "empty_sub": "Başka bir kelime dene: modül adı, sahne adı ya da “parlama”, “kamera”, “4K” gibi bir iş.",
+    "k_cmd": "Komut",
+    "k_mod": "Modül",
+    "k_tpl": "Sahne",
+    "k_tut": "Eğitim",
+    "k_set": "Ayar",
+    "c_add_sub": "seçiliyse arkasına eklenir",
+    "c_tl_sub": "anahtar kareler",
+    "c_tidy_sub": "akış sırasına dizer, geri alınabilir",
+    "c_gallery_sub": "hazır sahne galerisi",
+    "c_learn_sub": "geçmiş, hazır sahneler, eğitimler"
+  },
+  "ctx": {
+    "settings": "Ayarlar",
+    "view": "Önizlemede göster",
+    "chain": "Sonrasına modül ekle",
+    "comp_open": "İçini aç",
+    "comp_close": "İçini kapat",
+    "ungroup": "Grubu çöz",
+    "ungrouped": "Grup çözüldü",
+    "insert": "Araya modül ekle",
+    "goto_src": "Kaynağa git: {name}",
+    "goto_dst": "Hedefe git: {name}",
+    "unlink": "Kabloyu kaldır"
+  },
+  "empty": {
+    "how": "Nasıl yapılır?"
   }
 }

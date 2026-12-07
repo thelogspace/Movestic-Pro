@@ -283,7 +283,7 @@ export function drawWires(): void {
     const m = bez(p0, p1, p2, p3);
     IDX.mids.push([m[0], m[1], idx]);
     const on = S.sel && (w.a === S.sel || w.b === S.sel || selComp(w.a) || selComp(w.b)) ? ' flow' : '';
-    s += `<path class="w ${tp}${on}" d="M${p0} C${p1} ${p2} ${p3}"/>${midMark(tp, m[0], m[1])}`;
+    s += `<path class="w ${tp}${on}" data-w="${idx}" d="M${p0} C${p1} ${p2} ${p3}"/>${midMark(tp, m[0], m[1])}`;
   });
   $('#wg').innerHTML = s;
 }

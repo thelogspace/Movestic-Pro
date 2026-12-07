@@ -12,6 +12,10 @@ import { COMP_C } from './node-view';
 import { BUILTIN_COMPS } from '../library/comp-builtin';
 import { libComps, removeLibComp } from '../library/comp-lib';
 import { toast } from './toast';
+import { NODE_THUMBS } from './node-thumbs';
+import { emptyBtn, emptyCard } from './empty';
+import { openSearch } from './search';
+import { ui } from '../core/bus';
 
 let ctx: PickCtx | null = null;
 let cat: 'all' | 'comp' | CatKey = 'all';
@@ -37,6 +41,11 @@ function compatible(type: string): boolean {
   const c = ctx;
   if (!c || c.mode === 'free') return true;
   const d = defOf(type);
+  if (c.mode === 'wire') {
+    const s = IDX.byId.get(c.src);
+    const tp = s && defOf(s.type).out;
+    return !!tp && d.out === tp && d.ins.some((i) => i.t === tp);
+  }
   if (c.mode === 'to') {
     const dn = IDX.byId.get(c.dst);
     return !!dn && d.out === defOf(dn.type).ins[c.i]?.t;
@@ -57,12 +66,15 @@ function renderPicker(): void {
     const ref = IDX.byId.get('src' in c ? c.src : c.dst);
     if (ref) {
       const nm = `<b>${esc(nodeName(ref.type))}</b> <small>${esc(ref.id)}</small>`;
+      const dstN = c.mode === 'wire' ? IDX.byId.get(c.dst) : undefined;
       const msg =
-        c.mode === 'chain'
-          ? t('picker.chain', { name: nm })
-          : c.mode === 'from'
-            ? t('picker.from', { name: nm })
-            : t('picker.to', { name: nm, input: esc(inputName(ref.type, c.i)) });
+        c.mode === 'wire'
+          ? t('picker.wire', { a: nm, b: `<b>${esc(nodeName(dstN?.type ?? ''))}</b>` })
+          : c.mode === 'chain'
+            ? t('picker.chain', { name: nm })
+            : c.mode === 'from'
+              ? t('picker.from', { name: nm })
+              : t('picker.to', { name: nm, input: esc(inputName(ref.type, c.i)) });
       head = `<span>${msg}</span><button class="chip" type="button" data-free>${esc(t('picker.free'))}</button>`;
     }
   }
@@ -99,9 +111,19 @@ function renderPicker(): void {
       h += `<div class="pkcat">${esc(catName(d.cat))}</div>`;
     }
     // "?" ayrı düğme (düğme içinde düğme olmaz): modülü eklemeden önce ne işe yaradığını okumak için
-    h += `<div class="tilew" style="--c:${CATS[d.cat].c}"><button class="tile" type="button" data-type="${k}"><span class="mono">${esc(d.ab)}</span><b>${esc(nodeName(k))}</b><small>${esc(nodeDesc(k))}</small>${d.isNew ? `<i class="new">${esc(t('picker.new'))}</i>` : ''}</button><button class="tilehelp ib sm" type="button" data-help="${k}" title="${esc(t('helpui.btn'))}" aria-label="${esc(`${t('helpui.btn')}: ${nodeName(k)}`)}">${IC.help}</button></div>`;
+    h += `<div class="tilew" style="--c:${CATS[d.cat].c}"><button class="tile" type="button" data-type="${k}">${thumbHTML(k, d.ab)}<b>${esc(nodeName(k))}</b><small>${esc(nodeDesc(k))}</small>${d.isNew ? `<i class="new">${esc(t('picker.new'))}</i>` : ''}</button><button class="tilehelp ib sm" type="button" data-help="${k}" title="${esc(t('helpui.btn'))}" aria-label="${esc(`${t('helpui.btn')}: ${nodeName(k)}`)}">${IC.help}</button></div>`;
   }
-  $('#pkgrid').innerHTML = h || `<p class="empty">${esc(t('picker.empty', { q }))}</p>`;
+  $('#pkgrid').innerHTML =
+    h ||
+    `<div class="pkfull">${emptyCard(t('picker.empty', { q }), t('picker.empty_sub'), emptyBtn(`data-sall="${esc(q)}"`, t('picker.search_all'), true))}</div>`;
+}
+
+/** Modülün küçük görseli (yoksa kısaltması): ismi bilmeden görüntüsünden seçilir. */
+function thumbHTML(k: string, ab: string): string {
+  const img = NODE_THUMBS[k];
+  return img
+    ? `<span class="tth" style="background-image:url(${img})"><span class="mono">${esc(ab)}</span></span>`
+    : `<span class="tth none"><span class="mono">${esc(ab)}</span></span>`;
 }
 
 /** "Bileşenler" sekmesi: hazır bileşenler ve bu cihazda kaydedilenler (silinebilir). */
@@ -117,7 +139,8 @@ function compsHTML(q: string, lang: string): string {
   }
   h += `<div class="pkcat">${esc(t('comp.mine'))}</div>`;
   const mine = libComps().filter((x) => hit(x.s.name));
-  if (!mine.length) h += `<p class="empty">${esc(t('comp.lib_empty'))}</p>`;
+  if (!mine.length)
+    h += `<div class="pkfull">${emptyCard(t('comp.lib_empty_title'), t('comp.lib_empty'), emptyBtn('data-tut="p_bilesen"', t('empty.how')))}</div>`;
   for (const x of mine)
     h += tile(
       `data-ucomp="${esc(x.id)}"`,
@@ -161,6 +184,16 @@ export function initPicker(): void {
       removeLibComp(del.dataset.ucdel ?? '');
       if (x) toast(t('comp.lib_deleted', { name: x.s.name || t('comp.unnamed') }));
       return renderPicker();
+    }
+    const tu = tg.closest<HTMLElement>('[data-tut]');
+    if (tu?.dataset.tut) {
+      closePicker();
+      return ui.startTut(tu.dataset.tut);
+    }
+    const sa = tg.closest<HTMLElement>('[data-sall]');
+    if (sa) {
+      closePicker();
+      return openSearch(sa.dataset.sall ?? '');
     }
     const ct = tg.closest<HTMLElement>('[data-bcomp],[data-ucomp]');
     if (ct) return pickComp(ct);

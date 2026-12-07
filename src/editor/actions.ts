@@ -1,8 +1,9 @@
 import { t } from '../core/i18n';
+import { ui } from '../core/bus';
 import { G, IDX, S } from '../core/state';
 import type { GraphNode } from '../core/types';
 import { defOf } from '../graph/defs';
-import { addNode, connect, deleteNode, graphChanged } from '../graph/model';
+import { addNode, connect, deleteNode, graphChanged, removeWire } from '../graph/model';
 import { commit, undo } from '../graph/history';
 import { GR, NODE_W, compLay, compName, freeSpot, lay, posNode, viewCenter } from './node-view';
 import { inputName, nodeName, paramName, portName } from './labels';
@@ -43,6 +44,7 @@ export function deleteSelected(id: string): void {
   if (!n) return;
   select(S.sel);
   commit();
+  if (!G.nodes.length) ui.onBlank(); // her şey silindi: başlangıç kartı
   toast(t('toast.deleted', { name: nodeName(n.type) }), t('common.undo'), undo);
 }
 
@@ -133,7 +135,11 @@ export function compTryConnect(a: string, cid: string, cx: number, cy: number): 
 /** Kütüphaneden ya da hazırlardan bileşen ekler; seçici bir kaynaktan / hedefe açıldıysa bağlar. */
 export function insertComp(snap: CompSnap, c: PickCtx): void {
   const src = 'src' in c ? IDX.byId.get(c.src) : undefined;
-  const dst = c.mode === 'to' ? IDX.byId.get(c.dst) : undefined;
+  const dst = c.mode === 'to' || c.mode === 'wire' ? IDX.byId.get(c.dst) : undefined;
+  if (c.mode === 'wire') {
+    const old = G.wires.find((w) => w.a === c.src && w.b === c.dst && (w.i ?? 0) === c.i && w.k == null);
+    if (old) removeWire(old);
+  }
   let pos = c.pos;
   if (!pos && src) pos = [src.x + lay(src.type).w + 60, src.y];
   if (!pos && dst) pos = [dst.x - 300, dst.y];
@@ -145,6 +151,8 @@ export function insertComp(snap: CompSnap, c: PickCtx): void {
   if (src) {
     const L = compLay(m);
     compTryConnect(src.id, m.id, GR.left + S.view.x + L.x * S.view.z, GR.top + S.view.y + L.y * S.view.z);
+    const o = mainOut(m);
+    if (dst && c.mode === 'wire' && o) connect(o, dst.id, c.i);
   } else if (dst && c.mode === 'to') {
     const o = mainOut(m);
     if (o) connect(o, dst.id, c.i);
@@ -158,7 +166,9 @@ export type PickCtx =
   | { mode: 'free'; pos?: [number, number] }
   | { mode: 'chain'; src: string; pos?: [number, number] }
   | { mode: 'from'; src: string; pos: [number, number] }
-  | { mode: 'to'; dst: string; i: number; pos?: [number, number] };
+  | { mode: 'to'; dst: string; i: number; pos?: [number, number] }
+  /** kablonun arasına (kaynak → hedef girişi) */
+  | { mode: 'wire'; src: string; dst: string; i: number; pos?: [number, number] };
 
 const screenOf = (n: GraphNode): [number, number] => [
   GR.left + S.view.x + (n.x + 40) * S.view.z,
@@ -207,6 +217,22 @@ export function createFrom(type: string, c: PickCtx): void {
     const [sx, sy] = screenOf(n);
     tryConnect(src.id, n.id, null, sx, sy);
     if (down.length) toast(t('toast.inserted', { name: nodeName(type) }), t('common.undo'), undo);
+  } else if (c.mode === 'wire' && src && IDX.byId.get(c.dst)) {
+    const [x, y] = c.pos ?? [src.x + lay(src.type).w + 60, src.y];
+    n = addNode(type, x - L2.w / 2, y - L2.my);
+    const tp = defOf(src.type).out;
+    const old = G.wires.find((w) => w.a === c.src && w.b === c.dst && (w.i ?? 0) === c.i && w.k == null);
+    if (old) removeWire(old);
+    connect(
+      src.id,
+      n.id,
+      Math.max(
+        0,
+        d.ins.findIndex((p) => p.t === tp),
+      ),
+    );
+    connect(n.id, c.dst, c.i);
+    toast(t('toast.inserted', { name: nodeName(type) }), t('common.undo'), undo);
   } else if (c.mode === 'from' && src) {
     n = addNode(type, c.pos[0] - 10, c.pos[1] - L2.my);
     const [sx, sy] = screenOf(n);

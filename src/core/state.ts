@@ -82,12 +82,14 @@ export const advancing = (): boolean => S.playing || S.dt > 0;
 /** sid: projenin geçmişteki kimliği (proje dosyasıyla taşınır); name: proje adı (boşsa "Adsız"). */
 /** anim: zaman çizelgesi (anahtar kareli sayısal ayarlar). */
 /** comps: bileşenler (modül grupları). */
+/** stage: sahne kipinde gösterilen ayarlar ('modül|ayar', sırayla). */
 export const G: {
   nodes: GraphNode[];
   wires: Wire[];
   comps: Comp[];
   cues: Cues;
   anim: Anim;
+  stage: string[];
   sid: string;
   name: string;
 } = {
@@ -96,6 +98,7 @@ export const G: {
   comps: [],
   cues: [],
   anim: emptyAnim(),
+  stage: [],
   sid: '',
   name: '',
 };

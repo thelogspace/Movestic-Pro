@@ -40,6 +40,13 @@
   stroke-width: 4;
   animation: flow 0.8s linear infinite;
 }
+/* modül bu kablonun üstüne bırakılırsa araya girer */
+.w.ins {
+  stroke: var(--acc);
+  stroke-width: 7;
+  opacity: 1;
+  filter: drop-shadow(0 0 6px var(--acc));
+}
 /* seçili modüle giren / çıkan kablolar: akış yönünde kayan çizgiler (yalnızca seçilince, pil dostu) */
 .w.flow {
   stroke-width: 4;

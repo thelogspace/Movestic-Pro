@@ -31,7 +31,10 @@
     "out": "Send to display (projector / second screen)",
     "learn": "Start",
     "tips_learn": "Start the tutorial",
-    "timeline": "Timeline"
+    "timeline": "Timeline",
+    "stage": "Stage mode (big preview and controls)",
+    "tidy": "Tidy modules",
+    "search_all": "Search everything (Ctrl+K)"
   },
   "top": {
     "add": "Module"
@@ -56,7 +59,9 @@
     "send_sub": "Use this device as a camera for another ilmek",
     "g_project": "Project",
     "g_live": "Live",
-    "g_help": "Help"
+    "g_help": "Help",
+    "stage": "Stage mode",
+    "stage_sub": "big preview, your chosen settings, scene memory"
   },
   "tpl": {
     "title": "Ready-made scenes",
@@ -584,7 +589,8 @@
     "bridge_help": "ilmek-kopru.mjs downloaded. On a computer with Node.js 18+, run it in a terminal: node ilmek-kopru.mjs — ilmek connects by itself within a few seconds. If the browser asks for access to \"apps on this device\", allow it.",
     "bridge_mobile": "The bridge runs only on a computer: a phone browser cannot send UDP to the network. For OSC / Art-Net, open ilmek on the computer running the bridge.",
     "osc_learned": "Address learned: {a}",
-    "bridge_blocked": "The browser blocks this site from reaching apps on this computer (the bridge). Turn on \"Local network access\" / \"Apps on this device\" in the site settings in the address bar, then reload."
+    "bridge_blocked": "The browser blocks this site from reaching apps on this computer (the bridge). Turn on \"Local network access\" / \"Apps on this device\" in the site settings in the address bar, then reload.",
+    "tidied": "Modules tidied"
   },
   "connect": {
     "expects": "This input expects {type}",
@@ -625,7 +631,11 @@
     "unlink": "Remove connection",
     "view": "Show in preview",
     "more": "More settings ({n})",
-    "more_changed": "{n} changed"
+    "more_changed": "{n} changed",
+    "looks": "Look",
+    "luck": "Luck",
+    "luck_title": "Randomise the basic settings (undoable)",
+    "look_applied": "Look: {name}"
   },
   "picker": {
     "all": "All",
@@ -635,7 +645,10 @@
     "from": "Connect to the output of {name}",
     "new": "New",
     "to": "Connect to {name} · {input}",
-    "comps": "Components"
+    "comps": "Components",
+    "wire": "Insert between {a} → {b}",
+    "empty_sub": "You can also search example scenes, tutorials and commands.",
+    "search_all": "Search everywhere"
   },
   "project": {
     "title": "Project",
@@ -3380,7 +3393,8 @@
     "saved": "Scene {n} saved",
     "recall": "Scene {n}: tap to recall",
     "overwrite": "Scene {n}: save over it",
-    "empty": "Empty slot {n}: tap to save the current settings"
+    "empty": "Empty slot {n}: tap to save the current settings",
+    "hint": "Tap an empty slot: the current settings are saved into it."
   },
   "share": {
     "copied": "Link copied ({n} KB). Whoever opens it sees the project exactly.",
@@ -3411,7 +3425,8 @@
     "ago_now": "just now",
     "ago_m": "{n} min ago",
     "ago_h": "{n} h ago",
-    "ago_d": "{n} d ago"
+    "ago_d": "{n} d ago",
+    "empty_title": "No projects yet"
   },
   "tl": {
     "title": "Timeline",
@@ -3446,7 +3461,8 @@
     "rate_title": "Playback speed (< >)",
     "rate_normal": "Normal speed",
     "rate_slow": "Slow motion: time, simulations, audio and video slow down",
-    "rate_fast": "Twice as fast"
+    "rate_fast": "Twice as fast",
+    "empty_title": "No keyframes yet"
   },
   "about": {
     "title": "About",
@@ -4445,7 +4461,8 @@
         "name": "Smooth beat",
         "desc": "A smoothed 0–1 number that pulses with the tempo: drive settings to the beat"
       }
-    }
+    },
+    "lib_empty_title": "Your library is empty"
   },
   "helpcomp": {
     "sub": "Module group",
@@ -4512,5 +4529,55 @@
     "c_abstract": "Abstract pattern",
     "all": "All examples",
     "blank": "Start empty"
+  },
+  "stage": {
+    "title": "Stage",
+    "exit": "Exit",
+    "remove": "Remove from list",
+    "bound": "linked (animated)",
+    "search": "Search settings or modules",
+    "no_match": "No matching settings.",
+    "add_title": "Add settings to the stage",
+    "done": "Done",
+    "settings": "Settings",
+    "edit": "Edit",
+    "empty": "Add the settings you want on stage: when live, only they show, with big sliders.",
+    "suggest": "Add suggestions",
+    "add": "Add setting",
+    "nothing": "Nothing to add yet: add a module first.",
+    "full": "The stage holds at most {n} settings."
+  },
+  "search": {
+    "title": "Search everything",
+    "ph": "Search modules, scenes, tutorials, settings or commands…",
+    "foot": "↑ ↓ choose · Enter open · Esc close · Ctrl+K opens it anywhere",
+    "empty": "No results for “{q}”",
+    "empty_sub": "Try another word: a module name, a scene name, or a task like “glow”, “camera”, “4K”.",
+    "k_cmd": "Command",
+    "k_mod": "Module",
+    "k_tpl": "Scene",
+    "k_tut": "Tutorial",
+    "k_set": "Setting",
+    "c_add_sub": "added after the selected one",
+    "c_tl_sub": "keyframes",
+    "c_tidy_sub": "arranges them in flow order, undoable",
+    "c_gallery_sub": "example scene gallery",
+    "c_learn_sub": "history, example scenes, tutorials"
+  },
+  "ctx": {
+    "settings": "Settings",
+    "view": "Show in preview",
+    "chain": "Add module after",
+    "comp_open": "Open inside",
+    "comp_close": "Close inside",
+    "ungroup": "Ungroup",
+    "ungrouped": "Ungrouped",
+    "insert": "Insert a module",
+    "goto_src": "Go to source: {name}",
+    "goto_dst": "Go to target: {name}",
+    "unlink": "Remove wire"
+  },
+  "empty": {
+    "how": "How do I do it?"
   }
 }

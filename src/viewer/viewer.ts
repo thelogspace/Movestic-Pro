@@ -14,6 +14,7 @@ import { measureGraph } from '../editor/node-view';
 import { saveFile } from './save-file';
 import { quickElapsed, quickRecUI, toggleQuickRec } from '../export/export-dialog';
 import { outMenu, outOpen, pruneOut, pushOut } from './out-window';
+import { closeStage, openStage, stageOpen } from '../live/stage';
 import { pieceAspect } from '../nodes/mapping/split';
 
 const glc = () => $<HTMLCanvasElement>('#glc');
@@ -356,6 +357,12 @@ export function initViewer(): void {
     void outMenu(r.left - 200, r.top - 8);
   };
   $('#vOut').innerHTML = IC.screen;
+  $('#vStage').innerHTML = IC.sliders;
+  $('#vStage').onclick = (e) => {
+    e.stopPropagation();
+    if (stageOpen()) closeStage();
+    else openStage();
+  };
   $('#vShot').innerHTML = IC.cam;
   $('#vFs').innerHTML = IC.full;
   quickRecUI();

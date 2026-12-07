@@ -1,11 +1,12 @@
 import './styles/base.css';
 import { initLibrary, markBaseline, noteSaved, setRecordGuard, setThumbSource } from './library/library';
-import { tutorialOn } from './learn/tutor';
+import { startTutorial, tutorialOn } from './learn/tutor';
 import './styles/layout.css';
 import './styles/graph.css';
 import './styles/side.css';
 import './styles/overlay.css';
 import './styles/learn.css';
+import './styles/stage.css';
 
 // Modül tanımlarını en başta kaydet (graph/defs.ts tablosunu doldurur).
 import './graph/registry';
@@ -41,6 +42,8 @@ import { initExport } from './export/export-dialog';
 import { initGallery } from './templates/gallery';
 import { initLearn } from './learn/learn';
 import { initStarter, showStarter, syncStarter } from './learn/starter';
+import { initStage, syncStage } from './live/stage';
+import { initSearch } from './editor/search';
 import { initAbout } from './about/about';
 import { stepOnce } from './export/frames';
 import { initCues } from './live/cues';
@@ -49,13 +52,16 @@ import { loadFromLink } from './live/share-link';
 import { rtcFromLink } from './net/rtc-ui';
 import { decodeQR } from './net/qr-decode';
 import { createFrom } from './editor/actions';
-import { TEMPLATES, loadTemplate } from './templates/templates';
+import { TEMPLATES, loadProject, loadTemplate } from './templates/templates';
 import { initViewer, onResolution, requestThumb, updViewChip } from './viewer/viewer';
 import { initLoop } from './app/loop';
 import { outMenuFor } from './viewer/out-window';
 
 function wireBus(): void {
-  ui.renderPanel = renderPanel;
+  ui.renderPanel = () => {
+    renderPanel();
+    syncStage();
+  };
   ui.select = select;
   ui.toast = toast;
   ui.mount = (id) => {
@@ -63,8 +69,12 @@ function wireBus(): void {
     syncStarter();
   };
   ui.onBlank = showStarter;
+  ui.startTut = (k) => startTutorial(k);
   ui.unmount = unmount;
-  ui.remountAll = remountAll;
+  ui.remountAll = () => {
+    remountAll();
+    syncStage();
+  };
   ui.refreshPorts = refreshPorts;
   ui.drawWires = drawWires;
   ui.setNodeError = setNodeError;
@@ -107,6 +117,7 @@ function start(): void {
   initPopover();
   initNodeView();
   initPicker();
+  initSearch();
   initInteraction();
   initPanel();
   initExport();
@@ -115,6 +126,7 @@ function start(): void {
   initStarter();
   initAbout();
   initCues();
+  initStage();
   initTimeline();
   initViewer();
   initTopbar();
@@ -168,6 +180,7 @@ function start(): void {
       openPicker,
       createFrom,
       loadTemplate,
+      loadProject,
       TEMPLATES,
       stepOnce,
       decodeQR,

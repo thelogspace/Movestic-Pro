@@ -22,4 +22,6 @@ export const ui = {
   outMenu: (_id: string): void => {},
   /** yeni boş proje açıldı (başlangıç kartı) */
   onBlank: (): void => {},
+  /** eğitim başlat (boş durum kartlarındaki "Nasıl yapılır" düğmeleri) */
+  startTut: (_key: string): void => {},
 };

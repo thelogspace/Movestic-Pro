@@ -15,10 +15,12 @@ import { renderPanel, select, syncRow } from './panel';
 import { compTryConnect, tryConnect } from './actions';
 import { compById, moveComp, setOpen } from '../graph/comps';
 import { picking, togglePick } from './comp-pick';
+import { buzz, compMenu, emptyMenu, nodeMenu, wireMenu } from './context-menu';
+import { nodeName } from './labels';
 
 type Drag =
   | { kind: 'pan'; sx: number; sy: number; moved: boolean; vx: number; vy: number }
-  | { kind: 'node'; sx: number; sy: number; moved: boolean; n: GraphNode; ox: number; oy: number }
+  | { kind: 'node'; sx: number; sy: number; moved: boolean; n: GraphNode; ox: number; oy: number; ins?: number }
   | { kind: 'comp'; sx: number; sy: number; moved: boolean; c: Comp; from: Map<string, [number, number]> }
   | { kind: 'wtap'; sx: number; sy: number; moved: boolean; w: number }
   | { kind: 'conn'; sx: number; sy: number; moved: boolean; dir: 'out'; src: string; det?: boolean }
@@ -127,9 +129,9 @@ function compDrag(base: { sx: number; sy: number; moved: boolean }, c: Comp): Dr
   return { ...base, kind: 'comp', c, from };
 }
 
-function hitWire(cx: number, cy: number): number {
+function hitWire(cx: number, cy: number, px = 18): number {
   const [x, y] = toWorld(cx, cy);
-  const r = 18 / S.view.z;
+  const r = px / S.view.z;
   let best = -1;
   let bd = r * r;
   for (const [mx, my, i] of IDX.mids) {
@@ -140,6 +142,45 @@ function hitWire(cx: number, cy: number): number {
     }
   }
   return best;
+}
+
+/** Basılı tutunca (kımıldamadan) bağlam menüsü. */
+function holdMenu(open: () => void): void {
+  clearTimeout(longTimer);
+  longTimer = window.setTimeout(() => {
+    if (D && D.kind !== 'pinch' && !D.moved && PT.size === 1) {
+      D = null;
+      PT.clear();
+      buzz();
+      open();
+    }
+  }, 520);
+}
+
+/** Bağlantısız modül sürüklenirken altındaki kablo: türü uyuyorsa araya eklenebilir (vurgulanır). */
+function insertTarget(n: GraphNode, cx: number, cy: number): number {
+  if (IDX.into.get(n.id)?.length || IDX.outOf.get(n.id)?.length) return -1;
+  const wi = hitWire(cx, cy, 40);
+  const w = G.wires[wi];
+  if (!w || w.k != null || w.a === n.id || w.b === n.id) return -1;
+  const a = IDX.byId.get(w.a);
+  const tp = a && defOf(a.type).out;
+  const d = defOf(n.type);
+  return tp && d.out === tp && d.ins.some((i) => i.t === tp) ? wi : -1;
+}
+
+function insertOnWire(n: GraphNode, wi: number): void {
+  const w = G.wires[wi];
+  const a = w && IDX.byId.get(w.a);
+  if (!w || !a) return;
+  const tp = defOf(a.type).out;
+  const i = defOf(n.type).ins.findIndex((p) => p.t === tp);
+  const { a: src, b: dst } = w;
+  const slot = w.i ?? 0;
+  removeWire(w);
+  connect(src, n.id, i);
+  connect(n.id, dst, slot);
+  toast(t('toast.inserted', { name: nodeName(n.type) }), t('common.undo'), undo);
 }
 
 function startPinch(): void {
@@ -253,6 +294,7 @@ function onDown(e: PointerEvent): void {
   if (cbox) {
     if (!isMobile() && S.sel !== cbox.id) select(cbox.id);
     D = compDrag(base, cbox);
+    if (e.pointerType !== 'mouse') holdMenu(() => compMenu(cbox.id, base.sx, base.sy));
     return;
   }
   if (nd && id) {
@@ -260,11 +302,13 @@ function onDown(e: PointerEvent): void {
     if (!n) return;
     if (!isMobile() && S.sel !== id) select(id);
     D = { ...base, kind: 'node', n, ox: n.x, oy: n.y };
+    if (e.pointerType !== 'mouse') holdMenu(() => nodeMenu(n.id, base.sx, base.sy));
     return;
   }
   const wi = hitWire(e.clientX, e.clientY);
   if (wi >= 0) {
     D = { ...base, kind: 'wtap', w: wi };
+    if (e.pointerType !== 'mouse') holdMenu(() => wireMenu(wi, base.sx, base.sy));
     return;
   }
   D = { ...base, kind: 'pan', vx: S.view.x, vy: S.view.y };
@@ -304,6 +348,8 @@ function onMove(e: PointerEvent): void {
     D.n.y = Math.round(D.oy + dy / S.view.z);
     posNode(D.n);
     drawWires();
+    D.ins = insertTarget(D.n, e.clientX, e.clientY);
+    if (D.ins >= 0) document.querySelector(`#wg path[data-w="${D.ins}"]`)?.classList.add('ins');
   } else if (D.kind === 'comp') {
     moveComp(D.c, dx / S.view.z, dy / S.view.z, D.from);
     for (const id of D.c.nodes) {
@@ -346,7 +392,12 @@ function onUp(e: PointerEvent): void {
     return;
   }
   if (d.kind === 'node') {
-    if (d.moved) commit();
+    if (d.moved && ok && d.ins != null && d.ins >= 0) {
+      insertOnWire(d.n, d.ins);
+      drawWires();
+      commit();
+      renderPanel();
+    } else if (d.moved) commit();
     else if (ok && picking()) togglePick(d.n.id);
     else if (ok) select(d.n.id);
     return;
@@ -413,7 +464,20 @@ function onUp(e: PointerEvent): void {
 
 export function initInteraction(): void {
   const graph = $('#graph');
-  graph.addEventListener('contextmenu', (e) => e.preventDefault());
+  // sağ tık: bağlam menüsü (modül, bileşen, kablo, boş alan)
+  graph.addEventListener('contextmenu', (e) => {
+    e.preventDefault();
+    const pt = (e as PointerEvent).pointerType;
+    if (pt && pt !== 'mouse') return; // dokunmatikte uzun bas zaten açar
+    const tg = e.target as HTMLElement;
+    if (tg.closest('input,select,textarea,button')) return;
+    const nd = tg.closest<HTMLElement>('.nd');
+    if (nd?.dataset.comp) return compMenu(nd.dataset.comp, e.clientX, e.clientY);
+    if (nd?.dataset.id) return nodeMenu(nd.dataset.id, e.clientX, e.clientY);
+    const wi = hitWire(e.clientX, e.clientY);
+    if (wi >= 0) return wireMenu(wi, e.clientX, e.clientY);
+    emptyMenu(e.clientX, e.clientY);
+  });
   graph.addEventListener('pointerdown', onDown);
   addEventListener('pointermove', onMove, { passive: true });
   addEventListener('pointerup', onUp);

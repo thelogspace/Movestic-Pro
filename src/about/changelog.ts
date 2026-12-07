@@ -2,7 +2,7 @@
 // package.json'daki sürüm aynı olmalıdır (testle denetlenir). Bütün geçmiş uygulamada gösterilir:
 // Menü › Hakkında › Sürüm notları.
 
-export const APP_VERSION = '2.22.0';
+export const APP_VERSION = '2.23.0';
 
 export interface ChangelogEntry {
   version: string;
@@ -13,6 +13,26 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '2.23.0',
+    date: '2026-12-08',
+    tr: [
+      'Sahne kipi: önizlemedeki kaydırıcı düğmesi (ya da Menü › Canlı › Sahne kipi) grafiği gizler; büyük önizleme, sahne hafızası yuvaları ve yalnız seçtiğin ayarların büyük kaydırıcıları kalır. “Önerilenleri ekle” her modülün ilk iki ayarını hazırlar, “Düzenle” ile ayar eklenir / çıkarılır; liste projeyle saklanır. Telefonda önizleme üstte, kaydırıcılar altta.',
+      'Her şeyi ara (Ctrl+K ya da üst çubuktaki büyüteç): modül ekle, hazır sahne aç, eğitim başlat, komut çalıştır ya da projedeki bir ayara git. Türkçe harfler yok sayılır (isik = ışık), kelime başına öncelik verilir.',
+      'Görünümler: modül panelinin başında o modülün hazır ayar takımları küçük görselleriyle durur (örnek sahnelerden çıkarılır; yazın ve dosyan korunur). “Şans” temel ayarları makul aralıkta karıştırır; masaüstünde üzerine gelince önizlenir, hepsi geri alınabilir.',
+      'Düzenle ve araya ekle: alttaki düzenle düğmesi modülleri akış sırasına göre soldan sağa dizer (bileşenler birlikte taşınır, geri alınabilir). Bağlantısız bir modülü bir kablonun üstüne bırakınca kablo vurgulanır ve modül araya girer.',
+      'Modül seçicide her modülün kendi küçük görseli ve ne yaptığını anlatan satırı; uygun modül yoksa yönlendiren kart. Modüle, bileşene, kabloya ve boş alana uzun basınca (farede sağ tık) aynı düzende bağlam menüsü: ayarlar, önizlemede göster, sonrasına modül ekle, çoğalt, bileşen yap, yardım, sil; kabloda araya modül ekle ve bağlantıyı kopar.',
+      'Boş durum kartları: boş proje, boş zaman çizelgesi, boş geçmiş, boş arama, boş sahne hafızası ve boş kütüphane artık ne yapılacağını söyler ve tek dokunuşla ilgili eğitime ya da işe götürür.',
+    ],
+    en: [
+      'Stage mode: the sliders button on the preview (or Menu › Live › Stage mode) hides the graph and keeps a big preview, the cue slots and big sliders for only the settings you choose. “Add suggested” prepares the first two settings of each module, “Edit” adds / removes settings; the list is saved with the project. On phones the preview sits on top and the sliders below.',
+      'Search everything (Ctrl+K or the magnifier in the top bar): add a module, open an example, start a tutorial, run a command or jump to a setting in the project. Turkish letters are folded (isik = ışık) and word starts rank first.',
+      'Looks: the top of a module’s panel shows that module’s preset sets with small pictures (taken from the example scenes; your text and files are kept). “Luck” shuffles the basic settings within a sensible range; on desktop hovering previews, and everything can be undone.',
+      'Tidy and insert: the tidy button at the bottom lays modules out left to right in flow order (components move together, undoable). Dropping an unconnected module onto a wire highlights the wire and inserts the module.',
+      'The module picker shows each module’s own small picture and a line about what it does; when nothing fits, a card points the way. Long-press (right-click with a mouse) on a module, component, wire or empty space opens a context menu in the same order: settings, show in preview, add module after, duplicate, make component, help, delete; on a wire, insert a module and unlink.',
+      'Empty-state cards: an empty project, timeline, history, search, cue list or library now says what to do and takes you to the matching tutorial or action in one tap.',
+    ],
+  },
   {
     version: '2.22.0',
     date: '2026-12-07',

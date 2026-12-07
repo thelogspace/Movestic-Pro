@@ -1,4 +1,5 @@
 import { $, esc } from '../core/dom';
+import { emptyBtn, emptyCard } from '../editor/empty';
 import { t } from '../core/i18n';
 import { IC } from '../editor/icons';
 import { THUMBS } from '../templates/thumbs';
@@ -87,7 +88,10 @@ function histPane(): string {
   const head = `<div class="lrnhead"><p>${esc(t('lib.hist_desc'))}</p><div class="libtop"><button type="button" class="pri" data-lib="new">${IC.plus} <span>${esc(
     t('lib.new_project'),
   )}</span></button>${saveCur}</div></div>`;
-  if (!ps.length) return head + `<p class="libempty">${esc(t('lib.empty_hist'))}</p>`;
+  if (!ps.length)
+    return (
+      head + emptyCard(t('lib.empty_title'), t('lib.empty_hist'), emptyBtn('data-tab="scn"', t('learn.scenes'), true))
+    );
   const sec = (title: string, xs: ProjMeta[]) =>
     xs.length
       ? `<section class="lrnsec"><h4>${esc(title)}<small>${xs.length}</small></h4><div class="libgrid">${xs.map(card).join('')}</div></section>`
