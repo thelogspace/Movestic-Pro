@@ -3,7 +3,7 @@ import tseslint from 'typescript-eslint';
 import globals from 'globals';
 
 export default tseslint.config(
-  { ignores: ['dist', 'dist-e2e', 'legacy', 'node_modules'] },
+  { ignores: ['dist', 'dist-e2e', 'legacy', 'node_modules', 'ai/eval'] },
   js.configs.recommended,
   ...tseslint.configs.strict,
   {
