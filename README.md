@@ -38,22 +38,36 @@ Tarayıcıda çalışan, TouchDesigner tarzı düğüm tabanlı görsel üretim 
 
 ## Final dışa aktarma
 
-Üst çubuktaki vurgulu **Dışa aktar** düğmesi (ya da Ctrl+E) iki kip sunar.
+Üst çubuktaki vurgulu **Dışa aktar** düğmesi (ya da Ctrl+E) üç kip sunar.
 
-### Video (gerçek zamanlı)
+### MP4 · takılmasız (varsayılan)
+
+Her kare sabit zaman adımıyla çizilir ve tarayıcının kendi **H.264** kodlayıcısıyla (WebCodecs) kodlanır; Ses modülünde çalan müzik **AAC** olarak eklenir (tarayıcıda AAC yoksa Opus). MP4 paketleyici kendi kodumuzdur (`src/export/mp4-mux.ts`; moov başta, B kareleri için ctts + düzenleme listesi). Yavaş cihazda da sonuç takılmasızdır; sekme arka planda da çalışmaya devam eder.
+
+| Ayar           | Seçenekler                                         |
+| -------------- | -------------------------------------------------- |
+| Süre           | 5 / 10 / 15 / 30 / 60 sn                           |
+| Çözünürlük     | 360p … 4K (cihazın kodlayıcısı izin verdiği kadar) |
+| Kare hızı      | 24 / 25 / 30 / 50 / 60 fps                         |
+| Video bit hızı | Otomatik ya da 2 / 5 / 8 / 12 / 20 / 35 / 50 Mbps  |
+| Müzik bit hızı | 96 / 128 / 160 / 192 / 256 / 320 kbps (AAC)        |
+
+H.264 düzeyi çözünürlük ve kare hızına göre seçilir (High → Main → Baseline). MP3 ses kullanılmaz: tarayıcılarda MP3 kodlayıcı yok; kendi MP3 kodlayıcımız için standardın Huffman tablolarını üçüncü taraf kaynaklardan almak gerekirdi. AAC, MP4'ün standart sesidir ve aynı bit hızında daha kalitelidir.
+
+### Canlı kayıt (gerçek zamanlı)
 
 | Ayar       | Seçenekler                                                  |
 | ---------- | ----------------------------------------------------------- |
 | Süre       | 5 / 10 / 15 / 30 / 60 sn (sınır: 1–60 sn)                   |
 | Çözünürlük | 360p, 540p, 720p, 1080p (kısa kenar; proje en-boy oranıyla) |
 | Kare hızı  | 30 / 60 fps                                                 |
-| Kalite     | Standart / Yüksek bit hızı                                  |
+| Bit hızı   | Video: Otomatik ya da 2–50 Mbps · Ses: 96–320 kbps          |
 | Ses        | Ses modülü ve videonun sesi kayda girer                     |
 | Baştan     | Zamanı ve sesi 0'a sarar                                    |
 
 Kayıt gerçek zamanlıdır; süre dolunca dosya (örn. `ilmek-20261206-153012-1280x720-10s.mp4`, desteklenmiyorsa `.webm`) doğrudan indirilir, mobilde paylaşım da sunulur. Kayıt sırasında sekme önde kalmalı; arka plana alınırsa kayıt iptal edilir. Önizlemedeki kırmızı düğme hızlı kayıttır (en çok 60 sn, sesli).
 
-### Kare kare · kayıpsız
+### PNG dizisi · kayıpsız
 
 Zaman sabit adımlarla ilerler; her kare tek tek çizilip **kayıpsız PNG** olarak yazılır. Cihaz yavaş olsa da sonuç takılmasızdır; parçacıklar ve geri besleme her seferinde aynı adımla çalışır.
 

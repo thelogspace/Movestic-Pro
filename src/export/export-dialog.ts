@@ -12,7 +12,9 @@ import { toast } from '../editor/toast';
 import { saveFile } from '../viewer/save-file';
 import {
   EXPORT_LIMITS,
+  chosenVideoBitrate,
   clampSettings,
+  isOffline,
   estimateBytes,
   exportFileName,
   formatBytes,
@@ -22,16 +24,19 @@ import {
   pickMime,
   progressAt,
   videoBitrate,
+  type ExportMode,
   type ExportSettings,
 } from './export-plan';
+import { canMp4, renderMp4 } from './mp4-encode';
 import { canRecord, startCapture, type Capture } from './recorder';
 import { renderFrames } from './frames';
 import { ZIP_MAX_BYTES, ZipWriter } from './zip';
 
 /**
- * Final dışa aktarma. İki kip:
- *  - Video: gerçek zamanlı kayıt (MP4/WebM), ses dahil; seçilen süre kadar sürer.
- *  - Kare kare: sabit zaman adımıyla çizilen kayıpsız PNG dizisi (+ WAV ses); klasöre ya da ZIP'e yazılır.
+ * Final dışa aktarma. Üç kip:
+ *  - MP4: kare kare çizilip tarayıcının H.264 / AAC kodlayıcısıyla kodlanır (takılmasız; bit hızları seçilir).
+ *  - Canlı kayıt: gerçek zamanlı kayıt (MP4/WebM), ses dahil; seçilen süre kadar sürer.
+ *  - PNG dizisi: sabit zaman adımıyla çizilen kayıpsız kareler (+ WAV ses); klasöre ya da ZIP'e yazılır.
  */
 type Phase = 'setup' | 'run' | 'done';
 type Result =
@@ -98,6 +103,18 @@ const toZip = () => cfg.dest === 1 || !dirPicker();
 
 function summary(): string {
   const [w, h] = resolutionFor(cfg.q, S.res.a);
+  if (cfg.mode === 2) {
+    const audio = cfg.audio && clockHasTrack();
+    return t('export.mp4_summary', {
+      w,
+      h,
+      fps: cfg.fps,
+      sec: cfg.sec,
+      vb: (chosenVideoBitrate(cfg, w, h) / 1e6).toFixed(1),
+      ab: audio ? t('export.kbps', { n: cfg.abr }) : t('export.no_sound'),
+      size: formatBytes(estimateBytes({ ...cfg, audio }, w, h)),
+    });
+  }
   if (cfg.mode === 1) {
     const audio = cfg.audio && clockHasTrack();
     return t('export.frames_summary', {
@@ -128,18 +145,16 @@ const row = (k: 'audio' | 'fromStart', label: string, sub: string, on: boolean) 
 
 function setupHtml(): string {
   const frames = cfg.mode === 1;
-  const topQ = frames ? maxFrameQ() : EXPORT_LIMITS.maxQ;
-  const rates: readonly number[] = frames ? EXPORT_LIMITS.frameFps : EXPORT_LIMITS.fps;
+  const mp4 = cfg.mode === 2;
+  const offline = isOffline(cfg.mode);
+  const topQ = offline ? maxFrameQ() : EXPORT_LIMITS.maxQ;
+  const rates: readonly number[] = offline ? EXPORT_LIMITS.frameFps : EXPORT_LIMITS.fps;
   let h = '';
-  if (canRecord())
-    h += seg(
-      'mode',
-      [
-        [0, t('export.mode_video')],
-        [1, t('export.mode_frames')],
-      ],
-      cfg.mode,
-    );
+  const modes: [number, string][] = [];
+  if (canMp4()) modes.push([2, t('export.mode_mp4')]);
+  if (canRecord()) modes.push([0, t('export.mode_video')]);
+  modes.push([1, t('export.mode_frames')]);
+  if (modes.length > 1) h += seg('mode', modes, cfg.mode);
   h +=
     `<h3>${esc(t('export.duration'))}</h3>${seg(
       'sec',
@@ -156,16 +171,25 @@ function setupHtml(): string {
       rates.map((f) => [f, `${f} fps`]),
       cfg.fps,
     )}`;
-  if (!frames)
-    h += `<h3>${esc(t('export.quality'))}</h3>${seg(
-      'hq',
-      [
-        [0, t('export.q_std')],
-        [1, t('export.q_high')],
-      ],
-      cfg.hq ? 1 : 0,
-    )}`;
-  if (frames) {
+  if (!frames) {
+    const [vw, vh] = resolutionFor(cfg.q, S.res.a);
+    const auto = (videoBitrate(vw, vh, cfg.fps, true) / 1e6).toFixed(0);
+    h +=
+      `<h3>${esc(t('export.vbr'))}</h3>${seg(
+        'vbr',
+        EXPORT_LIMITS.vbr.map((v) => [v, v ? t('export.mbps', { n: v }) : t('export.vbr_auto', { n: auto })]),
+        cfg.vbr,
+      )}` +
+      `<h3>${esc(t(mp4 ? 'export.abr_aac' : 'export.abr'))}</h3>${seg(
+        'abr',
+        EXPORT_LIMITS.abr.map((v) => [v, t('export.kbps', { n: v })]),
+        cfg.abr,
+      )}`;
+  }
+  if (mp4) {
+    const ok = clockHasTrack();
+    h += row('audio', t('export.audio_mp4'), ok ? t('export.audio_mp4_on') : t('export.audio_wav_none'), cfg.audio);
+  } else if (frames) {
     const ok = clockHasTrack();
     h += row('audio', t('export.audio_wav'), ok ? t('export.audio_wav_on') : t('export.audio_wav_none'), cfg.audio);
   } else {
@@ -182,15 +206,15 @@ function setupHtml(): string {
       ],
       cfg.dest,
     )}`;
-  let note = frames ? t('export.frames_note') : t('export.note');
+  let note = mp4 ? t('export.mp4_note') : frames ? t('export.frames_note') : t('export.note');
   if (frames && toZip()) {
     const [w, hh] = resolutionFor(cfg.q, S.res.a);
     if (estimateBytes(cfg, w, hh) > ZIP_MAX_BYTES * 0.85) note = t('export.zip_big') + ' ' + note;
   }
   h +=
     `<p class="exsum">${esc(summary())}</p><p class="exnote">${esc(note)}</p>` +
-    `<button class="exgo" type="button" data-act="go">${frames ? IC.down : IC.rec}<span>${esc(
-      t(frames ? 'export.start_frames' : 'export.start'),
+    `<button class="exgo" type="button" data-act="go">${offline ? IC.down : IC.rec}<span>${esc(
+      t(mp4 ? 'export.start_mp4' : frames ? 'export.start_frames' : 'export.start'),
     )}</span></button>`;
   return h;
 }
@@ -233,7 +257,10 @@ function canShare(blob: Blob, name: string): boolean {
 }
 
 export function openExport(): void {
-  if (!canRecord()) cfg.mode = 1; // video kaydı yok: kare kare her tarayıcıda çalışır
+  // ilk açılışta MP4 (varsa); desteklenmeyen kip seçiliyse kullanılabilir olana geçilir
+  if (!LS.get(KEYS.export) && canMp4()) cfg.mode = 2;
+  if (cfg.mode === 2 && !canMp4()) cfg.mode = canRecord() ? 0 : 1;
+  if (cfg.mode === 0 && !canRecord()) cfg.mode = canMp4() ? 2 : 1; // kare kare her tarayıcıda çalışır
   cfg = clampSettings(cfg, maxFrameQ());
   if (quick) void stopQuick();
   if (phase === 'done') phase = 'setup';
@@ -275,6 +302,10 @@ function begin(): void {
     void beginFrames();
     return;
   }
+  if (cfg.mode === 2) {
+    void beginMp4();
+    return;
+  }
   applyExportRes();
   if (cfg.fromStart) {
     S.time = 0;
@@ -285,7 +316,12 @@ function begin(): void {
   S.exporting = true;
   ui.updPlay();
   invalidate();
-  cap = startCapture(glc(), { fps: cfg.fps, bitrate: videoBitrate(S.W, S.H, cfg.fps, cfg.hq), audio: cfg.audio });
+  cap = startCapture(glc(), {
+    fps: cfg.fps,
+    bitrate: chosenVideoBitrate(cfg, S.W, S.H),
+    audioBitrate: cfg.abr * 1000,
+    audio: cfg.audio,
+  });
   if (!cap) {
     restoreState();
     toast(t('toast.rec_fail'));
@@ -376,6 +412,52 @@ async function beginFrames(): Promise<void> {
   }
   phase = 'done';
   if (box().hidden) toast(t('export.done_frames_toast'), null, null, 6000);
+  render();
+}
+
+/** Kare kare MP4: çiz, kodla, paketle, indir. */
+async function beginMp4(): Promise<void> {
+  const [w, h] = resolutionFor(cfg.q, S.res.a);
+  const me = (job = { cancel: false });
+  applyExportRes();
+  ui.updPlay();
+  phase = 'run';
+  render();
+  const start = performance.now();
+  let failed: string | null = null;
+  let r: Awaited<ReturnType<typeof renderMp4>> = null;
+  try {
+    r = await renderMp4(
+      {
+        fps: cfg.fps,
+        sec: cfg.sec,
+        fromStart: cfg.fromStart,
+        audio: cfg.audio,
+        videoBitrate: chosenVideoBitrate(cfg, w, h),
+        audioBitrate: cfg.abr * 1000,
+        cancelled: () => me.cancel,
+        progress: (i, n) => frameProgress(i, n, start),
+      },
+      S.W,
+      S.H,
+    );
+  } catch (e) {
+    failed = e instanceof Error && e.message === 'mp4-video' ? t('export.mp4_unsupported') : t('export.mp4_fail');
+  }
+  job = null;
+  restoreState();
+  if (me.cancel || failed || !r) {
+    phase = 'setup';
+    render();
+    if (failed) toast(failed, null, null, 7000);
+    return;
+  }
+  const name = exportFileName(new Date(), 'mp4', w, h, cfg.sec);
+  result = { kind: 'file', blob: r.blob, name, title: t('export.done') };
+  saveFile(name, r.blob);
+  phase = 'done';
+  if (cfg.audio && clockHasTrack() && !r.audio) toast(t('export.mp4_noaudio'), null, null, 6000);
+  else if (box().hidden) toast(t('export.done_toast', { name }), null, null, 6000);
   render();
 }
 
@@ -495,7 +577,8 @@ export function initExport(): void {
       const k = sb.parentElement?.dataset.k;
       const v = Number(sb.dataset.v);
       if (k === 'hq') cfg.hq = v === 1;
-      else if (k === 'mode') cfg.mode = v === 1 ? 1 : 0;
+      else if (k === 'mode') cfg.mode = ([0, 1, 2].includes(v) ? v : 0) as ExportMode;
+      else if (k === 'vbr' || k === 'abr') cfg[k] = v;
       else if (k === 'dest') cfg.dest = v === 1 ? 1 : 0;
       else if (k === 'sec' || k === 'q' || k === 'fps') cfg[k] = v;
       save();

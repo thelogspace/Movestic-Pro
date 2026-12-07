@@ -21,7 +21,7 @@ export const canRecord = (): boolean =>
 
 export function startCapture(
   canvas: HTMLCanvasElement,
-  opts: { fps: number; bitrate: number; audio: boolean },
+  opts: { fps: number; bitrate: number; audioBitrate?: number; audio: boolean },
 ): Capture | null {
   if (!canRecord()) return null;
   const stream = canvas.captureStream(opts.fps);
@@ -33,7 +33,7 @@ export function startCapture(
     r = new MediaRecorder(stream, {
       ...(mime ? { mimeType: mime } : {}),
       videoBitsPerSecond: opts.bitrate,
-      ...(at ? { audioBitsPerSecond: 160_000 } : {}),
+      ...(at ? { audioBitsPerSecond: opts.audioBitrate ?? 192_000 } : {}),
     });
   } catch {
     stream.getVideoTracks().forEach((tr) => tr.stop());
