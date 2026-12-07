@@ -6,3 +6,5 @@ dist-e2e
 legacy
 # köprünün ürettiği sertifika + eşleme anahtarı (gizli)
 ilmek-kopru-lan.json
+# yerel AI eğitmeni: şimdilik yalnız bu bilgisayarda (model ayrı klasörde)
+ai/

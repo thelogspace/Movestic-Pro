@@ -119,6 +119,10 @@ function start(): void {
   initNodeView();
   initPicker();
   initSearch();
+  // Yerel AI eğitmeni: ai/ klasörü yalnız geliştiricinin bilgisayarında (depoya girmez). Klasör yoksa
+  // (GitHub derlemesi, canlı site) bu satır hiçbir şey eklemez.
+  for (const m of Object.values(import.meta.glob<{ initAI: () => void }>('../ai/app/index.ts', { eager: true })))
+    m.initAI();
   initInteraction();
   initPanel();
   initExport();
