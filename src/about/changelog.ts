@@ -2,7 +2,7 @@
 // package.json'daki sürüm aynı olmalıdır (testle denetlenir). Bütün geçmiş uygulamada gösterilir:
 // Menü › Hakkında › Sürüm notları.
 
-export const APP_VERSION = '2.24.0';
+export const APP_VERSION = '2.25.0';
 
 export interface ChangelogEntry {
   version: string;
@@ -13,6 +13,20 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '2.25.0',
+    date: '2026-12-08',
+    tr: [
+      'Ekran kartı durumu: proje ayarlarında kullanılan kart artık çerçeveli bir kartta. Harici kart (NVIDIA, AMD Radeon RX …) yeşil tik ve “Harici ekran kartı · etkin” ile gösterilir; tümleşik kart sarı, yazılımla çizim kırmızı uyarıyla ve ne yapılacağıyla.',
+      'Simgeli menüler: üç çizgili menüdeki ve bağlam menülerindeki her seçeneğin kendi simgesi var (yeni, aç, indir, paylaş, ayarlar, sahne kipi, sahne hafızası, görüntü gönder, ipuçları, hakkında; ayarlar, önizle, sonrasına ekle, çoğalt, bileşen yap, yardım, sil). Sil ve bağlantıyı kopar kırmızı; menüler buzlu cam görünümünde, yumuşak açılır.',
+      'Daha modern yazı ve yüzeyler: Windows 11’de değişken Segoe UI, daha keskin yazı çizimi, değişen sayılarda sabit genişlikli rakamlar (yanındakiler kaymaz), ince kaydırma çubukları, düğmelerde basma ve üzerine gelme geçişleri.',
+    ],
+    en: [
+      'Graphics card status: the card in use now sits in a framed card in project settings. A dedicated card (NVIDIA, AMD Radeon RX …) shows a green tick and “Dedicated graphics card · active”; integrated graphics is shown in amber and software drawing in red, each with what to do.',
+      'Menus with icons: every option in the three-line menu and the context menus has its own icon (new, open, download, share, settings, stage mode, cues, send video, tips, about; settings, preview, add after, duplicate, make component, help, delete). Delete and unlink are red; menus have a frosted-glass look and open smoothly.',
+      'More modern text and surfaces: variable Segoe UI on Windows 11, crisper text rendering, fixed-width digits for changing numbers (nothing shifts beside them), thin scrollbars, press and hover transitions on buttons.',
+    ],
+  },
   {
     version: '2.24.0',
     date: '2026-12-08',

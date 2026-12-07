@@ -31,6 +31,7 @@ export function nodeMenu(id: string, x: number, y: number): void {
   const d = defOf(n.type);
   const items: PopItem[] = [
     {
+      ic: 'gear',
       label: t('ctx.settings'),
       act: () => {
         select(id);
@@ -40,6 +41,7 @@ export function nodeMenu(id: string, x: number, y: number): void {
   ];
   if (d.out && d.out !== 'num')
     items.push({
+      ic: 'eye',
       label: t('ctx.view'),
       act: () => {
         select(id);
@@ -50,11 +52,11 @@ export function nodeMenu(id: string, x: number, y: number): void {
       },
     });
   items.push(
-    { label: t('ctx.chain'), act: () => openPicker({ mode: 'chain', src: id }) },
-    { label: t('panel.dup'), act: () => duplicate(id) },
-    { label: t('comp.make'), act: () => startPick(upstream(id)) },
-    { label: t('helpui.btn'), act: () => openHelp(n.type) },
-    { label: t('panel.del'), act: () => deleteSelected(id) },
+    { ic: 'chain', label: t('ctx.chain'), act: () => openPicker({ mode: 'chain', src: id }) },
+    { ic: 'copy', label: t('panel.dup'), act: () => duplicate(id) },
+    { ic: 'box', label: t('comp.make'), act: () => startPick(upstream(id)) },
+    { ic: 'help', label: t('helpui.btn'), act: () => openHelp(n.type) },
+    { ic: 'trash', danger: true, label: t('panel.del'), act: () => deleteSelected(id) },
   );
   openPop(x, y, nodeName(n.type), items);
 }
@@ -64,6 +66,7 @@ export function compMenu(cid: string, x: number, y: number): void {
   if (!c) return;
   openPop(x, y, compName(c), [
     {
+      ic: 'gear',
       label: t('ctx.settings'),
       act: () => {
         select(c.id);
@@ -71,6 +74,7 @@ export function compMenu(cid: string, x: number, y: number): void {
       },
     },
     {
+      ic: 'eye',
       label: t(c.open ? 'ctx.comp_close' : 'ctx.comp_open'),
       act: () => {
         setOpen(c, !c.open);
@@ -78,8 +82,9 @@ export function compMenu(cid: string, x: number, y: number): void {
         renderPanel();
       },
     },
-    { label: t('panel.dup'), act: () => duplicate(c.id) },
+    { ic: 'copy', label: t('panel.dup'), act: () => duplicate(c.id) },
     {
+      ic: 'unbox',
       label: t('ctx.ungroup'),
       act: () => {
         ungroup(c.id);
@@ -88,7 +93,7 @@ export function compMenu(cid: string, x: number, y: number): void {
         toast(t('ctx.ungrouped'), t('common.undo'), undo);
       },
     },
-    { label: t('panel.del'), act: () => deleteSelected(c.id) },
+    { ic: 'trash', danger: true, label: t('panel.del'), act: () => deleteSelected(c.id) },
   ]);
 }
 
@@ -101,13 +106,16 @@ export function wireMenu(wi: number, x: number, y: number): void {
   const items: PopItem[] = [];
   if (w.k == null)
     items.push({
+      ic: 'plus',
       label: t('ctx.insert'),
       act: () => openPicker({ mode: 'wire', src: w.a, dst: w.b, i: w.i ?? 0, pos: toWorld(x, y) }),
     });
   items.push(
-    { label: t('ctx.goto_src', { name: nodeName(a.type) }), act: () => select(a.id) },
-    { label: t('ctx.goto_dst', { name: nodeName(b.type) }), act: () => select(b.id) },
+    { ic: 'left', label: t('ctx.goto_src', { name: nodeName(a.type) }), act: () => select(a.id) },
+    { ic: 'right', label: t('ctx.goto_dst', { name: nodeName(b.type) }), act: () => select(b.id) },
     {
+      ic: 'cut',
+      danger: true,
       label: t('ctx.unlink'),
       act: () => {
         removeWire(w);
@@ -122,10 +130,10 @@ export function wireMenu(wi: number, x: number, y: number): void {
 
 export function emptyMenu(x: number, y: number): void {
   openPop(x, y, '', [
-    { label: t('html.picker'), act: () => openPicker({ mode: 'free', pos: toWorld(x, y) }) },
-    { label: t('html.search_all'), act: openSearch },
-    { label: t('html.tidy'), act: tidyGraph },
-    { label: t('html.fit'), act: fit },
+    { ic: 'plus', label: t('html.picker'), act: () => openPicker({ mode: 'free', pos: toWorld(x, y) }) },
+    { ic: 'search', label: t('html.search_all'), act: () => openSearch() },
+    { ic: 'tidy', label: t('html.tidy'), act: tidyGraph },
+    { ic: 'fit', label: t('html.fit'), act: fit },
   ]);
 }
 

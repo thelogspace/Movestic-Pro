@@ -678,7 +678,11 @@
     "keys_text": "<kbd>Boşluk</kbd> oynat/durdur · <kbd>,</kbd> <kbd>.</kbd> bir kare geri/ileri · <kbd>&lt;</kbd> <kbd>&gt;</kbd> yavaşlat/hızlandır · <kbd>Home</kbd> başa sar · <kbd>Ctrl+E</kbd> dışa aktar · <kbd>Tab</kbd> modül ekle · <kbd>Ctrl+Z</kbd> geri al · <kbd>Ctrl+D</kbd> çoğalt · <kbd>Del</kbd> sil · <kbd>F</kbd> hepsini göster",
     "q_heavy": "1440p ve 4K canlıda ekran kartını çok yorar; kare hızı düşerse 1080p'ye in. Final 4K video için Dışa aktar › MP4 her kareyi eksiksiz çizer.",
     "q_mobile": "Telefon ve tablette canlı kalite 1080p'ye kadar (bellek). 4K canlı çıkış için ilmek'i bilgisayarda aç.",
-    "q_gpu": "Bu ekran kartı daha yüksek canlı kaliteyi desteklemiyor."
+    "q_gpu": "Bu ekran kartı daha yüksek canlı kaliteyi desteklemiyor.",
+    "gpu_t_discrete": "Harici ekran kartı · etkin",
+    "gpu_t_integrated": "Tümleşik ekran kartı",
+    "gpu_t_soft": "Ekran kartı kullanılamıyor",
+    "gpu_t_unknown": "Ekran kartı"
   },
   "err": {
     "no_float": "Bu cihaz kayan noktalı doku desteklemiyor; parçacıklar çalışamıyor."

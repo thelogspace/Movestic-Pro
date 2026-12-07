@@ -274,6 +274,16 @@ function endLookPreview(): void {
   lookPrev = null;
 }
 
+/** Ekran kartı durumu: harici kart yeşil tikli çerçevede; tümleşik / yazılım uyarı renginde, ne yapılacağıyla. */
+function gpuCard(): string {
+  const kind = caps?.gpuKind ?? 'unknown';
+  const st = kind === 'discrete' ? 'ok' : kind === 'soft' ? 'bad' : kind === 'integrated' ? 'warn' : 'info';
+  const badge = st === 'ok' ? IC.okc : st === 'info' ? IC.gpu : IC.warnc;
+  return `<div class="gpucard ${st}" role="status"><span class="gpui">${badge}</span><div><small>${esc(
+    t(`project.gpu_t_${kind}`),
+  )}</small><b>${esc(caps?.gpu ?? '?')}</b><p>${esc(t(`project.gpu_${kind}`))}</p></div></div>`;
+}
+
 function projectHTML(): string {
   const nw = G.wires.length;
   const langs = Object.entries({ tr: 'Türkçe', en: 'English' });
@@ -287,7 +297,7 @@ function projectHTML(): string {
      '',
    )}</div>${curQ >= 4 ? `<p class="keys">${esc(t('project.q_heavy'))}</p>` : ''}${maxQ < QUALITY_NAMES.length - 1 ? `<p class="keys">${esc(t(COARSE ? 'project.q_mobile' : 'project.q_gpu'))}</p>` : ''}
  <h3>${esc(t('project.aspect'))}</h3><div class="seg" data-res="a">${ASPECT_NAMES.map((x, i) => `<button type="button" data-v="${i}" aria-pressed="${S.res.a === i}">${x}</button>`).join('')}</div>
- <h3>${esc(t('project.gpu'))}</h3><p class="keys gpu"><b>${esc(caps?.gpu ?? '?')}</b><br>${esc(t(`project.gpu_${caps?.gpuKind ?? 'unknown'}`))}</p>
+ <h3>${esc(t('project.gpu'))}</h3>${gpuCard()}
  <h3>${esc(t('project.language'))}</h3><div class="seg" data-lang>${langs.map(([k, v]) => `<button type="button" data-v="${k}" aria-pressed="${document.documentElement.lang === k}">${v}</button>`).join('')}</div>
  <h3>${esc(t('project.howto'))}</h3><ol class="how">${tl('project.howto_items')
    .map((x) => `<li>${x}</li>`)

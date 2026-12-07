@@ -40,4 +40,25 @@ export const IC = {
   search: '<svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg>',
   tidy: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="6" height="5" rx="1.2"/><rect x="3" y="14" width="6" height="5" rx="1.2"/><rect x="15" y="9.5" width="6" height="5" rx="1.2"/><path d="M9 7.5h2.5a1.5 1.5 0 0 1 1.5 1.5v6a1.5 1.5 0 0 1-1.5 1.5H9M13 12h2"/></svg>',
   dice: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="9" cy="9" r="1.3" fill="currentColor"/><circle cx="15" cy="15" r="1.3" fill="currentColor"/><circle cx="15" cy="9" r="1.3" fill="currentColor"/><circle cx="9" cy="15" r="1.3" fill="currentColor"/></svg>',
+  file: '<svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M12 11v6M9 14h6"/></svg>',
+  folder:
+    '<svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
+  link: '<svg viewBox="0 0 24 24"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></svg>',
+  gear: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/><circle cx="12" cy="12" r="6.6"/></svg>',
+  cues: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="8" height="7" rx="1.6"/><rect x="13" y="4" width="8" height="7" rx="1.6"/><rect x="3" y="13" width="8" height="7" rx="1.6"/><rect x="13" y="13" width="8" height="7" rx="1.6" fill="currentColor"/></svg>',
+  bulb: '<svg viewBox="0 0 24 24"><path d="M9 17h6M10 20.5h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg>',
+  info: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r=".7" fill="currentColor"/></svg>',
+  cut: '<svg viewBox="0 0 24 24"><circle cx="6.5" cy="17.5" r="2.8"/><circle cx="17.5" cy="17.5" r="2.8"/><path d="M8.5 15.5 18 4M15.5 15.5 6 4"/></svg>',
+  left: '<svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>',
+  right: '<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+  box: '<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="3" stroke-dasharray="3 2.4"/><rect x="7.5" y="7.5" width="4" height="4" rx="1"/><rect x="12.5" y="12.5" width="4" height="4" rx="1"/></svg>',
+  unbox:
+    '<svg viewBox="0 0 24 24"><path d="M3.5 9V6.5a3 3 0 0 1 3-3H9M15 3.5h2.5a3 3 0 0 1 3 3V9M20.5 15v2.5a3 3 0 0 1-3 3H15M9 20.5H6.5a3 3 0 0 1-3-3V15"/><rect x="8" y="8" width="8" height="8" rx="1.5"/></svg>',
+  chain:
+    '<svg viewBox="0 0 24 24"><rect x="2.5" y="8" width="7" height="8" rx="1.6"/><path d="M9.5 12h4"/><path d="M17.5 8v8M13.5 12h8"/></svg>',
+  gpu: '<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="11" rx="2"/><circle cx="9" cy="11.5" r="2.6"/><path d="M14 9.5h4M14 13.5h4M6 17v3M10 17v3M14 17v3"/></svg>',
+  okc: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor" stroke="none"/><path d="m7.5 12.3 3 3 6-6.3" stroke="#0e1a12" stroke-width="2.4"/></svg>',
+  warnc:
+    '<svg viewBox="0 0 24 24"><path d="M12 3 22 20H2z" fill="currentColor" stroke="none"/><path d="M12 9.5v5" stroke="#1a140a" stroke-width="2.2"/><circle cx="12" cy="17.2" r="1.1" fill="#1a140a" stroke="none"/></svg>',
+  ai: '<svg viewBox="0 0 24 24"><path d="M12 3.5 13.8 9 19.5 11 13.8 13 12 18.5 10.2 13 4.5 11 10.2 9z" fill="currentColor" stroke="none"/><path d="M18.5 3.5v4M16.5 5.5h4M5.5 16.5v4M3.5 18.5h4"/></svg>',
 } as const;

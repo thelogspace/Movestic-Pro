@@ -175,20 +175,20 @@ export function initTopbar(): void {
     // yap (modül paneli)
     openPop(r.right - 260, r.bottom + 6, '', [
       { sep: t('menu.g_project') },
-      { label: t('menu.new'), sub: t('menu.new_sub'), act: () => loadTemplate(TEMPLATES.length - 1) },
-      { label: t('menu.open'), sub: t('menu.open_sub'), act: () => $('#fImport').click() },
-      { label: t('menu.download'), sub: t('menu.download_sub'), act: downloadProject },
-      { label: t('menu.share'), sub: t('menu.share_sub'), act: () => void shareLink() },
-      { label: t('menu.settings'), sub: t('menu.settings_sub'), act: openProjectSettings },
+      { ic: 'file', label: t('menu.new'), sub: t('menu.new_sub'), act: () => loadTemplate(TEMPLATES.length - 1) },
+      { ic: 'folder', label: t('menu.open'), sub: t('menu.open_sub'), act: () => $('#fImport').click() },
+      { ic: 'down', label: t('menu.download'), sub: t('menu.download_sub'), act: downloadProject },
+      { ic: 'link', label: t('menu.share'), sub: t('menu.share_sub'), act: () => void shareLink() },
+      { ic: 'gear', label: t('menu.settings'), sub: t('menu.settings_sub'), act: openProjectSettings },
       { sep: t('menu.g_live') },
-      { label: t('menu.stage'), sub: t('menu.stage_sub'), act: openStage },
-      { label: t('menu.cues'), sub: t('menu.cues_sub'), act: () => toggleCues() },
-      { label: t('menu.send'), sub: t('menu.send_sub'), act: () => openGuest() },
+      { ic: 'sliders', label: t('menu.stage'), sub: t('menu.stage_sub'), act: openStage },
+      { ic: 'cues', label: t('menu.cues'), sub: t('menu.cues_sub'), act: () => toggleCues() },
+      { ic: 'phone', label: t('menu.send'), sub: t('menu.send_sub'), act: () => openGuest() },
       // dar ekranda üst çubuktaki başa sar düğmesi gizlenir; menüden ulaşılır
-      ...(innerWidth <= 400 ? [{ label: t('html.restart'), act: restartTime }] : []),
+      ...(innerWidth <= 400 ? [{ ic: 'restart' as const, label: t('html.restart'), act: restartTime }] : []),
       { sep: t('menu.g_help') },
-      { label: t('menu.tips'), act: () => ($('#tips').hidden = false) },
-      { label: t('menu.about'), sub: t('menu.about_sub'), act: () => openAbout() },
+      { ic: 'bulb', label: t('menu.tips'), act: () => ($('#tips').hidden = false) },
+      { ic: 'info', label: t('menu.about'), sub: t('menu.about_sub'), act: () => openAbout() },
     ]);
   };
   const fi = $<HTMLInputElement>('#fImport');

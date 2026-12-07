@@ -1,10 +1,15 @@
 import { $, esc } from '../core/dom';
 import { clamp } from '../core/math';
+import { IC } from './icons';
 
 export interface PopItem {
   label?: string;
   sub?: string;
   sep?: string;
+  /** simge adı (icons.ts) */
+  ic?: keyof typeof IC;
+  /** yıkıcı iş (sil): kırmızı */
+  danger?: boolean;
   act?: () => void;
 }
 
@@ -19,10 +24,17 @@ export function openPop(x: number, y: number, title: string, items: PopItem[]): 
       .map((it, i) =>
         it.sep
           ? `<div class="popsep">${esc(it.sep)}</div>`
-          : `<button type="button" data-i="${i}"><b>${esc(it.label ?? '')}</b>${it.sub ? `<small>${esc(it.sub)}</small>` : ''}</button>`,
+          : `<button type="button" data-i="${i}"${it.danger ? ' class="danger"' : ''}>${it.ic ? `<span class="pic">${IC[it.ic]}</span>` : ''}<span class="ptx"><b>${esc(it.label ?? '')}</b>${it.sub ? `<small>${esc(it.sub)}</small>` : ''}</span></button>`,
       )
       .join('');
+  el.classList.toggle(
+    'icons',
+    items.some((it) => it.ic),
+  );
   el.hidden = false;
+  el.classList.remove('in');
+  void el.offsetWidth; // giriş geçişi her açılışta yeniden oynar
+  el.classList.add('in');
   const r = el.getBoundingClientRect();
   el.style.left = clamp(x, 8, innerWidth - r.width - 8) + 'px';
   el.style.top = clamp(y, 8, innerHeight - r.height - 8) + 'px';

@@ -678,7 +678,11 @@
     "keys_text": "<kbd>Space</kbd> play/pause · <kbd>,</kbd> <kbd>.</kbd> one frame back/forward · <kbd>&lt;</kbd> <kbd>&gt;</kbd> slower/faster · <kbd>Home</kbd> rewind · <kbd>Ctrl+E</kbd> export · <kbd>Tab</kbd> add module · <kbd>Ctrl+Z</kbd> undo · <kbd>Ctrl+D</kbd> duplicate · <kbd>Del</kbd> delete · <kbd>F</kbd> show all",
     "q_heavy": "1440p and 4K are heavy on the graphics card live; drop to 1080p if the frame rate falls. For a final 4K video, Export › MP4 draws every frame in full.",
     "q_mobile": "On phones and tablets live quality goes up to 1080p (memory). Open ilmek on a computer for live 4K output.",
-    "q_gpu": "This graphics card does not support a higher live quality."
+    "q_gpu": "This graphics card does not support a higher live quality.",
+    "gpu_t_discrete": "Dedicated graphics card · active",
+    "gpu_t_integrated": "Integrated graphics",
+    "gpu_t_soft": "No graphics card in use",
+    "gpu_t_unknown": "Graphics card"
   },
   "err": {
     "no_float": "This device does not support floating-point textures; particles cannot run."
