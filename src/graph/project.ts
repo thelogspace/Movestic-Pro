@@ -20,7 +20,15 @@ export interface ProjectFile {
   wires: Wire[];
   /** sahne hafızası (en az bir yuva doluysa yazılır) */
   cues?: Cues;
+  /** geçmişteki kimlik: yoksa yüklenince yenisi verilir (hazır sahne, içe aktarılan dosya, paylaşım bağlantısı) */
+  sid?: string;
+  name?: string;
 }
+
+const SID = /^[a-z0-9]{6,32}$/;
+export const MAX_NAME = 80;
+/** Yeni proje kimliği (zaman + rastgele; çakışma olasılığı ihmal edilebilir). */
+export const newSid = (): string => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
 export function serialize(): ProjectFile {
   return {
@@ -30,6 +38,8 @@ export function serialize(): ProjectFile {
     nodes: G.nodes.map((n) => ({ id: n.id, type: n.type, x: n.x, y: n.y, p: { ...n.p } })),
     wires: G.wires.map((w) => ({ ...w })),
     ...(G.cues.some(Boolean) ? { cues: JSON.parse(JSON.stringify(G.cues)) as Cues } : {}),
+    sid: G.sid,
+    ...(G.name ? { name: G.name } : {}),
   };
 }
 
@@ -109,6 +119,8 @@ export function normalize(input: unknown, defs: Record<string, NodeDef> = T, fal
   }
   const cues = normalizeCues(g?.cues, out.nodes, (t) => defs[t]);
   if (cues.some(Boolean)) out.cues = cues;
+  if (typeof g?.sid === 'string' && SID.test(g.sid)) out.sid = g.sid;
+  if (typeof g?.name === 'string' && g.name.trim()) out.name = g.name.trim().slice(0, MAX_NAME);
   return out;
 }
 
@@ -151,6 +163,8 @@ export function restore(input: unknown, fresh = false): void {
   G.nodes = g.nodes;
   G.wires = g.wires;
   G.cues = g.cues ?? [];
+  G.sid = g.sid ?? newSid();
+  G.name = g.name ?? '';
   S.res.q = g.res.q;
   S.res.a = g.res.a;
   if (resChanged) applyRes();

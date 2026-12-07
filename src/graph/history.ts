@@ -6,6 +6,13 @@ import { restore, serialize } from './project';
 const HIST: string[] = [];
 let at = -1;
 let saveTimer = 0;
+let saveHook: ((json: string) => void) | null = null;
+/** Her kalıcı kayıttan sonra çağrılır (proje geçmişi). */
+export const setSaveHook = (fn: (json: string) => void): void => void (saveHook = fn);
+const persist = (s: string): void => {
+  LS.set(KEYS.project, s);
+  saveHook?.(s);
+};
 
 export function commit(): void {
   const s = JSON.stringify(serialize());
@@ -15,7 +22,7 @@ export function commit(): void {
   if (HIST.length > 100) HIST.shift();
   at = HIST.length - 1;
   clearTimeout(saveTimer);
-  saveTimer = window.setTimeout(() => LS.set(KEYS.project, s), 400);
+  saveTimer = window.setTimeout(() => persist(s), 400);
   ui.updUndo();
 }
 
@@ -24,7 +31,7 @@ function jump(to: number): void {
   if (s === undefined) return;
   at = to;
   restore(JSON.parse(s));
-  LS.set(KEYS.project, s);
+  persist(s);
   ui.updUndo();
 }
 

@@ -124,10 +124,15 @@ export function initTopbar(): void {
     if (!f) return;
     void f.text().then((txt) => {
       try {
-        const g = JSON.parse(txt) as { nodes?: unknown };
+        const g = JSON.parse(txt) as { nodes?: unknown; sid?: unknown; name?: unknown };
         if (!g || !Array.isArray(g.nodes)) throw new Error('not a project');
         select(null);
-        loadProject(g);
+        // içe aktarılan dosya geçmişte yeni bir proje olur; adı yoksa dosya adı
+        loadProject({
+          ...g,
+          sid: undefined,
+          name: typeof g.name === 'string' ? g.name : f.name.replace(/\.json$/i, ''),
+        });
         toast(t('toast.opened'), t('common.undo'), undo);
       } catch {
         toast(t('toast.not_project'));

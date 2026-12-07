@@ -20,6 +20,13 @@ let actx: CanvasRenderingContext2D | null = null;
 let thumbCursor = 0;
 let shot = false;
 let vmsg: string | null = null;
+let thumbCb: ((c: HTMLCanvasElement) => void) | null = null;
+
+/** Bir sonraki çizilen karede önizleme tuvalini verir (WebGL tamponu yalnız çizildiği karede okunabilir). */
+export function requestThumb(cb: (c: HTMLCanvasElement) => void): void {
+  thumbCb = cb;
+  invalidate();
+}
 
 /** Önizlenecek modül: seçili (Seçili modunda) ya da Çıkış. */
 export function viewTarget(): string | null {
@@ -154,6 +161,11 @@ export function drawViewer(): void {
     gl.clearColor(0.03, 0.03, 0.04, 1);
     gl.clear(gl.COLOR_BUFFER_BIT);
     setVmsg(S.viewTarget ? t('viewer.no_image') : t('viewer.empty'));
+  }
+  if (thumbCb && rt?.out) {
+    const cb = thumbCb;
+    thumbCb = null;
+    cb(glc());
   }
   if (shot) {
     shot = false;

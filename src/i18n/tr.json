@@ -15,7 +15,7 @@
     "cbar": "Hedef modüle dokun · boşluğa dokun: yeni modül",
     "cancel": "İptal",
     "tips_title": "Hızlı başlangıç",
-    "tips_items": "<li><b>+ Modül</b> ile ekle ya da boş alana çift dokun.</li><li>Modülün sağındaki noktadan sürükle, başka modülün <b>üstüne</b> bırak.</li><li>Seçili modülün yanındaki <b>+</b> yeni modülü araya ekler.</li><li>Ayarlardaki dalga düğmesi bir ayarı LFO, ses, zaman ya da dokunuşla canlandırır.</li><li><b>Yazı</b>, <b>Parçacık</b> ve <b>Nokta Bulutu</b> modüllerine Öğren menüsünden göz at; orada adım adım eğitimler de var.</li>",
+    "tips_items": "<li><b>+ Modül</b> ile ekle ya da boş alana çift dokun.</li><li>Modülün sağındaki noktadan sürükle, başka modülün <b>üstüne</b> bırak.</li><li>Seçili modülün yanındaki <b>+</b> yeni modülü araya ekler.</li><li>Ayarlardaki dalga düğmesi bir ayarı LFO, ses, zaman ya da dokunuşla canlandırır.</li><li><b>Yazı</b>, <b>Parçacık</b> ve <b>Nokta Bulutu</b> modüllerine Başla ekranından göz at; orada adım adım eğitimler de var.</li>",
     "tips_ok": "Anladım",
     "fit": "Hepsini göster (F)",
     "view_mode": "Önizlemede çıkışı ya da seçili modülü göster",
@@ -28,7 +28,7 @@
     "export": "Dışa aktar",
     "export_title": "Final videoyu dışa aktar (Ctrl+E)",
     "out": "Ekrana gönder (projeksiyon / ikinci ekran)",
-    "learn": "Öğren",
+    "learn": "Başla",
     "tips_learn": "Eğitime başla"
   },
   "top": {
@@ -2145,7 +2145,7 @@
     }
   },
   "learn": {
-    "title": "Öğren",
+    "title": "Başla",
     "scenes": "Hazır sahneler",
     "scenes_desc": "Açıp inceleyebileceğin, değiştirebileceğin hazır projeler. Birine dokun, hemen yüklensin (geri alınabilir).",
     "all_scenes": "Tüm sahneler ({n})",
@@ -2162,9 +2162,9 @@
     "skip": "Atla",
     "finish": "Bitir",
     "done_badge": "Tamamlandı",
-    "done_text": "Bu eğitimi bitirdin; Öğren menüsünde işaretlendi.",
+    "done_text": "Bu eğitimi bitirdin; Başla ekranında işaretlendi.",
     "next_tut": "Sonraki eğitim",
-    "back_hub": "Öğren'e dön",
+    "back_hub": "Başla'ya dön",
     "restore": "Önceki projeme dön",
     "restore_q": "Eğitimden önceki projen saklandı.",
     "tut": {
@@ -2177,7 +2177,7 @@
           "Takılırsan <b>Bana göster</b>'e bas: işaretçi gidip işi senin yerine yapar. Düğmeye bir kez daha bas ya da Bana göster'i dene.",
           "<b>Geri</b> önceki adıma döner, <b>Atla</b> beklemeden geçer, <b>×</b> eğitimi kapatır. Bir eğitim yeni sahne kurarsa önceki projen saklanır ve sonunda geri yüklemen önerilir.",
           "Kartın üstündeki <b>▶</b> düğmesi <b>otomatik oynatma</b>dır: eğitim her adımı kendisi gösterip ilerler, video izler gibi. İstediğin an durdurup kendin devam edebilirsin.",
-          "Bütün eğitimler ve hazır sahneler <b>Öğren</b> menüsünde; bitirdiklerin işaretlenir. Temelleri bitirince <b>Proje yap</b> bölümünde sıfırdan karmaşık sahneler kurarsın. Sıradaki: <b>İlk sahnen</b>."
+          "Bütün eğitimler ve hazır sahneler <b>Başla</b> ekranında; bitirdiklerin işaretlenir. Temelleri bitirince <b>Proje yap</b> bölümünde sıfırdan karmaşık sahneler kurarsın. Sıradaki: <b>İlk sahnen</b>."
         ]
       },
       "ilk": {
@@ -2258,7 +2258,7 @@
           "Önizlemede izleri ve patlamaları gör. Hız, ömür ve yerçekimiyle havai fişekten kuyruklu yıldıza pek çok şey çıkar.",
           "<b>Hazır ayar</b>'ı <b>Kar</b> yap: bütün ayarlar o efekte göre kurulur. Havai fişek, yağmur, ateş, duman, konfeti, kabarcık ve daha fazlası var; Geri al önceki ayarlarına döndürür.",
           "<b>Görünürlük ve ışık</b> grubunu aç ve <b>Sis</b>'i artır: uzaktaki parçacıklar sise karışır, sahne derinlik kazanır. Aynı grupta yakın/uzak solma ve ışıkla gölgeleme de var.",
-          "Hazır sahnelerdeki <b>Havai Fişek Gösterisi</b> ve <b>Kuyruklu Yıldızlar</b> bu iki özelliği birlikte kullanır; Öğren menüsünden açıp incele."
+          "Hazır sahnelerdeki <b>Havai Fişek Gösterisi</b> ve <b>Kuyruklu Yıldızlar</b> bu iki özelliği birlikte kullanır; Başla ekranından açıp incele."
         ]
       },
       "canli": {
@@ -2496,5 +2496,30 @@
     "manual": "Bu bağlantıyı kopyala:",
     "bad": "Bağlantıdaki proje okunamadı.",
     "loaded": "Paylaşılan proje açıldı. Önceki projene geri al ile dönebilirsin."
+  },
+  "lib": {
+    "hist": "Geçmiş",
+    "hist_desc": "Projelerin bu cihazda otomatik saklanır. Kaydettiklerin kalıcıdır; kaydedilmeyenlerden son 24 tanesi tutulur.",
+    "new_project": "Yeni proje",
+    "save_current": "Bu projeyi kaydet",
+    "saved_list": "Kaydedilen projeler",
+    "unsaved_list": "Kaydedilmemiş projeler",
+    "untitled": "Adsız proje",
+    "open_now": "Açık",
+    "modules_n": "{n} modül",
+    "save": "Kaydet",
+    "rename": "Yeniden adlandır",
+    "delete": "Sil",
+    "download": "İndir",
+    "name_ph": "Proje adı",
+    "deleted": "\"{name}\" silindi",
+    "saved_ok": "\"{name}\" kaydedildi",
+    "opened": "\"{name}\" açıldı",
+    "empty_hist": "Henüz proje yok. Bir hazır sahneyle ya da boş bir projeyle başla; yaptıkların burada görünür.",
+    "no_storage": "Bu tarayıcıda proje geçmişi kullanılamıyor (gizli sekme ya da depolama kapalı).",
+    "ago_now": "az önce",
+    "ago_m": "{n} dk önce",
+    "ago_h": "{n} sa önce",
+    "ago_d": "{n} gün önce"
   }
 }

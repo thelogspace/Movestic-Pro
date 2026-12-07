@@ -40,3 +40,16 @@ f 1 2 3 4
     expect(() => parseObj('v 0 0 0\nf 1 2 3\n')).toThrow();
   });
 });
+
+describe('proje kimliği ve adı', () => {
+  it('geçerli kimliği ve kırpılmış adı korur, geçersizi atar', async () => {
+    const { normalize } = await import('../src/graph/project');
+    const a = normalize({ nodes: [], wires: [], sid: 'abc123xyz', name: '  Benim   sahnem ' });
+    expect(a.sid).toBe('abc123xyz');
+    expect(a.name).toBe('Benim   sahnem');
+    const b = normalize({ nodes: [], wires: [], sid: '../kötü', name: 42 });
+    expect(b.sid).toBeUndefined();
+    expect(b.name).toBeUndefined();
+    expect(normalize({ nodes: [], wires: [], name: 'x'.repeat(200) }).name?.length).toBe(80);
+  });
+});

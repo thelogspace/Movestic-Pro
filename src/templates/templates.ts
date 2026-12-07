@@ -6,6 +6,7 @@ import { ui } from '../core/bus';
 
 import { build, type Template } from './build';
 import { MORE } from './more';
+import { markBaseline } from '../library/library';
 import { LIVE_MORE } from './live-more';
 
 export { build } from './build';
@@ -753,6 +754,7 @@ export const TEMPLATES: Template[] = [
 
 export function loadProject(g: unknown): void {
   restore(g, true);
+  markBaseline(); // değiştirilene kadar geçmişe eklenmez
   ui.fit();
   commit();
 }
@@ -763,6 +765,6 @@ export function loadTemplate(i: number): void {
   ui.select(null);
   document.body.classList.remove('sheet', 'tall');
   S.time = 0;
-  loadProject(tp.g());
+  loadProject({ ...tp.g(), name: tp.key === 'empty' ? '' : t(`tpl.${tp.key}.name`) });
   ui.toast(t('toast.loaded', { name: t(`tpl.${tp.key}.name`) }), t('common.undo'), undo);
 }

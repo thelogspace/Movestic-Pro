@@ -54,7 +54,14 @@ export const S = {
 };
 
 /** Grafik: modüller, bağlantılar ve sahne hafızası (8 yuva; boş yuva null). */
-export const G: { nodes: GraphNode[]; wires: Wire[]; cues: Cues } = { nodes: [], wires: [], cues: [] };
+/** sid: projenin geçmişteki kimliği (proje dosyasıyla taşınır); name: proje adı (boşsa "Adsız"). */
+export const G: { nodes: GraphNode[]; wires: Wire[]; cues: Cues; sid: string; name: string } = {
+  nodes: [],
+  wires: [],
+  cues: [],
+  sid: '',
+  name: '',
+};
 
 /** Türetilmiş dizinler (graphChanged ile yenilenir). */
 export const IDX = {

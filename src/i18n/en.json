@@ -15,7 +15,7 @@
     "cbar": "Tap a target module · tap empty space: new module",
     "cancel": "Cancel",
     "tips_title": "Quick start",
-    "tips_items": "<li>Add with <b>+ Module</b> or double-tap empty space.</li><li>Drag from the dot on a module's right and drop it <b>onto</b> another module.</li><li>The <b>+</b> next to the selected module inserts a new one after it.</li><li>The wave button next to a setting animates it with an LFO, audio, time or touch.</li><li>Try the <b>Text</b>, <b>Particles</b> and <b>Point Cloud</b> modules from the Learn menu; it has step-by-step tutorials too.</li>",
+    "tips_items": "<li>Add with <b>+ Module</b> or double-tap empty space.</li><li>Drag from the dot on a module's right and drop it <b>onto</b> another module.</li><li>The <b>+</b> next to the selected module inserts a new one after it.</li><li>The wave button next to a setting animates it with an LFO, audio, time or touch.</li><li>Try the <b>Text</b>, <b>Particles</b> and <b>Point Cloud</b> modules from the Start screen; it has step-by-step tutorials too.</li>",
     "tips_ok": "Got it",
     "fit": "Show all (F)",
     "view_mode": "Preview the output or the selected module",
@@ -28,7 +28,7 @@
     "export": "Export",
     "export_title": "Export the final video (Ctrl+E)",
     "out": "Send to display (projector / second screen)",
-    "learn": "Learn",
+    "learn": "Start",
     "tips_learn": "Start the tutorial"
   },
   "top": {
@@ -2145,7 +2145,7 @@
     }
   },
   "learn": {
-    "title": "Learn",
+    "title": "Start",
     "scenes": "Ready-made scenes",
     "scenes_desc": "Ready projects to open, explore and change. Tap one to load it right away (you can undo).",
     "all_scenes": "All scenes ({n})",
@@ -2162,9 +2162,9 @@
     "skip": "Skip",
     "finish": "Finish",
     "done_badge": "Completed",
-    "done_text": "You finished this tutorial; it is ticked in the Learn menu.",
+    "done_text": "You finished this tutorial; it is ticked on the Start screen.",
     "next_tut": "Next tutorial",
-    "back_hub": "Back to Learn",
+    "back_hub": "Back to Start",
     "restore": "Back to my project",
     "restore_q": "Your project from before the tutorial was kept.",
     "tut": {
@@ -2177,7 +2177,7 @@
           "If you get stuck, press <b>Show me</b>: a pointer goes there and does it for you. Press the button once more or try Show me.",
           "<b>Back</b> returns to the previous step, <b>Skip</b> moves on without waiting, <b>×</b> closes the tutorial. If a tutorial builds a new scene, your project is kept and you are offered to restore it at the end.",
           "The <b>▶</b> button at the top of the card is <b>autoplay</b>: the tutorial shows and performs every step itself, like watching a video. Stop it anytime and continue on your own.",
-          "All tutorials and ready-made scenes live in the <b>Learn</b> menu; finished ones are ticked. After the basics, <b>Build a project</b> creates complex scenes from scratch. Next up: <b>Your first scene</b>."
+          "All tutorials and ready-made scenes live on the <b>Start</b> screen; finished ones are ticked. After the basics, <b>Build a project</b> creates complex scenes from scratch. Next up: <b>Your first scene</b>."
         ]
       },
       "ilk": {
@@ -2258,7 +2258,7 @@
           "Watch the trails and bursts in the preview. With speed, life and gravity you can make anything from fireworks to comets.",
           "Set <b>Preset</b> to <b>Snow</b>: every setting is configured for that effect. There are fireworks, rain, fire, smoke, confetti, bubbles and more; Undo brings back your settings.",
           "Open the <b>Visibility and light</b> group and raise <b>Fog</b>: distant particles fade into fog and the scene gains depth. The same group has near/far fade and light shading.",
-          "The ready-made <b>Fireworks Show</b> and <b>Comets</b> scenes use both features together; open them from the Learn menu and explore."
+          "The ready-made <b>Fireworks Show</b> and <b>Comets</b> scenes use both features together; open them from the Start screen and explore."
         ]
       },
       "canli": {
@@ -2496,5 +2496,30 @@
     "manual": "Copy this link:",
     "bad": "The project in the link could not be read.",
     "loaded": "Shared project opened. Undo takes you back to your previous project."
+  },
+  "lib": {
+    "hist": "History",
+    "hist_desc": "Your projects are kept on this device automatically. Saved ones stay; the latest 24 unsaved ones are kept.",
+    "new_project": "New project",
+    "save_current": "Save this project",
+    "saved_list": "Saved projects",
+    "unsaved_list": "Unsaved projects",
+    "untitled": "Untitled project",
+    "open_now": "Open",
+    "modules_n": "{n} modules",
+    "save": "Save",
+    "rename": "Rename",
+    "delete": "Delete",
+    "download": "Download",
+    "name_ph": "Project name",
+    "deleted": "\"{name}\" deleted",
+    "saved_ok": "\"{name}\" saved",
+    "opened": "\"{name}\" opened",
+    "empty_hist": "No projects yet. Start from a ready-made scene or an empty project; your work shows up here.",
+    "no_storage": "Project history is not available in this browser (private tab or storage disabled).",
+    "ago_now": "just now",
+    "ago_m": "{n} min ago",
+    "ago_h": "{n} h ago",
+    "ago_d": "{n} d ago"
   }
 }

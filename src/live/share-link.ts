@@ -78,7 +78,7 @@ export async function loadFromLink(): Promise<boolean> {
     toast(t('share.bad'), null, null, 5000);
     return false;
   }
-  restore(g, true);
+  restore({ ...(g as object), sid: undefined }, true); // paylaşılan proje bu cihazda yeni bir proje olur
   commit();
   toast(t('share.loaded'), null, null, 4000);
   return true;

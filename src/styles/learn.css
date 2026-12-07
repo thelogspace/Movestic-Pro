@@ -1,4 +1,4 @@
-/* ---------- Öğren ekranı ---------- */
+/* ---------- Başla ekranı (Geçmiş | Hazır sahneler | Eğitimler) ---------- */
 #learn {
   position: fixed;
   inset: 0;
@@ -15,7 +15,7 @@
   width: min(880px, 100%);
   height: min(90vh, 860px);
 }
-/* sekmeler: Eğitimler | Hazır sahneler */
+/* sekmeler */
 .lrntabs {
   display: flex;
   gap: 6px;
@@ -443,5 +443,141 @@ button.pri svg {
   .tutring,
   .tutcard[data-wait='true'] .tutdots i.on {
     animation: none;
+  }
+}
+
+/* ---------- Geçmiş ---------- */
+.libtop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.libtop .chip,
+.libname .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+}
+.libtop svg,
+.libname svg,
+.libtop .pri svg {
+  width: 18px;
+  height: 18px;
+}
+.libtop .pri {
+  flex: 0 0 auto;
+  width: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.libempty {
+  margin: 0;
+  color: var(--mut);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.libgrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.libcard {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg3);
+  overflow: hidden;
+}
+.libcard.cur {
+  border-color: var(--acc);
+}
+.libopen {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  padding: 0 0 6px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.libopen .gimg {
+  aspect-ratio: 16/9;
+  background: #0b0a10 center/cover no-repeat;
+  margin-bottom: 6px;
+}
+.libopen b,
+.libopen small {
+  padding: 0 10px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.libopen b {
+  font-size: 14px;
+}
+.libopen small {
+  color: var(--mut);
+  font-size: 12px;
+}
+.libopen em {
+  font-style: normal;
+  color: var(--acc);
+  font-weight: 700;
+}
+.libacts {
+  display: flex;
+  justify-content: flex-end;
+  gap: 2px;
+  padding: 0 4px 4px;
+  margin-top: auto;
+}
+.libacts .ib {
+  width: 40px;
+  height: 40px;
+}
+.libname {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px;
+  width: 100%;
+}
+.libname input {
+  flex: 1 1 140px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px; /* iOS yakınlaştırmasın */
+}
+@media (max-width: 760px) {
+  .libgrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 480px) {
+  .lrntabs {
+    gap: 4px;
+    padding: 0 12px 10px;
+  }
+  .lrntabs button {
+    flex-direction: column;
+    gap: 0;
+    min-height: 50px;
+    padding: 4px 6px;
+    font-size: 13px;
+    line-height: 1.2;
   }
 }

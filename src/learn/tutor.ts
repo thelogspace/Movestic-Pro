@@ -57,7 +57,7 @@ const API: TutApi = {
     keepSnapshot();
     ui.select(null);
     S.time = 0;
-    loadProject(build(nodes, wires));
+    loadProject({ ...build(nodes, wires), name: cur ? t(`learn.tut.${cur.tp.key}.title`) : '' });
   },
   el(type, sub) {
     const n = first(type);

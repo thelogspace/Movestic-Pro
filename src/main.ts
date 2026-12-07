@@ -1,4 +1,6 @@
 import './styles/base.css';
+import { initLibrary, markBaseline, noteSaved, setRecordGuard, setThumbSource } from './library/library';
+import { tutorialOn } from './learn/tutor';
 import './styles/layout.css';
 import './styles/graph.css';
 import './styles/side.css';
@@ -14,7 +16,7 @@ import { G, RT, S, invalidate } from './core/state';
 import { KEYS, LS } from './core/storage';
 import { createContext } from './core/gl/context';
 import { applyRes, restore, serialize } from './graph/project';
-import { commit } from './graph/history';
+import { commit, setSaveHook } from './graph/history';
 import { addNode, connect } from './graph/model';
 import { T } from './graph/defs';
 import { IC } from './editor/icons';
@@ -41,7 +43,7 @@ import { initCues } from './live/cues';
 import { loadFromLink } from './live/share-link';
 import { createFrom } from './editor/actions';
 import { TEMPLATES, loadTemplate } from './templates/templates';
-import { initViewer, onResolution, updViewChip } from './viewer/viewer';
+import { initViewer, onResolution, requestThumb, updViewChip } from './viewer/viewer';
 import { initLoop } from './app/loop';
 
 function wireBus(): void {
@@ -112,7 +114,13 @@ function start(): void {
 
   applyRes();
   updViewChip();
-  restore(loadSaved() ?? TEMPLATES[0]?.g() ?? { nodes: [], wires: [] }, true);
+  const saved = loadSaved();
+  restore(saved ?? TEMPLATES[0]?.g() ?? { nodes: [], wires: [] }, true);
+  if (!saved) markBaseline(); // ilk açılıştaki örnek sahne geçmişe ancak değişince girer
+  setRecordGuard(() => !tutorialOn());
+  setSaveHook(noteSaved);
+  setThumbSource(requestThumb);
+  void initLibrary();
   requestAnimationFrame(fit);
   commit();
   // paylaşılan bağlantı (#p=…): proje yüklenir, önceki proje geri al ile döner
