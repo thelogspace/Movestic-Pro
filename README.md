@@ -22,6 +22,8 @@ Tarayıcıda çalışan, TouchDesigner tarzı düğüm tabanlı görsel üretim 
 - **Bağlantıyla paylaş:** Menü → Bağlantıyla paylaş: proje tarayıcının kendi sıkıştırmasıyla adresin içine yazılır; sunucu yok, bağlantıyı açan projeyi doğrudan görür (önceki proje geri al ile döner).
 - **3B model içe aktarma:** Geometri → Şekil: Model (OBJ). Wavefront .obj okuyucu kendi kodumuz (çokgen yüzler, negatif indisler, eksik normaller hesaplanır; 1,5 milyon üçgene kadar). Model Render'da çizilir, Parçacık'ın 3B model yayıcısında da kullanılır.
 - **Optik Akış:** kameradaki / videodaki hareketin yönünü ve hızını ölçer (1/4 çözünürlükte Lucas–Kanade, zamanla yumuşatma). Akış rengi, Yer Değiştir'e bağlanan vektör haritası, hareket maskesi, hareketle duman gibi akan iz ya da girişi akışla bükme.
+- **Takip:** kamerada ya da videoda hareket edeni, insanı (önce boş sahneyi öğrenir; baş ve ellerin ucu da bulunur), eli / ten rengini, seçilen bir rengi ya da önizlemede kutuyla seçilen nesneyi izler (en çok 4 nesne). Yapay zekâ modeli ya da dış kütüphane yok: maske ekran kartında çıkarılır, küçük bir ızgara (160 piksel genişlik) bekletmeden okunup bağlı bölge, renk histogramı ve ortalama kaydırma (mean-shift) ile çözümlenir. **Takip Verisi** konumu, boyutu, var/yok bilgisini ve uç noktaları 0–1 sayı olarak herhangi bir ayara bağlar.
+- **Ekran kartı (GPU):** tüm çizim, efektler, parçacıklar, nokta bulutu ve takip maskesi ekran kartında çalışır; WebGL yüksek performans kartını ister. Proje ayarlarında kullanılan kartın adı ve gerekirse güçlü karta geçme ipucu görünür. MP4 kodlamada önce kartın donanım kodlayıcısı denenir.
 - **Oyun Kumandası** (Gamepad API: çubuklar, tetikler, düğmeler → 0–1 sayı) ve **ekran yakalama** (Kamera → Kaynak: ekran / pencere / sekme).
 - **Çevrimdışı ve uygulama olarak kurulum:** ilk açılıştan sonra internet olmadan çalışır (kendi service worker'ımız); telefonda "Ana ekrana ekle" ile uygulama gibi açılır.
 - **Bağlantı türleri şekille de ayrılır:** ● görüntü (krem), ■ 3B / nokta (turkuaz), ▶ sayı (pembe; akış yönünü gösterir), ▲ bağlı ayar. Kablo sürüklerken yalnızca uyumlu noktalar büyür; seçili modülün kabloları akış yönünde hareket eder.
@@ -110,7 +112,7 @@ src/
   app/               çizim döngüsü
   core/              durum, i18n, matematik, depolama, WebGL çekirdeği (core arayüzü içe aktarmaz)
   graph/             grafik modeli, değerlendirme, proje dosyası, geri al
-  nodes/             modüller (özellik başına klasör: text, particles, point-cloud, source, effects, three-d, numbers, output)
+  nodes/             modüller (özellik başına klasör: text, particles, point-cloud, source, effects, three-d, tracking, numbers, output)
   shared/sprites/    parçacık ve nokta bulutunun ortak sprite çizicisi
   editor/            düğüm alanı, panel, seçici, menüler, kısayollar
   viewer/            önizleme, PNG, tam ekran, çıkış penceresi (ikinci ekran)

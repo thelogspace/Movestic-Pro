@@ -422,6 +422,11 @@
     "stats": "{nodes} modules · {wires} connections · {w}×{h} · {bits}",
     "quality": "Quality",
     "aspect": "Aspect ratio",
+    "gpu": "Graphics card (GPU)",
+    "gpu_discrete": "Using a dedicated graphics card: all drawing, effects, particles and tracking run on it.",
+    "gpu_integrated": "Using an integrated graphics card. If your computer also has a stronger card (e.g. NVIDIA): Windows Settings → System → Display → Graphics → pick your browser → High performance, then restart the browser. This is normal on phones.",
+    "gpu_soft": "No graphics card available; drawing runs on the processor (very slow). Turn on 'Use hardware acceleration' in the browser settings; if it is on, update the graphics driver.",
+    "gpu_unknown": "All drawing, effects, particles and tracking run on the graphics card.",
     "language": "Language",
     "examples": "Ready-made scenes",
     "howto": "How to use",
@@ -448,6 +453,7 @@
     "mat": "Material",
     "d3": "3D",
     "num": "Number",
+    "trk": "Tracking",
     "out": "Output"
   },
   "ports": {
@@ -2026,6 +2032,73 @@
         "gor": "Flow color: hue shows direction, brightness shows speed. Vector map: red/green = moving right/up; connect it to Displace's map input. Motion mask: only moving areas are white.",
         "esik": "Small jitter below this speed (camera noise) is ignored.",
         "yum": "Smooths the flow between frames: higher is fluid but reacts later."
+      }
+    },
+    "takip": {
+      "name": "Tracking",
+      "desc": "Follows motion, a person, a hand (skin tone), a color or an object you pick in a camera or video. Connect the position to any setting with Tracking Data. Uses no AI model; the work runs on the graphics card.",
+      "p": {
+        "tip": "What to track",
+        "gor": "View",
+        "esik": "Sensitivity threshold",
+        "tol": "Color tolerance",
+        "hedef": "Target color",
+        "uyum": "Background adapt",
+        "adet": "Max objects",
+        "minb": "Minimum size",
+        "yum": "Smoothing",
+        "nx": "Region X",
+        "ny": "Region Y",
+        "nw": "Region width",
+        "nh": "Region height"
+      },
+      "o": {
+        "tip": ["Motion", "Person (vs background)", "Hand / skin tone", "Color", "Picked object"],
+        "gor": ["Image + marks", "Mask", "Dimmed + marks"]
+      },
+      "h": {
+        "tip": "Motion: anything that moves. Person: first record the empty scene with 'Learn background', then step in; head and hand tips are found too. Hand: skin-colored areas. Color: an object of the color you choose. Picked object: the object you box in the preview.",
+        "esik": "Lower values catch small changes but add noise.",
+        "tol": "How loosely the color matches. Raise it if the lighting changes.",
+        "uyum": "How fast the background updates over time. 0 = never (best with a fixed camera).",
+        "yum": "Reduces jitter; higher is smoother but reacts a little later."
+      },
+      "act": {
+        "ogren": "Learn background",
+        "sec": "Pick object",
+        "sec_cancel": "Cancel picking"
+      },
+      "learned": "Background saved. You can step into the frame now.",
+      "select_hint": "Draw a box around the object to track in the preview. Just tap to cancel."
+    },
+    "takipv": {
+      "name": "Tracking Data",
+      "desc": "Turns the position found by a Tracking module into a number (0–1, bottom-left is 0,0). Connect it to a setting's number input: hand X → particle emitter position, person size → zoom, and so on.",
+      "p": {
+        "veri": "Data",
+        "nesne": "Which object",
+        "carp": "Multiplier"
+      },
+      "o": {
+        "veri": [
+          "Center X",
+          "Center Y",
+          "Size",
+          "Present (0/1)",
+          "Width",
+          "Height",
+          "Top X (head)",
+          "Top Y (head)",
+          "Leftmost X (left hand)",
+          "Leftmost Y",
+          "Rightmost X (right hand)",
+          "Rightmost Y",
+          "Total motion"
+        ]
+      },
+      "h": {
+        "veri": "In person tracking, the top / leftmost / rightmost points give the head and hand tips.",
+        "nesne": "Order number when several objects are tracked (1 = largest)."
       }
     }
   },

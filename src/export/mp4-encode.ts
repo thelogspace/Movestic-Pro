@@ -35,24 +35,27 @@ export async function videoConfig(
   bitrate: number,
 ): Promise<VideoEncoderConfig | null> {
   if (!canMp4()) return null;
-  for (const codec of avcCodecs(w, h, fps)) {
-    const c: VideoEncoderConfig = {
-      codec,
-      width: w,
-      height: h,
-      bitrate,
-      framerate: fps,
-      bitrateMode: 'variable',
-      latencyMode: 'quality',
-      avc: { format: 'avc' },
-    };
-    try {
-      const r = await VideoEncoder.isConfigSupported(c);
-      if (r.supported) return { ...c, ...r.config, avc: { format: 'avc' } };
-    } catch {
-      /* sıradaki profil */
+  // önce ekran kartının donanım kodlayıcısı (hızlı), yoksa tarayıcının seçtiği
+  for (const hw of ['prefer-hardware', 'no-preference'] as const)
+    for (const codec of avcCodecs(w, h, fps)) {
+      const c: VideoEncoderConfig = {
+        hardwareAcceleration: hw,
+        codec,
+        width: w,
+        height: h,
+        bitrate,
+        framerate: fps,
+        bitrateMode: 'variable',
+        latencyMode: 'quality',
+        avc: { format: 'avc' },
+      };
+      try {
+        const r = await VideoEncoder.isConfigSupported(c);
+        if (r.supported) return { ...c, ...r.config, avc: { format: 'avc' } };
+      } catch {
+        /* sıradaki profil */
+      }
     }
-  }
   return null;
 }
 

@@ -1,6 +1,6 @@
 /** Bağlantı (port) türleri: görüntü, 3D geometri, sayı. */
 export type PortType = 'img' | 'geo' | 'num';
-export type CatKey = 'src' | 'txt' | 'fx' | 'col' | 'mat' | 'pt' | 'd3' | 'num' | 'out';
+export type CatKey = 'src' | 'txt' | 'fx' | 'col' | 'mat' | 'pt' | 'd3' | 'num' | 'trk' | 'out';
 
 /** Modül ayarlarının değerleri: sayı, seçim indeksi, açık/kapalı (0/1), renk ya da metin. */
 export type Params = Record<string, number | string>;
@@ -127,6 +127,8 @@ export interface NodeDef {
   ps: ParamDef[];
   /** yeni modüller seçicide işaretlenir */
   isNew?: boolean;
+  /** sayı modülü görüntü girişini okur: kaynağı görünmese de hesaplanmalı (ör. Takip Verisi) */
+  pull?: boolean;
   /** tek geçişli shader gövdesi (ortak başlık otomatik eklenir) */
   fs?: string;
   /** ek tam ekran shader gövdeleri (çok geçişli modüller için): program adı → gövde */

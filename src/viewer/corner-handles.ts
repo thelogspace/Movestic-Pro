@@ -15,7 +15,7 @@ let box: HTMLDivElement | null = null;
 let raf = 0;
 let drag = -1;
 
-function area(): DOMRect {
+export function area(): DOMRect {
   const r = $('#glc').getBoundingClientRect();
   const ar = S.W / S.H;
   let w = r.width;

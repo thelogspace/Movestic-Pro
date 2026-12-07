@@ -115,6 +115,8 @@ export function computeNeeded(): void {
   NEEDED.clear();
   const st = [...VISIBLE];
   if (S.viewTarget) st.push(S.viewTarget);
+  // görüntü okuyan sayı modülleri (Takip Verisi) her zaman hesaplanır: kaynakları da gerekir
+  for (const n of G.nodes) if (defOf(n.type).pull) st.push(n.id);
   if (S.liveOut) {
     const out = G.nodes.find((n) => n.type === 'cikis');
     if (out) st.push(out.id);

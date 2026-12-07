@@ -422,6 +422,11 @@
     "stats": "{nodes} modül · {wires} bağlantı · {w}×{h} · {bits}",
     "quality": "Kalite",
     "aspect": "En-boy oranı",
+    "gpu": "Ekran kartı (GPU)",
+    "gpu_discrete": "Harici ekran kartı kullanılıyor: tüm çizim, efektler, parçacıklar ve takip hesabı bu kartta yapılır.",
+    "gpu_integrated": "Tümleşik ekran kartı kullanılıyor. Bilgisayarında ayrıca güçlü bir kart (ör. NVIDIA) varsa: Windows Ayarlar → Sistem → Ekran → Grafik → tarayıcını seç → Yüksek performans, sonra tarayıcıyı yeniden başlat. Telefonda bu normaldir.",
+    "gpu_soft": "Ekran kartı kullanılamıyor, çizim işlemciyle yapılıyor (çok yavaş). Tarayıcı ayarlarında 'Donanım hızlandırmayı kullan' açık olmalı; açıksa ekran kartı sürücüsünü güncelle.",
+    "gpu_unknown": "Tüm çizim, efektler, parçacıklar ve takip hesabı ekran kartında yapılır.",
     "language": "Dil",
     "examples": "Hazır sahneler",
     "howto": "Nasıl kullanılır",
@@ -448,6 +453,7 @@
     "mat": "Materyal",
     "d3": "3D",
     "num": "Sayı",
+    "trk": "Takip",
     "out": "Çıkış"
   },
   "ports": {
@@ -2026,6 +2032,73 @@
         "gor": "Akış rengi: renk yönü, parlaklık hızı gösterir. Vektör haritası: kırmızı/yeşil = sağa/yukarı hareket; Yer Değiştir'in harita girişine bağla. Hareket maskesi: yalnız hareket eden yerler beyaz.",
         "esik": "Bu hızın altındaki küçük titreşimler (kamera gürültüsü) yok sayılır.",
         "yum": "Akışı kareler arasında yumuşatır: yüksek değer daha akıcı ama daha geç tepki verir."
+      }
+    },
+    "takip": {
+      "name": "Takip",
+      "desc": "Kamerada ya da videoda hareket edeni, insanı, eli (ten rengi), bir rengi ya da seçtiğin nesneyi izler. Konumu Takip Verisi ile herhangi bir ayara bağla. Yapay zekâ modeli kullanmaz; hesap ekran kartında yapılır.",
+      "p": {
+        "tip": "Ne takip edilsin",
+        "gor": "Görünüm",
+        "esik": "Hassasiyet eşiği",
+        "tol": "Renk toleransı",
+        "hedef": "Hedef renk",
+        "uyum": "Arka plan uyumu",
+        "adet": "En çok nesne",
+        "minb": "En küçük boyut",
+        "yum": "Yumuşatma",
+        "nx": "Bölge X",
+        "ny": "Bölge Y",
+        "nw": "Bölge genişliği",
+        "nh": "Bölge yüksekliği"
+      },
+      "o": {
+        "tip": ["Hareket", "İnsan (arka plandan)", "El / ten rengi", "Renk", "Seçilen nesne"],
+        "gor": ["Görüntü + işaret", "Maske", "Karartılmış + işaret"]
+      },
+      "h": {
+        "tip": "Hareket: kıpırdayan her şey. İnsan: önce boş sahneyi 'Arka planı öğren' ile kaydet, sonra kadraja gir; başın ve ellerin ucu da bulunur. El: ten rengindeki bölgeler. Renk: seçtiğin renkteki nesne. Seçilen nesne: önizlemede kutu çizerek gösterdiğin nesne.",
+        "esik": "Düşük değer küçük değişimleri de yakalar ama gürültü artar.",
+        "tol": "Renk ne kadar esnek eşleşsin. Işık değişiyorsa artır.",
+        "uyum": "Arka plan zamanla ne hızda güncellensin. 0 = hiç (kamera sabitse en iyisi).",
+        "yum": "Titremeyi azaltır; yüksek değer daha akıcı ama biraz geç tepki verir."
+      },
+      "act": {
+        "ogren": "Arka planı öğren",
+        "sec": "Nesneyi seç",
+        "sec_cancel": "Seçimi iptal et"
+      },
+      "learned": "Arka plan kaydedildi. Şimdi kadraja girebilirsin.",
+      "select_hint": "Önizlemede takip edilecek nesnenin çevresine kutu çiz. Vazgeçmek için yalnızca dokun."
+    },
+    "takipv": {
+      "name": "Takip Verisi",
+      "desc": "Takip modülünün bulduğu konumu sayıya çevirir (0–1, sol alt köşe 0,0). Bir ayarın sayı girişine bağla: el X → parçacık yayıcı konumu, kişi boyutu → yakınlaştırma gibi.",
+      "p": {
+        "veri": "Veri",
+        "nesne": "Hangi nesne",
+        "carp": "Çarpan"
+      },
+      "o": {
+        "veri": [
+          "Merkez X",
+          "Merkez Y",
+          "Boyut",
+          "Var mı (0/1)",
+          "Genişlik",
+          "Yükseklik",
+          "En üst X (baş)",
+          "En üst Y (baş)",
+          "En sol X (sol el)",
+          "En sol Y",
+          "En sağ X (sağ el)",
+          "En sağ Y",
+          "Toplam hareket"
+        ]
+      },
+      "h": {
+        "veri": "En üst / en sol / en sağ noktalar insan takibinde baş ve ellerin ucunu verir.",
+        "nesne": "Birden çok nesne izleniyorsa sıra numarası (1 en büyük)."
       }
     }
   },

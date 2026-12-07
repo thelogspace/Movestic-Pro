@@ -22,6 +22,7 @@ import { TEMPLATES, loadTemplate } from '../templates/templates';
 import { deleteSelected, duplicate } from './actions';
 import { updViewChip } from '../viewer/viewer';
 import { syncPins } from '../viewer/corner-handles';
+import { syncTrackSelect } from '../viewer/track-select';
 
 const panel = () => $('#panel');
 const pdef = (n: GraphNode, k: string): ParamDef | undefined => defOf(n.type).ps.find((p) => p.k === k);
@@ -50,6 +51,7 @@ export function select(id: string | null, quiet = false): void {
   }
   updViewChip();
   syncPins();
+  syncTrackSelect();
   invalidate();
 }
 
@@ -177,6 +179,7 @@ function projectHTML(): string {
    .map((x, i) => `<button type="button" data-v="${i}" aria-pressed="${S.res.q === i}">${x}</button>`)
    .join('')}</div>
  <h3>${esc(t('project.aspect'))}</h3><div class="seg" data-res="a">${ASPECT_NAMES.map((x, i) => `<button type="button" data-v="${i}" aria-pressed="${S.res.a === i}">${x}</button>`).join('')}</div>
+ <h3>${esc(t('project.gpu'))}</h3><p class="keys gpu"><b>${esc(caps?.gpu ?? '?')}</b><br>${esc(t(`project.gpu_${caps?.gpuKind ?? 'unknown'}`))}</p>
  <h3>${esc(t('project.language'))}</h3><div class="seg" data-lang>${langs.map(([k, v]) => `<button type="button" data-v="${k}" aria-pressed="${document.documentElement.lang === k}">${v}</button>`).join('')}</div>
  <h3>${esc(t('project.examples'))}</h3><div class="tpls">${TEMPLATES.map((tp, i) => `<button type="button" data-act="tpl" data-i="${i}"><b>${esc(t(`tpl.${tp.key}.name`))}</b><small>${esc(t(`tpl.${tp.key}.desc`))}</small></button>`).join('')}</div>
  <h3>${esc(t('project.howto'))}</h3><ol class="how">${tl('project.howto_items')

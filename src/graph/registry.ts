@@ -76,6 +76,8 @@ import { switchNode } from '../nodes/effects/switch';
 import { customGlsl } from '../nodes/effects/custom-glsl';
 import { cornerPin } from '../nodes/effects/corner-pin';
 import { opticalFlow } from '../nodes/effects/optical-flow';
+import { tracker } from '../nodes/tracking/tracker';
+import { trackValue } from '../nodes/tracking/track-value';
 import { chromaKey } from '../nodes/effects/chroma-key';
 import { accumulate } from '../nodes/numbers/accumulate';
 import { output } from '../nodes/output/output';
@@ -139,6 +141,8 @@ const ALL: NodeDef[] = [
   customGlsl,
   cornerPin,
   opticalFlow,
+  tracker,
+  trackValue,
   geometry,
   render,
   lfo,

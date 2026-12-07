@@ -11,6 +11,29 @@ export interface Caps {
   stateInternal: number | null;
   stateType: number;
   maxTex: number;
+  /** ekran kartının adı (tarayıcı gizlerse genel ad) */
+  gpu: string;
+  gpuKind: GpuKind;
+}
+export type GpuKind = 'soft' | 'integrated' | 'discrete' | 'unknown';
+
+/** Ekran kartı adından türü: yazılım (işlemciyle çizim), tümleşik ya da harici. */
+export function gpuKind(name: string): GpuKind {
+  const s = name.toLowerCase();
+  if (/swiftshader|llvmpipe|softpipe|software|basic render|microsoft basic/.test(s)) return 'soft';
+  if (/nvidia|geforce|rtx|gtx|quadro|radeon rx|radeon pro|arc\(tm\) a|arc a\d/.test(s)) return 'discrete';
+  if (/intel|uhd|iris|mali|adreno|apple|powervr|vivante|radeon\(tm\) graphics|radeon graphics|vega \d/.test(s))
+    return 'integrated';
+  return 'unknown';
+}
+
+function gpuName(): string {
+  const ext = gl.getExtension('WEBGL_debug_renderer_info');
+  const raw = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+  // ANGLE (Vendor, Ad Direct3D11 vs_5_0 ps_5_0, D3D11) → Ad
+  const s = String(raw ?? '');
+  const m = /^ANGLE \([^,]*,\s*(.+?)(?:\s+Direct3D|\s+\(0x|,|\)$)/.exec(s);
+  return (m?.[1] ?? s).trim() || '?';
 }
 export let caps: Caps;
 export let QUAD: WebGLVertexArrayObject;
@@ -50,7 +73,11 @@ export function createContext(canvas: HTMLCanvasElement): boolean {
     stateInternal: null,
     stateType: gl.FLOAT,
     maxTex: gl.getParameter(gl.MAX_TEXTURE_SIZE) as number,
+    gpu: '',
+    gpuKind: 'unknown',
   };
+  caps.gpu = gpuName();
+  caps.gpuKind = gpuKind(caps.gpu);
   if (fullFloat && canRender(gl.RGBA32F, gl.RGBA, gl.FLOAT)) {
     caps.stateInternal = gl.RGBA32F;
     caps.stateType = gl.FLOAT;

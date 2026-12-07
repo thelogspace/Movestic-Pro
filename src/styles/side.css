@@ -669,6 +669,12 @@ details.pg > summary small {
   body.sheet.tall #toast {
     bottom: calc(min(82vh, var(--sheet-h, 82vh)) + 12px);
   }
+  /* tam ekran önizlemede (ör. nesne seçimi) bildirim üstte, görüntüyü örtmesin */
+  body.fs #toast {
+    bottom: auto;
+    top: calc(12px + env(safe-area-inset-top));
+    z-index: 102;
+  }
   body.sheet .fabs,
   body.sheet #tips {
     display: none;
@@ -753,4 +759,27 @@ body.fs #vw .opt {
     bottom: calc(16px + env(safe-area-inset-bottom));
     left: calc((100% - min(380px, 52vw)) / 2);
   }
+}
+/* Takip: nesne seçim katmanı */
+#trksel {
+  position: fixed;
+  z-index: 58;
+  cursor: crosshair;
+  touch-action: none;
+  outline: 2px dashed var(--acc);
+  outline-offset: -2px;
+  background: #0006;
+}
+body.fs #trksel {
+  z-index: 101;
+}
+#trksel[hidden],
+#trksel .r[hidden] {
+  display: none;
+}
+#trksel .r {
+  position: absolute;
+  border: 2px solid #6fa8ff;
+  background: #6fa8ff22;
+  pointer-events: none;
 }
