@@ -56,7 +56,9 @@
     "share": "Bağlantıyla paylaş",
     "share_sub": "proje adresin içinde; sunucu yok",
     "timeline": "Zaman çizelgesi",
-    "timeline_sub": "ayarları anahtar karelerle zamana bağla"
+    "timeline_sub": "ayarları anahtar karelerle zamana bağla",
+    "about": "Hakkında",
+    "about_sub": "sürüm notları, gizlilik, KVKK, koşullar"
   },
   "tpl": {
     "title": "Hazır sahneler",
@@ -3368,5 +3370,32 @@
     "ease4_sub": "sonraki anahtara kadar bekler, sonra atlar",
     "goto": "Zamanı bu anahtara taşı",
     "delete": "Anahtarı sil"
+  },
+  "about": {
+    "title": "Hakkında",
+    "tab_about": "Hakkında",
+    "tab_notes": "Sürüm notları",
+    "tab_legal": "Yasal",
+    "tagline": "Düğüm tabanlı, gerçek zamanlı görsel üretim, canlı performans ve projeksiyon eşleme.",
+    "desc": "ilmek bir LogSpace ürünüdür. Modülleri birbirine bağlayarak parçacık, yazı, 3B, efekt ve sese tepki veren görüntüler kurar; projektöre, LED'e ve ışıklara gönderir, sesli video olarak dışa aktarırsın. Telefonda ve bilgisayarda tarayıcıda çalışır, kurulum gerektirmez.",
+    "version": "Sürüm",
+    "current": "Şimdiki",
+    "contact": "İletişim",
+    "legal_updated": "Son güncelleme",
+    "flash_t": "Işığa duyarlılık uyarısı",
+    "flash": "ilmek ve onunla üretilen görüntüler parlak, hızla değişen ve flaş benzeri ışıklar içerebilir (Ritim, geri besleme, renk ve titreşim efektleri). Işığa duyarlı epilepsisi olan kişilerde nöbete yol açabilir. Baş dönmesi, görme bozukluğu, kas seğirmesi ya da bilinç kaybı hissedersen hemen kullanmayı bırak ve bir doktora danış. Seyirciye gösterilecek işlerde hızlı yanıp sönmeyi sınırla ve gerektiğinde uyarı göster.",
+    "heat_t": "Isınma ve pil",
+    "heat": "Ağır sahneler (çok sayıda parçacık, yüksek çözünürlük, 3B gölgeler, kamera ve takip) ekran kartını yoğun kullanır; cihaz ısınabilir, pil hızlı tükenebilir. Uzun kullanımda kaliteyi düşür ve cihazı havalandır.",
+    "hw_t": "Donanım ve gösteri güvenliği",
+    "hw": "Projektör, LED, DMX ışık ve Arduino gibi kartlarla çalışırken üreticinin talimatlarına uy, uygun güç kaynağı ve kablolama kullan, LED parlaklığını düşük başlat. Canlı gösteriden önce her şeyi dene ve projelerinin yedeğini al.",
+    "privacy_t": "Gizlilik",
+    "privacy": "ilmek hiçbir kişisel veri toplamaz; hesap, reklam, analiz ve çerez yoktur. Projelerin, ayarların ve yüklediğin dosyalar yalnız bu tarayıcıda kalır; kamera, mikrofon ve bağlı aygıtlar yalnız cihazda işlenir. Ayrıntılar Yasal sekmesinde.",
+    "std_t": "Açık standartlar ve markalar",
+    "std": "ilmek yalnız tarayıcının kendi arayüzleri ve açık standartlarla, kendi kodumuzla çalışır; çalışma anında üçüncü taraf kod, yazı tipi ya da uzak hizmet yoktur. Kullanılanlar: WebGL2, WebCodecs, Web Audio, Web MIDI, Web Serial, OSC 1.0, Art-Net 4, glTF 2.0, OBJ, MP4 (H.264 / AAC). Art-Net™ Designed by and Copyright Artistic Licence Engineering Ltd. Anılan marka ve ürün adları sahiplerine aittir; ilmek bu kuruluşlarla bağlantılı değildir.",
+    "disclaimer_t": "Sorumluluk reddi",
+    "disclaimer": "ilmek olduğu gibi, herhangi bir garanti verilmeksizin sunulur. Projeler yalnız tarayıcıda saklandığından tarayıcı verileri silinirse kaybolur: önemli projeleri Menü › Projeyi indir ile dosya olarak sakla.",
+    "updated": "ilmek {v} sürümüne güncellendi",
+    "whats_new": "Yenilikler",
+    "web": "Sitede de"
   }
 }

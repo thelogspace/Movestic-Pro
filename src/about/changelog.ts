@@ -1,0 +1,272 @@
+// Sürüm notları. Her sürüm EN ÜSTE bir kayıt ekler (tr + en, aynı satır sayısı) ve APP_VERSION ile
+// package.json'daki sürüm aynı olmalıdır (testle denetlenir). Bütün geçmiş uygulamada gösterilir:
+// Menü › Hakkında › Sürüm notları.
+
+export const APP_VERSION = '2.17.0';
+
+export interface ChangelogEntry {
+  version: string;
+  /** yayın günü (YYYY-AA-GG); bilinmiyorsa boş */
+  date: string;
+  tr: string[];
+  en: string[];
+}
+
+export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '2.17.0',
+    date: '2026-12-07',
+    tr: [
+      'Menüye Hakkında bölümü eklendi: sürüm, ışığa duyarlılık, ısınma ve donanım güvenliği uyarıları, kullanılan açık standartlar ve markalar.',
+      'Sürüm notları: ilk sürümden bugüne bütün değişiklikler uygulamanın içinde. Güncellemeden sonraki ilk açılışta “Yenilikler” bildirimi çıkar.',
+      'Gizlilik Politikası, KVKK Aydınlatma Metni, Kullanım Koşulları ve iletişim adresi eklendi; sitede ayrı sayfa olarak da yayımlandı (privacy.html, terms.html). Kısaca: ilmek hiçbir kişisel veri toplamaz, her şey tarayıcınızda kalır.',
+    ],
+    en: [
+      'New About section in the menu: version, photosensitivity, heat and hardware safety warnings, the open standards used and trademarks.',
+      'Release notes: every change since the first version, inside the app. The first launch after an update shows a “What’s new” notice.',
+      'Added the Privacy Policy, the KVKK information notice, the Terms of Use and a contact address, also published as pages on the site (privacy.html, terms.html). In short: ilmek collects no personal data; everything stays in your browser.',
+    ],
+  },
+  {
+    version: '2.16.0',
+    date: '2026-12-07',
+    tr: [
+      'OSC modülü: ağdaki programlarla (Resolume, QLab, TouchOSC, ışık masaları, Max, Pure Data) sayı alıp verir. Adres öğrenme, sonda * ile önek eşleme, alt–üst aralığı, tam sayı gönderme.',
+      'Art-Net (LED) modülü: görüntüyü LED şeride, panele, LED duvara ya da DMX ışıklara eşler. Yılan döşeme, alttan başlama, renk sırası (RGB, GRB / WS2812, BGR, RGBW), evrenler, parlaklık, gönderme hızı; çıkışı LED önizlemesidir.',
+      'ilmek köprüsü (ilmek-kopru.mjs): tarayıcının gönderemediği UDP paketlerini aktaran, bağımlılıksız küçük program. Yalnız bu bilgisayardan ve ilmek’in adreslerinden bağlantı kabul eder. Chrome’un yerel ağ izni reddedildiyse nasıl açılacağı söylenir.',
+      'Adres ve IP alanları tek satır. 5 hazır sahne ve “OSC ve Art-Net” eğitimi.',
+    ],
+    en: [
+      'OSC module: sends and receives numbers with programs on the network (Resolume, QLab, TouchOSC, lighting desks, Max, Pure Data). Address learning, trailing * prefix matching, low–high range, whole-number sending.',
+      'Art-Net (LED) module: maps the image onto an LED strip, panel, LED wall or DMX lights. Snake layout, start at bottom, color order (RGB, GRB / WS2812, BGR, RGBW), universes, brightness, send rate; its output previews the LEDs.',
+      'ilmek bridge (ilmek-kopru.mjs): a small program with no dependencies that relays the UDP packets browsers cannot send. It accepts connections only from this computer and from ilmek’s addresses. If Chrome’s local network permission was denied, you are told how to turn it on.',
+      'Address and IP fields are single-line. 5 ready-made scenes and the “OSC and Art-Net” tutorial.',
+    ],
+  },
+  {
+    version: '2.15.0',
+    date: '2026-12-07',
+    tr: [
+      'Seri (Arduino) modülü: USB’deki Arduino, ESP32, micro:bit gibi kartlardan satır satır gelen sayıları okur (sütun, alt–üst aralığı, yumuşatma) ya da karta değer gönderir (LED, servo, röle). İzin verilen kart sonraki açılışta sormadan bağlanır.',
+      'Galeride “Arduino (USB)” etiketi, 4 hazır sahne ve “Arduino ile görüntü” eğitimi.',
+    ],
+    en: [
+      'Serial (Arduino) module: reads numbers sent line by line from boards on USB such as Arduino, ESP32 or micro:bit (column, low–high range, smoothing), or sends values to the board (LED, servo, relay). A board you allowed reconnects without asking next time.',
+      '“Arduino (USB)” tag in the gallery, 4 ready-made scenes and the “Visuals with Arduino” tutorial.',
+    ],
+  },
+  {
+    version: '2.14.0',
+    date: '2026-12-07',
+    tr: [
+      'MIDI Çıkış modülü: herhangi bir sayıyı CC ya da eşikle tetiklenen nota olarak başka programa veya aygıta gönderir.',
+      'MIDI saati: ilmek dörtlük başına 24 vuruşluk saat gönderebilir (zaman damgalı, kare hızı düşse de düzgün; oynat / duraklat başla / dur olur). Ritim modülü DAW’dan gelen MIDI saatine eşitlenebilir.',
+      '4 hazır sahne ve “MIDI ile başka programları sür” eğitimi.',
+    ],
+    en: [
+      'MIDI Out module: sends any number to another program or device as a CC or a threshold-triggered note.',
+      'MIDI clock: ilmek can send a 24-pulses-per-quarter clock (timestamped, steady even when the frame rate drops; play / pause become start / stop). The Beat module can follow MIDI clock from a DAW.',
+      '4 ready-made scenes and the “Drive other programs with MIDI” tutorial.',
+    ],
+  },
+  {
+    version: '2.13.0',
+    date: '2026-12-07',
+    tr: [
+      'glTF 2.0 içe aktarma: .glb ve gömülü .gltf modeller Geometri modülüyle açılır (kendi okuyucumuz; düğüm dönüşümleri, aynalı modeller).',
+      'Sıkıştırılmış ya da dış dosyalı modellerde ne yapılacağını söyleyen açık hata mesajları.',
+    ],
+    en: [
+      'glTF 2.0 import: .glb and embedded .gltf models open in the Geometry module (our own reader; node transforms, mirrored models).',
+      'Clear error messages that say what to do with compressed models or models with external files.',
+    ],
+  },
+  {
+    version: '2.12.0',
+    date: '2026-12-07',
+    tr: [
+      'Bükücü modülü: 3B biçimi gürültüyle dalgalandırır, şişirir, burar, eğer, yüzlerine ayırıp patlatır. GPU’da çalışır, gölgelerle uyumludur.',
+      'Yerleşik şekiller bükülünce pürüzsüz kalsın diye sık bölünmüş ağlar. 4 hazır sahne ve “Biçim bükme” eğitimi.',
+    ],
+    en: [
+      'Deformer module: ripples a 3D shape with noise, inflates, twists, bends, and explodes it into its faces. Runs on the GPU and works with shadows.',
+      'Densely subdivided built-in shapes so they stay smooth when bent. 4 ready-made scenes and the “Bending shapes” tutorial.',
+    ],
+  },
+  {
+    version: '2.11.0',
+    date: '2026-12-07',
+    tr: [
+      'Render ışıkları ve gölgeleri: dolgu ışığı, düşüşlü nokta ışık, yumuşak gölge, ışıklı zemin ve görüntünün üstüne bindirilecek gölge yakalayıcı.',
+      'Geometri’de “Zemin ızgarası” dizilimi. 4 hazır sahne ve “Işık ve gölge” eğitimi.',
+      'Düzeltme: zaman çizelgesi açıkken tam ekranda bildirim uzuyordu.',
+    ],
+    en: [
+      'Render lights and shadows: fill light, point light with falloff, soft shadows, a lit floor and a shadow catcher to lay over footage.',
+      '“Floor grid” layout in Geometry. 4 ready-made scenes and the “Light and shadow” tutorial.',
+      'Fixed: notices stretched in fullscreen while the timeline was open.',
+    ],
+  },
+  {
+    version: '2.10.0',
+    date: '2026-12-07',
+    tr: [
+      'Zaman çizelgesi: herhangi bir ayarı anahtar karelerle zamana bağla (yumuşak geçişler, döngü ya da tek sefer). Panelde ◆ düğmesi ve küçük zaman kaydırıcısı.',
+      '4 hazır sahne ve “Zaman çizelgesi” eğitimi.',
+    ],
+    en: [
+      'Timeline: tie any setting to time with keyframes (eased transitions, loop or once). ◆ button and a small time slider in the panel.',
+      '4 ready-made scenes and the “Timeline” tutorial.',
+    ],
+  },
+  {
+    version: '2.9.0',
+    date: '2026-12-07',
+    tr: [
+      'Çoklu çıkış: birden çok Çıkış modülü, her biri ayrı pencereye / ekrana / projektöre. “Her çıkışı ayrı ekrana yerleştir” ve “Ekranları tanıt”.',
+      'Projektör Bölme modülü: geniş görüntüyü projektörlere paylaştırır, örtüşen bölgede kenar harmanlama yapar. 32:9 ve 48:9 en-boy oranları.',
+      '4 hazır sahne ve “Çoklu projektör” eğitimi.',
+    ],
+    en: [
+      'Multiple outputs: several Output modules, each to its own window / screen / projector. “Place each output on its own screen” and “Identify screens”.',
+      'Projector Split module: shares a wide image across projectors with edge blending in the overlap. 32:9 and 48:9 aspect ratios.',
+      '4 ready-made scenes and the “Multiple projectors” tutorial.',
+    ],
+  },
+  {
+    version: '2.8.0',
+    date: '2026-12-07',
+    tr: [
+      '3B mapping: projektör kalibrasyonu (modelin köşelerini gerçek nesneye eşle), 8 mapping efekti, kaplama ve veri haritaları, Test Deseni.',
+      'Izgara Bükme (kenar harmanlamalı) ve Çokgen Maske; noktalar önizlemede sürüklenerek düzenlenir.',
+      'Yüklenen dosyalar (model, görsel, video, ses, LUT) cihazda saklanır, proje açılınca geri gelir.',
+      '13 mapping ve 5 takip sahnesi; 3B mapping, hareket takibi ve kavisli yüzey eğitimleri. Hazır sahneler proje ayarlarından Başla ekranına taşındı.',
+    ],
+    en: [
+      '3D mapping: projector calibration (match the model’s corners to the real object), 8 mapping effects, texture and data maps, Test Pattern.',
+      'Mesh Warp (with edge blending) and Polygon Mask; points are edited by dragging in the preview.',
+      'Loaded files (models, images, videos, audio, LUTs) are kept on the device and come back when the project opens.',
+      '13 mapping and 5 tracking scenes; 3D mapping, motion tracking and curved surface tutorials. Ready-made scenes moved from project settings to the Start screen.',
+    ],
+  },
+  {
+    version: '2.7.0',
+    date: '2026-12-07',
+    tr: [
+      'Takip modülleri: hareket, kişi, el / ten rengi, renk ve seçilen nesne takibi (klasik görüntü işleme, yapay zekâ modeli yok). Takip Verisi modülü konumu, boyu ve doluluğu sayıya çevirir.',
+      'Proje ayarlarında ekran kartının adı; MP4’te donanım kodlayıcı öncelikli.',
+    ],
+    en: [
+      'Tracking modules: motion, person, hand / skin tone, color and picked-object tracking (classical image processing, no AI model). The Track Data module turns position, size and coverage into numbers.',
+      'The graphics card’s name in project settings; MP4 export tries the hardware encoder first.',
+    ],
+  },
+  {
+    version: '2.6.0',
+    date: '2026-12-07',
+    tr: [
+      'Kare kare MP4 dışa aktarma: H.264 video ve AAC ses, kendi MP4 paketleyicimizle; takılma olmadan.',
+      'Video ve ses bit hızı seçimi (canlı kayda da uygulanır).',
+    ],
+    en: [
+      'Frame-by-frame MP4 export: H.264 video and AAC audio with our own MP4 muxer, without stutter.',
+      'Video and audio bitrate choice (also applies to live recording).',
+    ],
+  },
+  {
+    version: '2.5.0',
+    date: '2026-12-07',
+    tr: [
+      'Başla ekranı: Geçmiş, Hazır sahneler ve Eğitimler sekmeleri.',
+      'Proje geçmişi: projeler küçük görselleriyle bu cihazda otomatik saklanır; aç, yeniden adlandır, indir, sil (silme geri alınabilir).',
+    ],
+    en: [
+      'Start screen: History, Ready-made scenes and Tutorials tabs.',
+      'Project history: projects are saved automatically on this device with thumbnails; open, rename, download, delete (deleting can be undone).',
+    ],
+  },
+  {
+    version: '2.4.0',
+    date: '2026-12-07',
+    tr: [
+      'OBJ model içe aktarma (kendi okuyucumuz).',
+      'Optik Akış modülü: görüntüdeki hareketin yönünü ve hızını çıkarır.',
+      '7 yeni hazır sahne.',
+    ],
+    en: [
+      'OBJ model import (our own reader).',
+      'Optical Flow module: extracts the direction and speed of motion in the image.',
+      '7 new ready-made scenes.',
+    ],
+  },
+  {
+    version: '2.3.0',
+    date: '2026-12-07',
+    tr: [
+      'Özel Shader (GLSL) modülü ve Köşe Sabitle (projeksiyonu yüzeye oturtma).',
+      'Sahne hafızası: 8 yuva, yumuşak geçişle çağırma.',
+      'Bağlantıyla paylaşma (sunucusuz), oyun kumandası, ekran yakalama, çevrimdışı çalışma ve ana ekrana ekleme (PWA).',
+      '“Projeksiyon ve sahne hafızası” eğitimi.',
+    ],
+    en: [
+      'Custom Shader (GLSL) module and Corner Pin (fit the projection to a surface).',
+      'Scene memory: 8 slots, recalled with smooth transitions.',
+      'Sharing by link (no server), gamepad, screen capture, offline use and add to home screen (PWA).',
+      '“Projection and scene memory” tutorial.',
+    ],
+  },
+  {
+    version: '2.2.0',
+    date: '2026-12-07',
+    tr: [
+      'Particular düzeyinde parçacıklar: hazır ayarlar, yeni yayıcılar (ızgara, küre yüzeyi, disk, 3B model), dönme, küresel alan ve duvarlar.',
+      'Ömür eğrileri (boyut, opaklık), üç renkli ömür geçişi, kaldırma, akışkanlık, sürü davranışı, parçacık gölgesi, sis ve yakın / uzak solma.',
+      '“Akışkan 3B model” eğitimi; telefonda Öğren ekranı sekmeli ve kırpılmıyor.',
+    ],
+    en: [
+      'Particular-level particles: presets, new emitters (grid, sphere surface, disc, 3D model), spin, spherical field and walls.',
+      'Over-life curves (size, opacity), a three-color life gradient, buoyancy, fluid flow, flocking, particle shadows, fog and near / far fading.',
+      '“Fluid 3D model” tutorial; on phones the Learn screen has tabs and is no longer clipped.',
+    ],
+  },
+  {
+    version: '2.1.0',
+    date: '2026-12-06',
+    tr: [
+      'Renk modülleri: Seviyeler, Renk Tekerleri, Seçici Renk, Gradyan Haritası, Pozlama, LUT (.cube dosyası da).',
+      'Materyal modülleri: Normal Harita, Işık, Malzeme, Yanardöner, Prizma, Cam; Render’da PBR ve materyal seçimi. Anahtar ve Biriktir modülleri.',
+      'Eğitim düzeltmeleri, otomatik oynat, temel ve proje seviyeleri; 20 eğitim.',
+    ],
+    en: [
+      'Color modules: Levels, Color Wheels, Selective Color, Gradient Map, Exposure, LUT (including .cube files).',
+      'Material modules: Normal Map, Light, Material, Iridescent, Prism, Glass; PBR and material choice in Render. Switch and Accumulate modules.',
+      'Tutorial fixes, autoplay, basic and project levels; 20 tutorials.',
+    ],
+  },
+  {
+    version: '2.0.0',
+    date: '2026-12-06',
+    tr: [
+      'Baştan yazıldı (TypeScript + WebGL2): 57 modül, düğüm alanı, telefonda ve bilgisayarda aynı uygulama.',
+      'İkinci ekrana / projeksiyona canlı çıkış; sesli final video dışa aktarma (1–60 sn, 360p–1080p).',
+      'Parçacık izleri ve alt yayıcılar; kare kare kayıpsız PNG + WAV dışa aktarma (1440p ve 4K dahil); Frekans modülü.',
+      'Öğren ekranı ve kodla yazılmış adım adım eğitimler; bağlantı türlerine göre şekiller ve akış animasyonu; 54 örnekli galeri.',
+    ],
+    en: [
+      'Rewritten from scratch (TypeScript + WebGL2): 57 modules, a node canvas, the same app on phones and computers.',
+      'Live output to a second screen / projector; final video export with sound (1–60 s, 360p–1080p).',
+      'Particle trails and sub-emitters; frame-by-frame lossless PNG + WAV export (including 1440p and 4K); Frequency module.',
+      'Learn screen with step-by-step tutorials written as code; port shapes by connection type and flow animation; a gallery of 54 examples.',
+    ],
+  },
+  {
+    version: '1.0.0',
+    date: '',
+    tr: [
+      'İlk sürüm: tek HTML dosyasında, düğüm tabanlı gerçek zamanlı görsel araç; temel kaynaklar, efektler, 3B ve sessiz video kaydı. 1.0 projeleri sonraki sürümlerde aynen açılır.',
+    ],
+    en: [
+      'First version: a node-based real-time visual tool in a single HTML file; basic sources, effects, 3D and silent video recording. 1.0 projects open unchanged in later versions.',
+    ],
+  },
+];

@@ -40,6 +40,7 @@ import { initTopbar, updPlay, updUndo } from './editor/topbar';
 import { initExport } from './export/export-dialog';
 import { initGallery } from './templates/gallery';
 import { initLearn } from './learn/learn';
+import { initAbout } from './about/about';
 import { initCues } from './live/cues';
 import { initTimeline } from './live/timeline';
 import { loadFromLink } from './live/share-link';
@@ -103,6 +104,7 @@ function start(): void {
   initExport();
   initGallery();
   initLearn();
+  initAbout();
   initCues();
   initTimeline();
   initViewer();

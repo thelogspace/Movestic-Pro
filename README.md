@@ -191,6 +191,14 @@ Eğitimler `src/learn/tutorials.ts` içinde koddur; metinleri `i18n/*.json` → 
 
 Proje localStorage'da otomatik saklanır (`ilmek.v1`). 1.0 projeleri aynen açılır; yeni ayarlar varsayılan değerini alır. Menü → "Projeyi indir" / "Proje aç" ile `.json` dosyası.
 
+## Hakkında, sürüm notları ve yasal metinler
+
+Menü → **Hakkında** üç sekme açar: **Hakkında** (sürüm, ışığa duyarlılık / ısınma / donanım güvenliği uyarıları, gizlilik özeti, açık standartlar ve markalar, sorumluluk reddi), **Sürüm notları** (1.0'dan bugüne bütün sürümler) ve **Yasal** (Gizlilik Politikası, KVKK Aydınlatma Metni, Kullanım Koşulları, iletişim). Güncellemeden sonraki ilk açılışta "Yenilikler" bildirimi çıkar.
+
+- Sürüm notları `src/about/changelog.ts`: her sürüm en üste Türkçe + İngilizce (aynı satır sayısı) bir kayıt ekler; `APP_VERSION`, `package.json` sürümü ve en üstteki kayıt aynı olmalı (testle denetlenir).
+- Yasal metinler `src/about/legal.ts`; değişince `node scripts/legal-html.mjs` sitedeki `privacy.html` ve `terms.html` sayfalarını yeniden üretir.
+- Metinler şu gerçeklere dayanır, doğru kalmalı: ilmek hiçbir sunucuya veri göndermez (hesap, analiz, reklam, çerez, üçüncü taraf kod yok); her şey tarayıcıda (localStorage, IndexedDB, çevrimdışı önbellek) kalır; kamera / mikrofon / aygıtlar yalnız cihazda işlenir; takip kişileri tanımaz; OSC / Art-Net yalnız kullanıcının köprüsüyle ve yazdığı adreslere gider. Veri gönderen, analiz ekleyen ya da rıza gerektiren bir özellik metinlerin, `LEGAL_UPDATED`'in ve sürüm notunun güncellenmesini gerektirir.
+
 ## Lisans ve bağımlılıklar
 
 Çalışma zamanında üçüncü taraf kod, yazı tipi ya da uzak API yok. Gürültü, SDF, matris ve rastgele sayı fonksiyonları projenin kendi uygulamasıdır (yayımlanmış algoritmalara dayanır). Geliştirme araçları (Vite, TypeScript, ESLint, Prettier, Vitest) yalnızca derlemede kullanılır, çıktıya girmez.

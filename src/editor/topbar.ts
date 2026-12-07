@@ -24,6 +24,7 @@ import { toggleTimeline } from '../live/timeline';
 import { shareLink } from '../live/share-link';
 import { galleryOpen } from '../templates/gallery';
 import { learnOpen, openLearn } from '../learn/learn';
+import { openAbout } from '../about/about';
 import { startTutorial } from '../learn/tutor';
 
 export function updUndo(): void {
@@ -119,6 +120,7 @@ export function initTopbar(): void {
       // dar ekranda üst çubuktaki başa sar düğmesi gizlenir; menüden ulaşılır
       ...(innerWidth <= 400 ? [{ label: t('html.restart'), act: restartTime }] : []),
       { label: t('menu.tips'), act: () => ($('#tips').hidden = false) },
+      { label: t('menu.about'), sub: t('menu.about_sub'), act: () => openAbout() },
     ]);
   };
   const fi = $<HTMLInputElement>('#fImport');

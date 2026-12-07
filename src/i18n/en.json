@@ -56,7 +56,9 @@
     "share": "Share as link",
     "share_sub": "the project lives in the address; no server",
     "timeline": "Timeline",
-    "timeline_sub": "tie settings to time with keyframes"
+    "timeline_sub": "tie settings to time with keyframes",
+    "about": "About",
+    "about_sub": "release notes, privacy, KVKK, terms"
   },
   "tpl": {
     "title": "Ready-made scenes",
@@ -3368,5 +3370,32 @@
     "ease4_sub": "waits until the next key, then jumps",
     "goto": "Move time to this key",
     "delete": "Delete key"
+  },
+  "about": {
+    "title": "About",
+    "tab_about": "About",
+    "tab_notes": "Release notes",
+    "tab_legal": "Legal",
+    "tagline": "Node-based, real-time visual creation, live performance and projection mapping.",
+    "desc": "ilmek is a LogSpace product. Connect modules to build particles, text, 3D, effects and audio-reactive visuals; send them to projectors, LEDs and lights, or export them as video with sound. It runs in the browser on phones and computers, with nothing to install.",
+    "version": "Version",
+    "current": "Current",
+    "contact": "Contact",
+    "legal_updated": "Last updated",
+    "flash_t": "Photosensitivity warning",
+    "flash": "ilmek and the images made with it can contain bright, fast-changing and flash-like light (Beat, feedback, color and strobe effects). It can trigger seizures in people with photosensitive epilepsy. If you feel dizzy, have blurred vision, twitching or loss of awareness, stop at once and consult a doctor. In work shown to an audience, limit rapid flashing and show a warning when needed.",
+    "heat_t": "Heat and battery",
+    "heat": "Heavy scenes (many particles, high resolution, 3D shadows, camera and tracking) work the graphics card hard; the device may get warm and the battery may drain quickly. In long sessions, lower the quality and keep the device ventilated.",
+    "hw_t": "Hardware and show safety",
+    "hw": "When working with projectors, LEDs, DMX lights and boards such as Arduino, follow the manufacturer's instructions, use suitable power supplies and wiring, and start LED brightness low. Test everything before a live show and back up your projects.",
+    "privacy_t": "Privacy",
+    "privacy": "ilmek collects no personal data; there are no accounts, ads, analytics or cookies. Your projects, settings and loaded files stay in this browser only; camera, microphone and connected devices are processed on the device only. Details in the Legal tab.",
+    "std_t": "Open standards and trademarks",
+    "std": "ilmek works only with the browser's own interfaces, open standards and our own code; there is no third-party code, font or remote service at run time. Used: WebGL2, WebCodecs, Web Audio, Web MIDI, Web Serial, OSC 1.0, Art-Net 4, glTF 2.0, OBJ, MP4 (H.264 / AAC). Art-Net™ Designed by and Copyright Artistic Licence Engineering Ltd. Brand and product names mentioned belong to their owners; ilmek is not affiliated with them.",
+    "disclaimer_t": "Disclaimer",
+    "disclaimer": "ilmek is provided as is, without any warranty. Projects are stored only in the browser and are lost if its data is cleared: keep important projects as files with Menu › Download project.",
+    "updated": "ilmek updated to {v}",
+    "whats_new": "What's new",
+    "web": "Also on the site"
   }
 }
