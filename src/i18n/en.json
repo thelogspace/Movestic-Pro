@@ -428,7 +428,6 @@
     "gpu_soft": "No graphics card available; drawing runs on the processor (very slow). Turn on 'Use hardware acceleration' in the browser settings; if it is on, update the graphics driver.",
     "gpu_unknown": "All drawing, effects, particles and tracking run on the graphics card.",
     "language": "Language",
-    "examples": "Ready-made scenes",
     "howto": "How to use",
     "howto_items": [
       "Add with <b>+ Module</b>. Double-tapping or long-pressing empty space also opens it.",

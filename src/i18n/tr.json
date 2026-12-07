@@ -428,7 +428,6 @@
     "gpu_soft": "Ekran kartı kullanılamıyor, çizim işlemciyle yapılıyor (çok yavaş). Tarayıcı ayarlarında 'Donanım hızlandırmayı kullan' açık olmalı; açıksa ekran kartı sürücüsünü güncelle.",
     "gpu_unknown": "Tüm çizim, efektler, parçacıklar ve takip hesabı ekran kartında yapılır.",
     "language": "Dil",
-    "examples": "Hazır sahneler",
     "howto": "Nasıl kullanılır",
     "howto_items": [
       "<b>+ Modül</b> ile ekle. Boş alana çift dokunmak ya da basılı tutmak da açar.",

@@ -18,7 +18,6 @@ import { centerOn, drawWires, ensureVisible, fit, freeSpot, lay, NODE_W } from '
 import { openPop, type PopItem } from './popover';
 import { toast } from './toast';
 import { openPicker } from './picker';
-import { TEMPLATES, loadTemplate } from '../templates/templates';
 import { deleteSelected, duplicate } from './actions';
 import { updViewChip } from '../viewer/viewer';
 import { syncPins } from '../viewer/corner-handles';
@@ -181,7 +180,6 @@ function projectHTML(): string {
  <h3>${esc(t('project.aspect'))}</h3><div class="seg" data-res="a">${ASPECT_NAMES.map((x, i) => `<button type="button" data-v="${i}" aria-pressed="${S.res.a === i}">${x}</button>`).join('')}</div>
  <h3>${esc(t('project.gpu'))}</h3><p class="keys gpu"><b>${esc(caps?.gpu ?? '?')}</b><br>${esc(t(`project.gpu_${caps?.gpuKind ?? 'unknown'}`))}</p>
  <h3>${esc(t('project.language'))}</h3><div class="seg" data-lang>${langs.map(([k, v]) => `<button type="button" data-v="${k}" aria-pressed="${document.documentElement.lang === k}">${v}</button>`).join('')}</div>
- <h3>${esc(t('project.examples'))}</h3><div class="tpls">${TEMPLATES.map((tp, i) => `<button type="button" data-act="tpl" data-i="${i}"><b>${esc(t(`tpl.${tp.key}.name`))}</b><small>${esc(t(`tpl.${tp.key}.desc`))}</small></button>`).join('')}</div>
  <h3>${esc(t('project.howto'))}</h3><ol class="how">${tl('project.howto_items')
    .map((x) => `<li>${x}</li>`)
    .join('')}</ol>
@@ -460,7 +458,6 @@ export function initPanel(): void {
     const act = b.dataset.act;
     if (act === 'tall') return void document.body.classList.toggle('tall');
     if (act === 'close') return void document.body.classList.remove('sheet', 'tall');
-    if (act === 'tpl') return loadTemplate(Number(b.dataset.i));
     if (!n) return;
     const rt = RT.get(n.id);
     const k = b.closest<HTMLElement>('.row')?.dataset.k ?? '';
