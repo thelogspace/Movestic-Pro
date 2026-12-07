@@ -973,6 +973,48 @@ const PROJECT: Tutorial[] = [
       look('#vw'),
     ],
   },
+  {
+    key: 'p_midiout',
+    level: 'proje',
+    uses: ['lfo', 'gradyan', 'midiout', 'ritim', 'cikis'],
+    steps: (a) => [
+      withScene(
+        () =>
+          a.fresh(
+            [['l', 'lfo', 20, 240, { hiz: 0.25 }], ['g', 'gradyan', 20, 60, { tip: 2, rep: 2 }], OUT],
+            [
+              ['g', 'o', 0],
+              ['l', 'g', 'ang', 0, 360],
+            ],
+          ),
+        {
+          at: () => a.vis('#fab'),
+          // telefonda ayar sayfası açıkken + düğmesi gizli: seçim kalkınca sayfa kapanır
+          enter: () => a.select(null),
+          done: () => a.has('midiout'),
+          show: () => a.place('midiout', 290, 240),
+        },
+      ),
+      linkStep(a, 'lfo', 'midiout', 'deger', 0, 1),
+      setStep(a, 'midiout', 'no', 74),
+      {
+        at: () => (a.selected() === 'midiout' ? a.q('#panel .row[data-k="bagla"]') : a.el('midiout')),
+        enter: () => a.select('midiout'),
+      },
+      setStep(a, 'midiout', 'tip', 1),
+      setStep(a, 'midiout', 'esik', 0.8),
+      setStep(a, 'midiout', 'saat', 1),
+      setStep(a, 'midiout', 'sbpm', 128),
+      {
+        at: () => a.vis('#fab'),
+        enter: () => a.select(null),
+        done: () => a.has('ritim'),
+        show: () => a.place('ritim', 290, 420),
+      },
+      setStep(a, 'ritim', 'senk', 1),
+      look('#vw'),
+    ],
+  },
 ];
 
 export const TUTORIALS: Tutorial[] = [...BASIC, ...PROJECT];

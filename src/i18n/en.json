@@ -463,6 +463,22 @@
     "deform_curtain": {
       "name": "Curling Curtain",
       "desc": "A textured plane curls and opens with an LFO, with a light ripple on top: connect a video or camera"
+    },
+    "midi_lfo_cc": {
+      "name": "LFO to MIDI CC",
+      "desc": "Two LFOs drive the picture and send the same values as CC 1 and CC 74 to a DAW or synth"
+    },
+    "midi_clock_sync": {
+      "name": "Pulse Synced to DAW Clock",
+      "desc": "The Beat module follows MIDI clock from a DAW: the shape pulses on every beat, the colour turns with the bar"
+    },
+    "midi_clock_out": {
+      "name": "Send Clock and Drums",
+      "desc": "Sends 124 BPM MIDI clock and a drum note on channel 10 on every beat; the picture pulses in time"
+    },
+    "midi_audio_notes": {
+      "name": "Audio to MIDI Notes",
+      "desc": "The music's bass hits are sent as notes and the treble as CC: an audio file drives a lighting desk or synth"
     }
   },
   "viewer": {
@@ -506,7 +522,9 @@
     "midi_fail": "MIDI permission was not granted",
     "midi_note": "Note {n} (channel {ch}) mapped",
     "midi_cc": "Control {n} (channel {ch}) mapped",
-    "screen_fail": "Screen capture could not start (this browser does not support it or permission was denied)."
+    "screen_fail": "Screen capture could not start (this browser does not support it or permission was denied).",
+    "midi_out": "MIDI out: {n} ({list})",
+    "midi_no_out": "No MIDI output found. Connect a device or open a virtual MIDI port."
   },
   "connect": {
     "expects": "This input expects {type}",
@@ -1818,14 +1836,19 @@
         "carpan": "Rate",
         "olcu": "Beats per bar",
         "son": "Decay (beats)",
-        "tap": "Tap tempo"
+        "tap": "Tap tempo",
+        "senk": "Clock"
       },
       "o": {
         "mod": ["Beat envelope", "Beat phase", "Bar phase", "Counter", "Square wave"],
-        "carpan": ["¼×", "½×", "1×", "2×", "4×"]
+        "carpan": ["¼×", "½×", "1×", "2×", "4×"],
+        "senk": ["Internal", "MIDI clock"]
       },
       "act": {
         "tap": "Tap tempo"
+      },
+      "h": {
+        "senk": "MIDI clock: tempo and beats come from a DAW or drum machine; start / stop are followed too."
       }
     },
     "midi": {
@@ -2453,6 +2476,34 @@
         "pat": "Each triangle flies out along its own normal. A good one to drive with music or the timeline.",
         "kucul": "Exploding pieces shrink toward their own centres."
       }
+    },
+    "midiout": {
+      "name": "MIDI Out",
+      "desc": "Sends a number (LFO, audio, tracking, timeline…) to another app or device, as a control (CC) or a note. It can also send MIDI clock; play / pause become start / stop.",
+      "p": {
+        "deger": "Value",
+        "tip": "Message",
+        "kanal": "Channel",
+        "no": "Number",
+        "esik": "Note threshold",
+        "hiz": "Note velocity",
+        "port": "Output (0 = all)",
+        "saat": "Send MIDI clock",
+        "sbpm": "Clock tempo (BPM)",
+        "bagla": "Connect"
+      },
+      "o": {
+        "tip": ["Control (CC)", "Note"]
+      },
+      "act": {
+        "bagla": "Connect MIDI devices"
+      },
+      "h": {
+        "deger": "Connect the number you want to send to this setting (the link icon next to it).",
+        "esik": "A note plays when the value rises above the threshold and stops when it falls below.",
+        "port": "Which output, if there are several; 0 sends to all. On Windows use a virtual port such as loopMIDI to reach another app.",
+        "saat": "24 ticks per quarter note. Ticks are scheduled ahead, so the clock stays steady even if the frame rate drops."
+      }
     }
   },
   "export": {
@@ -3015,7 +3066,7 @@
           "Raise <b>Shadow softness</b>: the shadow edge blurs, like on a cloudy day.",
           "Turn up the <b>Fill light</b>: a bluish second light from the other side opens up the dark faces.",
           "Turn up the <b>Point light</b>: an orange lamp glows inside the scene; its light fades with distance.",
-          "Let's move the lamp: add an <b>LFO</b> with the + button (Numbers category).",
+          "Let's move the lamp: add an <b>LFO</b> with the + button (Number category).",
           "Connect the LFO output to Render's <b>Point X</b>: the lamp swings between the spheres.",
           "Set <b>Ground</b> to <b>Shadow only</b>: the floor disappears but the shadows stay. Turn on <b>Transparent background</b> too and the objects sit with their shadows on top of a camera or video.",
           "That's it. In the examples see <b>Light Studio</b>, <b>Orbiting Lamp</b>, <b>Shadow Catcher</b> and <b>Sunrise to Sunset</b>."
@@ -3034,9 +3085,26 @@
           "Raise <b>Twist</b>: the cube twists like a screw along the vertical axis. <b>Axis</b> picks the direction.",
           "Turn on <b>Explode</b>: each triangle flies out in its own direction.",
           "Raise <b>Shrink pieces</b>: the pieces shrink toward their centres and light passes between them.",
-          "Let's animate the explosion: add an <b>LFO</b> with the + button (Numbers category).",
+          "Let's animate the explosion: add an <b>LFO</b> with the + button (Number category).",
           "Connect the LFO output to the Deformer's <b>Explode</b>: the cube scatters and gathers. Connect an Audio module instead and it explodes with the music.",
           "That's it. In the examples see <b>Liquid Metal Blob</b>, <b>Twisting Gold Cube</b>, <b>Exploding Sphere</b> and <b>Curling Curtain</b>."
+        ]
+      },
+      "p_midiout": {
+        "title": "Drive other apps with MIDI",
+        "desc": "Send an LFO as MIDI control and notes, send MIDI clock, and sync the Beat module to a DAW's clock",
+        "steps": [
+          "An LFO is turning the gradient. We'll send the same value to a DAW, synth or lighting desk: add a <b>MIDI Out</b> with the + button (Number category).",
+          "Connect the LFO output to MIDI Out's <b>Value</b>: the LFO is sent every frame.",
+          "Set <b>Number</b> to 74: the value goes out as CC 74 (filter cutoff on most synths).",
+          "<b>Connect MIDI devices</b> asks the browser for permission and lists the outputs it finds. To reach an app on the same computer use a virtual port: loopMIDI on Windows, the IAC driver on Mac.",
+          "Set <b>Message</b> to <b>Note</b>: a note now plays when the value rises past the threshold and stops when it falls.",
+          "Raise <b>Note threshold</b>: the LFO plays a note only near its peak.",
+          "Turn on <b>Send MIDI clock</b>: a DAW or drum machine follows ilmek's tempo. Play / pause go out as start / stop.",
+          "Set the <b>Clock tempo</b>, for example 128 BPM.",
+          "It works the other way too: add a <b>Beat</b> module with the + button.",
+          "In Beat set <b>Clock</b> to <b>MIDI clock</b>: tempo and beats now come from the DAW, and it follows its start / stop.",
+          "That's it. In the examples see <b>LFO to MIDI CC</b>, <b>Pulse Synced to DAW Clock</b>, <b>Send Clock and Drums</b> and <b>Audio to MIDI Notes</b>."
         ]
       }
     },

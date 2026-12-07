@@ -463,6 +463,22 @@
     "deform_curtain": {
       "name": "Kıvrılan Perde",
       "desc": "Dokulu düzlem LFO ile kıvrılıp açılır, üstünde hafif dalga: video ya da kamera bağla"
+    },
+    "midi_lfo_cc": {
+      "name": "LFO'dan MIDI CC'ye",
+      "desc": "İki LFO görüntüyü sürerken aynı değerleri CC 1 ve CC 74 olarak DAW'a ya da synth'e gönderir"
+    },
+    "midi_clock_sync": {
+      "name": "DAW Saatine Eşit Nabız",
+      "desc": "Ritim, DAW'dan gelen MIDI saatine uyar: şekil her vuruşta atar, renk ölçüyle döner"
+    },
+    "midi_clock_out": {
+      "name": "Saat ve Davul Gönder",
+      "desc": "124 BPM MIDI saati ve her vuruşta kanal 10'a davul notası gönderir; görüntü aynı ritimde atar"
+    },
+    "midi_audio_notes": {
+      "name": "Sesten MIDI Notasına",
+      "desc": "Müziğin bas vuruşları nota, tizi CC olarak gönderilir: ses dosyası ışık masasını ya da synth'i sürer"
     }
   },
   "viewer": {
@@ -506,7 +522,9 @@
     "midi_fail": "MIDI izni alınamadı",
     "midi_note": "Nota {n} (kanal {ch}) eşlendi",
     "midi_cc": "Kontrol {n} (kanal {ch}) eşlendi",
-    "screen_fail": "Ekran yakalama başlatılamadı (bu tarayıcı desteklemiyor ya da izin verilmedi)."
+    "screen_fail": "Ekran yakalama başlatılamadı (bu tarayıcı desteklemiyor ya da izin verilmedi).",
+    "midi_out": "MIDI çıkışı: {n} ({list})",
+    "midi_no_out": "MIDI çıkışı bulunamadı. Bir aygıt bağla ya da sanal MIDI kapısı aç."
   },
   "connect": {
     "expects": "Bu giriş {type} bekliyor",
@@ -1818,14 +1836,19 @@
         "carpan": "Hız",
         "olcu": "Ölçüdeki vuruş",
         "son": "Sönme (vuruş)",
-        "tap": "Vuruşa dokun"
+        "tap": "Vuruşa dokun",
+        "senk": "Saat"
       },
       "o": {
         "mod": ["Vuruş zarfı", "Vuruş fazı", "Ölçü fazı", "Sayaç", "Kare dalga"],
-        "carpan": ["¼×", "½×", "1×", "2×", "4×"]
+        "carpan": ["¼×", "½×", "1×", "2×", "4×"],
+        "senk": ["İç saat", "MIDI saati"]
       },
       "act": {
         "tap": "Vuruşa dokun"
+      },
+      "h": {
+        "senk": "MIDI saati: tempo ve vuruşlar bir DAW'dan ya da davul makinesinden gelir; başla / dur da izlenir."
       }
     },
     "midi": {
@@ -2453,6 +2476,34 @@
         "pat": "Her üçgen kendi normali boyunca dışa uçar. Müzikle ya da zaman çizelgesiyle sürmek için iyi bir ayar.",
         "kucul": "Patlayan parçalar kendi merkezlerine doğru küçülür."
       }
+    },
+    "midiout": {
+      "name": "MIDI Çıkış",
+      "desc": "Bir sayıyı (LFO, ses, takip, zaman çizelgesi…) başka bir programa ya da aygıta gönderir: kontrol (CC) ya da nota olarak. İstersen MIDI saati de gönderir; oynat / duraklat başla / dur olur.",
+      "p": {
+        "deger": "Değer",
+        "tip": "Mesaj",
+        "kanal": "Kanal",
+        "no": "Numara",
+        "esik": "Nota eşiği",
+        "hiz": "Nota hızı",
+        "port": "Çıkış (0 = hepsi)",
+        "saat": "MIDI saati gönder",
+        "sbpm": "Saat temposu (BPM)",
+        "bagla": "Bağlan"
+      },
+      "o": {
+        "tip": ["Kontrol (CC)", "Nota"]
+      },
+      "act": {
+        "bagla": "MIDI aygıtlarını bağla"
+      },
+      "h": {
+        "deger": "Göndermek istediğin sayıyı bu ayara bağla (ayarın yanındaki bağlantı simgesi).",
+        "esik": "Değer eşiği yukarı geçince nota çalar, aşağı inince susar.",
+        "port": "Birden çok MIDI çıkışı varsa sırası; 0 bütün çıkışlara gönderir. Windows'ta başka programa göndermek için loopMIDI gibi bir sanal kapı kullan.",
+        "saat": "Dörtlük başına 24 vuruş. Saat vuruşları önceden zamanlanır: kare hızı düşse de düzgün akar."
+      }
     }
   },
   "export": {
@@ -3037,6 +3088,23 @@
           "Patlamayı canlandıralım: + düğmesiyle bir <b>LFO</b> ekle (Sayı kategorisi).",
           "LFO'nun çıkışını Bükücü'nün <b>Patlatma</b> ayarına bağla: küp dağılıp toplanır. Ses modülünü bağlarsan müzikle patlar.",
           "Hepsi bu. Hazır sahnelerde <b>Sıvı Metal Damla</b>, <b>Burulan Altın Küp</b>, <b>Patlayan Küre</b> ve <b>Kıvrılan Perde</b>'ye bak."
+        ]
+      },
+      "p_midiout": {
+        "title": "MIDI ile başka programları sür",
+        "desc": "LFO'yu MIDI kontrolü ve nota olarak gönder, MIDI saati yolla, Ritim'i bir DAW'ın saatine eşitle",
+        "steps": [
+          "Bir LFO gradyanı döndürüyor. Aynı değeri bir DAW'a, synth'e ya da ışık masasına göndereceğiz: + düğmesiyle <b>MIDI Çıkış</b> ekle (Sayı kategorisi).",
+          "LFO'nun çıkışını MIDI Çıkış'ın <b>Değer</b> ayarına bağla: LFO her karede gönderilecek.",
+          "<b>Numara</b>'yı 74 yap: değer CC 74 olarak gider (çoğu synth'te filtre açıklığı).",
+          "<b>MIDI aygıtlarını bağla</b> tarayıcıdan izin ister ve bulunan çıkışları gösterir. Aynı bilgisayardaki bir programa göndermek için Windows'ta loopMIDI gibi bir sanal kapı, Mac'te IAC sürücüsü kullan.",
+          "<b>Mesaj</b>'ı <b>Nota</b> yap: artık değer eşiği geçince nota çalar, inince susar.",
+          "<b>Nota eşiği</b>'ni yükselt: LFO yalnız tepeye yakınken nota çalar.",
+          "<b>MIDI saati gönder</b>'i aç: DAW ya da davul makinesi ilmek'in temposunu izler. Oynat / duraklat başla / dur olarak gider.",
+          "<b>Saat temposu</b>'nu ayarla, örneğin 128 BPM.",
+          "Ters yön de olur: + düğmesiyle bir <b>Ritim</b> ekle.",
+          "Ritim'de <b>Saat</b>'i <b>MIDI saati</b> yap: tempo ve vuruşlar artık DAW'dan gelir, onun başla / dur'unu da izler.",
+          "Hepsi bu. Hazır sahnelerde <b>LFO'dan MIDI CC'ye</b>, <b>DAW Saatine Eşit Nabız</b>, <b>Saat ve Davul Gönder</b> ve <b>Sesten MIDI Notasına</b>'ya bak."
         ]
       }
     },

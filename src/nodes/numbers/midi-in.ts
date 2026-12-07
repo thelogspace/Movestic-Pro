@@ -8,7 +8,7 @@ import { local } from '../../graph/local-state';
 
 const st = (rt: Runtime) => local<{ v: number; learning: boolean }>(rt, () => ({ v: 0, learning: false }));
 
-async function connect(): Promise<boolean> {
+export async function connect(): Promise<boolean> {
   if (!midiSupported()) {
     ui.toast(t('toast.midi_unsupported'), null, null, 5000);
     return false;

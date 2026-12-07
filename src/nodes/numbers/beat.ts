@@ -5,6 +5,8 @@ import { t } from '../../core/i18n';
 import { A, N, S } from '../../graph/params';
 import { P, sel } from '../../graph/evaluate';
 import { local } from '../../graph/local-state';
+import { midiClock } from '../../core/midi';
+import { connect } from './midi-in';
 
 export const BEAT_MULT = [0.25, 0.5, 1, 2, 4] as const;
 
@@ -47,6 +49,7 @@ interface BeatState {
 }
 const st = (rt: Runtime) => local<BeatState>(rt, () => ({ taps: [], off: 0 }));
 const envMode = (p: Params) => Number(p.mod) === 0;
+const internal = (p: Params) => Number(p.senk) !== 1;
 
 /** Ritim: BPM saati. Vuruş zarfı, vuruş / ölçü fazı, sayaç ya da kare dalga; "Vuruşa dokun" ile tempo. */
 export const beat: NodeDef = {
@@ -57,18 +60,28 @@ export const beat: NodeDef = {
   ins: [],
   out: 'num',
   ps: [
-    N('bpm', 40, 240, 120, 0.1),
+    S('senk', 2),
+    N('bpm', 40, 240, 120, 0.1, internal),
     S('mod', 5),
     S('carpan', BEAT_MULT.length, 2),
     N('olcu', 2, 8, 4, 1),
     N('son', 0.05, 1, 0.35, 0.01, envMode),
-    A('tap'),
+    A('tap', internal),
   ],
   num(n, rt) {
     const s = st(rt);
+    if (sel(n, 'senk') === 1) {
+      // dış saat (DAW, davul makinesi): vuruşlar gelen MIDI saatinden
+      const c = midiClock();
+      const beats = c.beats * (BEAT_MULT[sel(n, 'carpan')] ?? 1);
+      return beatValue(sel(n, 'mod'), Math.max(beats, 0), Math.round(P(n, 'olcu')), P(n, 'son'));
+    }
     if (s.off > STATE.time) s.off = 0; // zaman başa sarıldı
     const beats = ((STATE.time - s.off) * P(n, 'bpm') * (BEAT_MULT[sel(n, 'carpan')] ?? 1)) / 60;
     return beatValue(sel(n, 'mod'), Math.max(beats, 0), Math.round(P(n, 'olcu')), P(n, 'son'));
+  },
+  onParam(n, _rt, key) {
+    if (key === 'senk' && Number(n.p.senk) === 1) void connect();
   },
   act(n, rt) {
     const s = st(rt);
