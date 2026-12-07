@@ -45,8 +45,6 @@
     "download_sub": ".json dosyası",
     "open": "Proje aç",
     "open_sub": ".json dosyası seç",
-    "png": "Görüntü kaydet",
-    "png_sub": "önizlemenin PNG hali",
     "tips": "Hızlı başlangıç ipuçları",
     "cues": "Sahne hafızası",
     "cues_sub": "8 yuva, yumuşak geçişle çağır",
@@ -54,10 +52,11 @@
     "share_sub": "proje adresin içinde; sunucu yok",
     "about": "Hakkında",
     "about_sub": "sürüm notları, gizlilik, KVKK, koşullar",
-    "comp": "Bileşen yap",
-    "comp_sub": "Modülleri tek kutuda topla",
     "send": "Görüntü gönder",
-    "send_sub": "Bu cihazı başka bir ilmek'e kamera yap"
+    "send_sub": "Bu cihazı başka bir ilmek'e kamera yap",
+    "g_project": "Proje",
+    "g_live": "Canlı",
+    "g_help": "Yardım"
   },
   "tpl": {
     "title": "Hazır sahneler",
@@ -624,7 +623,9 @@
     "settings": "Ayarlar",
     "type_value": "Değer yaz",
     "unlink": "Bağlantıyı kaldır",
-    "view": "Önizlemede göster"
+    "view": "Önizlemede göster",
+    "more": "Daha fazla ayar ({n})",
+    "more_changed": "{n} değişti"
   },
   "picker": {
     "all": "Tümü",
@@ -4451,7 +4452,7 @@
     "sub": "Modül grubu",
     "what": "Bileşen, birlikte çalışan birkaç modülü tek bir kutuda toplar. Kutunun girişleri ve çıkışları içerideki kablolardan kendiliğinden çıkar; içini istediğin an açıp düzenleyebilirsin. Kaydettiğin bileşeni başka projelerde de kullanırsın.",
     "how": [
-      "Menü › “Bileşen yap”ı seç ya da bir modülün panelindeki “Bileşen yap” düğmesine bas (o modül ve onu besleyen zincir seçili gelir).",
+      "Bir modülün panelindeki “Bileşen yap” düğmesine bas (o modül ve onu besleyen zincir seçili gelir).",
       "Gruba girecek modüllere dokunarak seçimi düzelt, çubuktaki “Bileşen yap”a bas.",
       "Kutuya dokunup panelden “Ayar seç” listesinden ayar seç: seçtiklerin bileşen panelinde birlikte görünür.",
       "Kablo bağlamak için kutunun sol ve sağındaki uçları kullan; içini görmek için kutunun köşesindeki düğmeye bas.",
@@ -4500,5 +4501,17 @@
     "disconnect": "Bağlantıyı kes",
     "cam_fail": "Kamera açılamadı. Tarayıcının kamera iznini kontrol et.",
     "unsupported": "Bu tarayıcı doğrudan cihaz bağlantısını (WebRTC) desteklemiyor."
+  },
+  "starter": {
+    "title": "Ne yapmak istiyorsun?",
+    "sub": "Bir başlangıç seç, sonra istediğin gibi değiştir. Ya da boş başla: + Modül ile ilk modülünü ekle.",
+    "c_text": "Hareketli yazı",
+    "c_particles": "Parçacık",
+    "c_effect": "Görüntü efekti",
+    "c_beat": "Ritimle VJ",
+    "c_mapping": "3B mapping",
+    "c_abstract": "Soyut desen",
+    "all": "Bütün örnekler",
+    "blank": "Boş başla"
   }
 }

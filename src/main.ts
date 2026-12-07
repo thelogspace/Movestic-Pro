@@ -40,6 +40,7 @@ import { initTopbar, updPlay, updUndo } from './editor/topbar';
 import { initExport } from './export/export-dialog';
 import { initGallery } from './templates/gallery';
 import { initLearn } from './learn/learn';
+import { initStarter, showStarter, syncStarter } from './learn/starter';
 import { initAbout } from './about/about';
 import { stepOnce } from './export/frames';
 import { initCues } from './live/cues';
@@ -57,7 +58,11 @@ function wireBus(): void {
   ui.renderPanel = renderPanel;
   ui.select = select;
   ui.toast = toast;
-  ui.mount = mount;
+  ui.mount = (id) => {
+    mount(id);
+    syncStarter();
+  };
+  ui.onBlank = showStarter;
   ui.unmount = unmount;
   ui.remountAll = remountAll;
   ui.refreshPorts = refreshPorts;
@@ -107,6 +112,7 @@ function start(): void {
   initExport();
   initGallery();
   initLearn();
+  initStarter();
   initAbout();
   initCues();
   initTimeline();

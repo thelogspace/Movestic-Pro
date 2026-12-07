@@ -788,5 +788,7 @@ export function loadTemplate(i: number): void {
   loadProject({ ...g, name: tp.key === 'empty' ? '' : t(`tpl.${tp.key}.name`) });
   // anahtar kareli örnekte zaman çizelgesi açılır (izler görünsün)
   if (g.anim && Object.keys(g.anim.tracks).length) toggleTimeline(true);
-  ui.toast(t('toast.loaded', { name: t(`tpl.${tp.key}.name`) }), t('common.undo'), undo);
+  // boş projede bildirim yerine başlangıç kartı çıkar (geri al üst çubukta)
+  if (tp.key === 'empty') ui.onBlank();
+  else ui.toast(t('toast.loaded', { name: t(`tpl.${tp.key}.name`) }), t('common.undo'), undo);
 }

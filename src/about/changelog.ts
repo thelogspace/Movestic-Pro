@@ -2,7 +2,7 @@
 // package.json'daki sürüm aynı olmalıdır (testle denetlenir). Bütün geçmiş uygulamada gösterilir:
 // Menü › Hakkında › Sürüm notları.
 
-export const APP_VERSION = '2.21.0';
+export const APP_VERSION = '2.22.0';
 
 export interface ChangelogEntry {
   version: string;
@@ -13,6 +13,20 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '2.22.0',
+    date: '2026-12-07',
+    tr: [
+      'Sade menü: üç çizgili menü üç başlıkta toplandı (Proje, Canlı, Yardım). Ekranda kendi düğmesi olan “Görüntü kaydet” (önizlemedeki fotoğraf makinesi) ve “Bileşen yap” (modül paneli) menüden çıktı.',
+      'Sade panel: modül panelinde önce temel ayarlar görünür (gruplu modülde ilk üç grup, grupsuz modülde ilk altı ayar). Kalanlar “Daha fazla ayar” altında; başlık oradaki değiştirilmiş ayarları sayar, açık / kapalı durumu modül türüne göre hatırlanır. Eğitim oradaki bir ayarı gösterirken bölüm kendiliğinden açılır.',
+      'Boş proje kartı: “Yeni boş proje” artık “Ne yapmak istiyorsun?” sorusuyla açılır: altı başlangıç (hareketli yazı, parçacık, görüntü efekti, ritimle VJ, 3B mapping, soyut desen), bütün örnekler ya da boş başla. Modül eklenince kart kendiliğinden kalkar.',
+    ],
+    en: [
+      'Simpler menu: the three-line menu is grouped under three headings (Project, Live, Help). “Save image” (the camera on the preview) and “Make component” (module panel) have their own buttons, so they left the menu.',
+      'Simpler panel: a module’s panel shows the basic settings first (the first three groups in grouped modules, the first six settings otherwise). The rest sit under “More settings”; its header counts the changed settings inside, and its open / closed state is remembered per module type. When a tutorial points at a setting there, the section opens by itself.',
+      'Blank project card: “New blank project” now opens with “What do you want to make?”: six starting points (moving text, particles, image effect, beat VJ, 3D mapping, abstract pattern), all examples, or start empty. The card goes away once a module is added.',
+    ],
+  },
   {
     version: '2.21.0',
     date: '2026-12-07',

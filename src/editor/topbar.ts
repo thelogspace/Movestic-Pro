@@ -10,7 +10,7 @@ import { KEYS, LS } from '../core/storage';
 import { canRedo, canUndo, redo, undo } from '../graph/history';
 import { serialize } from '../graph/project';
 import { TEMPLATES, loadProject, loadTemplate } from '../templates/templates';
-import { requestShot, toggleFullscreen } from '../viewer/viewer';
+import { toggleFullscreen } from '../viewer/viewer';
 import { saveFile } from '../viewer/save-file';
 import { IC } from './icons';
 import { closePop, openPop, popOpen } from './popover';
@@ -28,9 +28,9 @@ import { galleryOpen } from '../templates/gallery';
 import { learnOpen, openLearn } from '../learn/learn';
 import { openAbout } from '../about/about';
 import { startTutorial } from '../learn/tutor';
-import { endPick, picking, startPick } from './comp-pick';
+import { endPick, picking } from './comp-pick';
 import { openGuest, rtcOpen } from '../net/rtc-ui';
-import { compById, compOf, upstream } from '../graph/comps';
+import { hideStarter, starterOpen } from '../learn/starter';
 
 export function updUndo(): void {
   $<HTMLButtonElement>('#bUndo').disabled = !canUndo();
@@ -108,19 +108,13 @@ export function initTopbar(): void {
   $('#bMenu').onclick = (e) => {
     if (popOpen()) return closePop();
     const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
-    // sade menü: final dışa aktar (üst çubuk), ekrana gönder (önizleme / Çıkış modülü) ve zaman çizelgesi
-    // (alt çubuk) kendi düğmelerinden açılır, burada tekrar edilmez
+    // sade menü üç başlıkta: Proje, Canlı, Yardım. Ekranda kendi düğmesi olanlar burada tekrar edilmez: final
+    // dışa aktar (üst çubuk), ekrana gönder ve görüntü kaydet (önizleme), zaman çizelgesi (alt çubuk), bileşen
+    // yap (modül paneli)
     openPop(r.right - 260, r.bottom + 6, '', [
-      { label: t('menu.cues'), sub: t('menu.cues_sub'), act: () => toggleCues() },
-      {
-        label: t('menu.comp'),
-        sub: t('menu.comp_sub'),
-        act: () => startPick(S.sel && !compById(S.sel) && !compOf(S.sel) ? upstream(S.sel) : []),
-      },
-      { label: t('menu.share'), sub: t('menu.share_sub'), act: () => void shareLink() },
-      { label: t('menu.send'), sub: t('menu.send_sub'), act: () => openGuest() },
-      { label: t('menu.settings'), sub: t('menu.settings_sub'), act: openProjectSettings },
+      { sep: t('menu.g_project') },
       { label: t('menu.new'), sub: t('menu.new_sub'), act: () => loadTemplate(TEMPLATES.length - 1) },
+      { label: t('menu.open'), sub: t('menu.open_sub'), act: () => $('#fImport').click() },
       {
         label: t('menu.download'),
         sub: t('menu.download_sub'),
@@ -130,10 +124,14 @@ export function initTopbar(): void {
             new Blob([JSON.stringify(serialize(), null, 1)], { type: 'application/json' }),
           ),
       },
-      { label: t('menu.open'), sub: t('menu.open_sub'), act: () => $('#fImport').click() },
-      { label: t('menu.png'), sub: t('menu.png_sub'), act: requestShot },
+      { label: t('menu.share'), sub: t('menu.share_sub'), act: () => void shareLink() },
+      { label: t('menu.settings'), sub: t('menu.settings_sub'), act: openProjectSettings },
+      { sep: t('menu.g_live') },
+      { label: t('menu.cues'), sub: t('menu.cues_sub'), act: () => toggleCues() },
+      { label: t('menu.send'), sub: t('menu.send_sub'), act: () => openGuest() },
       // dar ekranda üst çubuktaki başa sar düğmesi gizlenir; menüden ulaşılır
       ...(innerWidth <= 400 ? [{ label: t('html.restart'), act: restartTime }] : []),
+      { sep: t('menu.g_help') },
       { label: t('menu.tips'), act: () => ($('#tips').hidden = false) },
       { label: t('menu.about'), sub: t('menu.about_sub'), act: () => openAbout() },
     ]);
@@ -184,6 +182,7 @@ export function initTopbar(): void {
       else if (popOpen()) closePop();
       else if (tapConnecting()) endTap();
       else if (picking()) endPick();
+      else if (starterOpen()) hideStarter();
       else if (document.body.classList.contains('fs')) toggleFullscreen();
       return;
     }

@@ -20,4 +20,6 @@ export const ui = {
   fit: (): void => {},
   /** bir Çıkış'ın ekrana gönderme menüsü (çoklu projektör) */
   outMenu: (_id: string): void => {},
+  /** yeni boş proje açıldı (başlangıç kartı) */
+  onBlank: (): void => {},
 };

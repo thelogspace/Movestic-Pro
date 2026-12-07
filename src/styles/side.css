@@ -610,6 +610,46 @@ details.pg > summary small {
   letter-spacing: 0;
   margin-left: auto;
 }
+/* sade panel: ileri ayarlar tek bir açılır bölümde */
+details.pmore {
+  margin-top: 14px;
+}
+details.pmore > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--mut);
+}
+details.pmore > summary::-webkit-details-marker {
+  display: none;
+}
+details.pmore > summary::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform 0.15s;
+}
+details.pmore[open] > summary::after {
+  transform: translateY(2px) rotate(-135deg);
+}
+details.pmore > summary:hover {
+  color: var(--ink);
+  border-color: var(--mut);
+}
+details.pmore[open] > summary {
+  margin-bottom: 4px;
+}
 .ptools {
   display: flex;
   gap: 6px;

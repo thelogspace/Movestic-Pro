@@ -299,6 +299,9 @@ function target(s: Step | undefined): Element | null {
   try {
     const el = typeof s.at === 'string' ? document.querySelector(s.at) : s.at();
     if (!el) return null;
+    // panelin "Daha fazla ayar" bölümü yalnız sadelik içindir: eğitim oradaki bir ayarı gösterirken açılır
+    const more = el.closest<HTMLDetailsElement>('details.pmore');
+    if (more && !more.open) more.open = true;
     const d = el.closest('details');
     if (d && !d.open && el.tagName !== 'DETAILS') return visible(d.querySelector('summary'));
     return visible(el);

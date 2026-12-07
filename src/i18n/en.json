@@ -45,8 +45,6 @@
     "download_sub": ".json file",
     "open": "Open project",
     "open_sub": "choose a .json file",
-    "png": "Save image",
-    "png_sub": "PNG of the preview",
     "tips": "Quick start tips",
     "cues": "Scene memory",
     "cues_sub": "8 slots, recall with a smooth morph",
@@ -54,10 +52,11 @@
     "share_sub": "the project lives in the address; no server",
     "about": "About",
     "about_sub": "release notes, privacy, KVKK, terms",
-    "comp": "Make component",
-    "comp_sub": "Pack modules into one box",
     "send": "Send video",
-    "send_sub": "Use this device as a camera for another ilmek"
+    "send_sub": "Use this device as a camera for another ilmek",
+    "g_project": "Project",
+    "g_live": "Live",
+    "g_help": "Help"
   },
   "tpl": {
     "title": "Ready-made scenes",
@@ -624,7 +623,9 @@
     "settings": "Settings",
     "type_value": "Type a value",
     "unlink": "Remove connection",
-    "view": "Show in preview"
+    "view": "Show in preview",
+    "more": "More settings ({n})",
+    "more_changed": "{n} changed"
   },
   "picker": {
     "all": "All",
@@ -4450,7 +4451,7 @@
     "sub": "Module group",
     "what": "A component packs several modules that work together into one box. Its inputs and outputs come from the wires automatically, and you can open it to edit at any time. Save it to reuse in other projects.",
     "how": [
-      "Choose Menu › “Make component”, or press “Make component” in a module's panel (that module and the chain feeding it come pre-picked).",
+      "Press “Make component” in a module's panel (that module and the chain feeding it come pre-picked).",
       "Tap modules to fix the selection, then press “Make component” in the bar.",
       "Tap the box and pick settings from “Pick settings” in the panel: the ones you pick show together in the component panel.",
       "Use the ports on the left and right of the box to wire it; press the corner button to see inside.",
@@ -4499,5 +4500,17 @@
     "disconnect": "Disconnect",
     "cam_fail": "Could not open the camera. Check the browser's camera permission.",
     "unsupported": "This browser does not support direct device connections (WebRTC)."
+  },
+  "starter": {
+    "title": "What do you want to make?",
+    "sub": "Pick a starting point, then change it as you like. Or start empty: add your first module with + Module.",
+    "c_text": "Moving text",
+    "c_particles": "Particles",
+    "c_effect": "Image effect",
+    "c_beat": "Beat VJ",
+    "c_mapping": "3D mapping",
+    "c_abstract": "Abstract pattern",
+    "all": "All examples",
+    "blank": "Start empty"
   }
 }

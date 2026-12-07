@@ -1080,3 +1080,114 @@ body.fs #tut {
     padding: 4px 12px 14px;
   }
 }
+
+/* Boş proje kartı: "Ne yapmak istiyorsun?" */
+#starter {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 9;
+  width: min(560px, calc(100% - 24px));
+  max-height: calc(100% - 24px);
+  overflow: auto;
+  background: var(--bg2);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 18px;
+  box-shadow: 0 16px 40px #000b;
+}
+#starter[hidden] {
+  display: none;
+}
+#starter .t {
+  display: block;
+  font-size: 19px;
+  padding-right: 36px;
+}
+#starter p {
+  margin: 6px 0 14px;
+  color: var(--mut);
+  font-size: 14px;
+}
+#starter .stx {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+}
+.stgrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.stgrid button {
+  position: relative;
+  aspect-ratio: 16/10;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  cursor: pointer;
+  background: #000;
+  color: var(--ink);
+  font: inherit;
+}
+.stgrid .gimg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  transition: transform 0.25s;
+}
+.stgrid button:hover .gimg,
+.stgrid button:focus-visible .gimg {
+  transform: scale(1.06);
+}
+.stgrid b {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 16px 8px 7px;
+  font-size: 14px;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: linear-gradient(#0000, #000c);
+}
+.stb {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+}
+.stb button {
+  flex: 1;
+  min-height: 44px;
+  border-radius: 10px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.stb button:not(.pri) {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+}
+@media (max-width: 520px) {
+  /* telefonda üstte durur; küçük önizlemenin (z 15) ve alt düğmelerin üstünü örter */
+  #starter {
+    top: 8px;
+    transform: translateX(-50%);
+    z-index: 16;
+    /* alttaki + Modül düğmesi açıkta kalsın */
+    max-height: calc(100% - 88px - max(env(safe-area-inset-bottom), var(--vb, 0px)));
+    padding: 14px;
+  }
+  .stgrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .stgrid button {
+    aspect-ratio: 16/8;
+  }
+}

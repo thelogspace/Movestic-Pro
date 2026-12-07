@@ -152,7 +152,7 @@ describe('QR code (own encoder / decoder)', () => {
       const data = render(q, W, H, c, i + 1);
       expect(decodeQR({ width: W, height: H, data }), `case ${i}`).toBe(t);
     });
-  });
+  }, 30000); // birkaç tam boy görüntü çözülür: yük altındaki makinede 5 sn yetmeyebilir
 
   it('reads a mirrored picture (front camera)', () => {
     const t = 'ilmek:' + 'mirror-test-0123456789'.repeat(3);

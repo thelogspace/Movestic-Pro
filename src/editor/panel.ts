@@ -182,24 +182,66 @@ function rowHTML(n: GraphNode, p: ParamDef): string {
   return '';
 }
 
+/**
+ * Sade panel: gruplu modülde ilk BASIC_GROUPS grup, grupsuz modülde ilk BASIC_PARAMS ayar görünür; kalanlar
+ * "Daha fazla ayar" altında durur (açık / kapalı durumu modül türüne göre oturum boyunca hatırlanır). Başlık,
+ * oradaki değiştirilmiş (varsayılandan farklı, bağlı ya da anahtar kareli) ayarları sayar; eğitim gizli bir
+ * ayarı gösterirken bölüm kendiliğinden açılır (tutor).
+ */
+const BASIC_GROUPS = 3;
+const BASIC_PARAMS = 6;
+const MORE = '__more';
+
+/** Ayar varsayılanından farklı mı (ya da bağlı / anahtar kareli). */
+function changed(n: GraphNode, p: ParamDef): boolean {
+  if (p.t === 'grp' || p.t === 'act' || p.t === 'file') return false;
+  if (p.t === 'num') {
+    if (IDX.paramWire.has(n.id + '|' + p.k) || keyState(n, p.k)) return true;
+    return Math.abs(Number(n.p[p.k]) - Number(p.v)) > 1e-9;
+  }
+  return String(n.p[p.k]) !== String(p.v);
+}
+
 function paramsHTML(n: GraphNode): string {
   const d = defOf(n.type);
-  let h = '';
+  const grouped = d.ps.some((p) => p.t === 'grp');
+  const basic: string[] = [];
+  const extra: string[] = [];
+  let buf = basic;
   let open = false;
+  let gi = -1;
+  let shown = 0;
+  let nExtra = 0;
+  let nChanged = 0;
+  const close = () => {
+    if (open) buf.push('</details>');
+    open = false;
+  };
   for (const p of d.ps) {
     if (p.t === 'grp') {
-      if (open) h += '</details>';
-      const ck = n.type + '|' + p.k;
-      const closed = CLOSED.get(ck) ?? !!p.closed;
-      h += `<details class="pg" data-g="${p.k}"${closed ? '' : ' open'}><summary>${esc(groupName(p.k))}</summary>`;
+      close();
+      if (++gi >= BASIC_GROUPS) buf = extra;
+      const closed = CLOSED.get(n.type + '|' + p.k) ?? !!p.closed;
+      buf.push(`<details class="pg" data-g="${p.k}"${closed ? '' : ' open'}><summary>${esc(groupName(p.k))}</summary>`);
       open = true;
       continue;
     }
     if (p.when && !p.when(n.p)) continue;
-    h += rowHTML(n, p);
+    const row = rowHTML(n, p);
+    if (!row) continue;
+    if (!grouped && shown++ >= BASIC_PARAMS) buf = extra;
+    buf.push(row);
+    if (buf === extra) {
+      nExtra++;
+      if (changed(n, p)) nChanged++;
+    }
   }
-  if (open) h += '</details>';
-  return h;
+  close();
+  // tek bir ayarı gizlemeye değmez
+  if (nExtra < 2) return basic.join('') + extra.join('');
+  const isOpen = CLOSED.get(n.type + '|' + MORE) === false;
+  const label = t('panel.more', { n: nExtra }) + (nChanged ? ` · ${t('panel.more_changed', { n: nChanged })}` : '');
+  return `${basic.join('')}<details class="pmore" data-g="${MORE}"${isOpen ? ' open' : ''}><summary>${esc(label)}</summary>${extra.join('')}</details>`;
 }
 
 function projectHTML(): string {
