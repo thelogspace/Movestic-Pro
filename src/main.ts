@@ -50,6 +50,7 @@ import { initCues } from './live/cues';
 import { initTimeline } from './live/timeline';
 import { loadFromLink } from './live/share-link';
 import { rtcFromLink } from './net/rtc-ui';
+import { bridgeFromLink } from './live/bridge';
 import { decodeQR } from './net/qr-decode';
 import { createFrom } from './editor/actions';
 import { TEMPLATES, loadProject, loadTemplate } from './templates/templates';
@@ -155,13 +156,14 @@ function start(): void {
   commit();
   // paylaşılan bağlantı (#p=…): proje yüklenir, önceki proje geri al ile döner
   // cihaz eşleme bağlantısı (#rtc=…): bu cihaz görüntü gönderen taraf olur
-  const paired = rtcFromLink();
+  // köprü eşleme dönüşü (#kopru=…): ağdaki köprünün adresi bu cihazda saklanır
+  const paired = rtcFromLink() || bridgeFromLink();
   void loadFromLink().then((ok) => {
     if (ok) requestAnimationFrame(fit);
     else if (!paired && !LS.get(KEYS.tips)) $('#tips').hidden = false;
   });
   addEventListener('hashchange', () => {
-    if (rtcFromLink()) return;
+    if (rtcFromLink() || bridgeFromLink()) return;
     void loadFromLink().then((ok) => ok && requestAnimationFrame(fit));
   });
 

@@ -1191,3 +1191,33 @@ body.fs #tut {
     aspect-ratio: 16/8;
   }
 }
+
+/* Köprü eşleme (telefon → bilgisayardaki köprü) */
+.chip.pri {
+  background: var(--acc);
+  color: #1a0f0b;
+  border-color: var(--acc);
+}
+.kpurl {
+  text-align: center;
+  margin: 8px 0 0;
+}
+.kpurl code,
+.kpnote code {
+  font-size: 13px;
+  word-break: break-all;
+}
+.kpst {
+  margin: 10px 0;
+  padding-left: 22px;
+  line-height: 1.5;
+}
+.kpst li + li {
+  margin-top: 4px;
+}
+.kpnote {
+  color: var(--mut);
+  font-size: 13px;
+  line-height: 1.45;
+  margin: 8px 0 0;
+}

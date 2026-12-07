@@ -2,15 +2,8 @@ import type { NodeDef, Params, Runtime } from '../../core/types';
 import { S as STATE } from '../../core/state';
 import { ui } from '../../core/bus';
 import { t } from '../../core/i18n';
-import {
-  bridgeEnsure,
-  bridgeHelp,
-  bridgeListen,
-  bridgeOk,
-  bridgeSend,
-  bridgeSubscribe,
-  parseHost,
-} from '../../live/bridge';
+import { bridgeHelp } from '../../live/bridge-ui';
+import { bridgeEnsure, bridgeListen, bridgeOk, bridgeSend, bridgeSubscribe, parseHost } from '../../live/bridge';
 import { decodeOsc, encodeOsc, oscMatch } from '../../live/osc';
 import { A, B, N, S, XL } from '../../graph/params';
 import { P, sel } from '../../graph/evaluate';

@@ -587,10 +587,14 @@
     "bridge_on": "Köprü bağlı: OSC / Art-Net hazır",
     "bridge_off": "Köprü bağlantısı koptu, yeniden deneniyor…",
     "bridge_help": "ilmek-kopru.mjs indirildi. Node.js 18+ kurulu bilgisayarda bir terminalde çalıştır: node ilmek-kopru.mjs — ilmek birkaç saniyede kendiliğinden bağlanır. Tarayıcı \"bu cihazdaki uygulamalara erişim\" izni sorarsa İzin ver.",
-    "bridge_mobile": "Köprü yalnız bilgisayarda çalışır: telefondaki tarayıcı ağa UDP yollayamaz. OSC / Art-Net için ilmek'i köprünün çalıştığı bilgisayarda aç.",
+    "bridge_mobile": "Telefondan ağa çıkmak için: bilgisayarda köprüyü node ilmek-kopru.mjs --lan ile çalıştır, bilgisayardaki ilmek'te OSC ya da Art-Net modülünün Köprü düğmesine bas ve çıkan QR'ı bu telefonla okut. İkisi aynı Wi-Fi'de olmalı.",
     "osc_learned": "Adres öğrenildi: {a}",
     "bridge_blocked": "Tarayıcı bu sitenin bilgisayardaki uygulamalara (köprüye) erişimini engelliyor. Adres çubuğundaki site ayarlarından \"Yerel ağ erişimi\" / \"Bu cihazdaki uygulamalar\" iznini aç, sayfayı yenile.",
-    "tidied": "Modüller düzenlendi"
+    "tidied": "Modüller düzenlendi",
+    "bridge_lan_hint": "Köprü bağlı. Telefon ve tabletler de bağlansın istersen köprüyü node ilmek-kopru.mjs --lan ile yeniden başlat; bu düğme o zaman eşleme QR'ını gösterir.",
+    "bridge_paired": "Köprü eşlendi: {h}. OSC ve Art-Net bu bilgisayar üzerinden ağa çıkar.",
+    "bridge_cert": "Ağdaki köprüye bağlanılamıyor. Köprü --lan ile çalışıyor mu, iki cihaz aynı Wi-Fi'de mi? Sertifikayı bu cihazda onaylamak için sayfayı aç.",
+    "bridge_forgot": "Ağdaki köprü unutuldu."
   },
   "connect": {
     "expects": "Bu giriş {type} bekliyor",
@@ -2788,7 +2792,7 @@
     "spectrum": "Spektrum yalnızca girişine bağlı Ses modülünü dinler; bağlı değilse boş kalır. Bir Ses modülü ekleyip çıkışını Spektrum'un girişine bağla.",
     "band": "Girişine bir Ses modülü bağla (bağlı değilse 0 verir); çıkışını canlandırmak istediğin ayara bağla.",
     "gamepad": "Kumandayı bağla ve bir tuşuna bas: tarayıcı kumandayı ancak bir tuşa basılınca tanır.",
-    "bridge": "Ağa çıkmak için köprü gerekir: \"Köprü\" düğmesiyle indir, bilgisayarda node ilmek-kopru.mjs ile çalıştır.",
+    "bridge": "Ağa çıkmak için köprü gerekir: \"Köprü\" düğmesiyle indir, bilgisayarda node ilmek-kopru.mjs ile çalıştır. Telefondan kullanmak için --lan ekle ve Köprü düğmesindeki QR'ı okut.",
     "remote": "“Telefonla eşle”ye bas: çıkan kodu telefonun kamerasıyla okut. İki cihaz aynı Wi-Fi'de olmalı."
   },
   "out": {
@@ -3336,7 +3340,7 @@
         "desc": "Kumanda uygulamasından OSC al, başka programlara OSC gönder, görüntüyü Art-Net ile LED şeride yolla",
         "steps": [
           "Renkli bir akış hazır. Ağdaki programlarla konuşacağız: + düğmesiyle <b>OSC</b> ekle (Sayı kategorisi).",
-          "Tarayıcılar ağa doğrudan UDP yollayamaz; aynı bilgisayarda küçük bir <b>köprü</b> çalışır. <b>Köprüyü indir</b>'e bas, terminalde <b>node ilmek-kopru.mjs</b> yaz (Node.js 18+). ilmek kendiliğinden bağlanır, düğme <b>Köprü bağlı ✓</b> olur. Köprü yalnız bilgisayarda çalışır.",
+          "Tarayıcılar ağa doğrudan UDP yollayamaz; aynı bilgisayarda küçük bir <b>köprü</b> çalışır. <b>Köprüyü indir</b>'e bas, terminalde <b>node ilmek-kopru.mjs</b> yaz (Node.js 18+). ilmek kendiliğinden bağlanır, düğme <b>Köprü bağlı ✓</b> olur. Köprü bilgisayarda çalışır; telefondan da kullanmak için <b>node ilmek-kopru.mjs --lan</b> ile başlat ve Köprü düğmesindeki QR'ı telefonla okut.",
           "<b>Dinlenen kapı</b>: gönderen program (ör. telefondaki TouchOSC) bu kapıya yollamalı. 9000 yap.",
           "<b>Adresi öğren</b>'e basıp gönderen programda bir fader'ı oynatırsan gelen ilk adres yazılır. Sonda * olursa o önekle başlayan bütün adresler kabul edilir.",
           "OSC'nin çıkışını Renk Haritası'nın <b>Kaydır</b> ayarına bağla: fader'ı oynatınca renkler döner.",
@@ -4580,5 +4584,20 @@
   },
   "empty": {
     "how": "Nasıl yapılır?"
+  },
+  "kopru": {
+    "pair_title": "Telefonu köprüye bağla",
+    "pair_s1": "Telefonun kamerasıyla QR'ı okut (telefon aynı Wi-Fi'de olmalı).",
+    "pair_s2": "Tarayıcı sertifika uyarısı verirse “Gelişmiş › Devam et” de: sertifikayı köprü bu bilgisayarda üretti.",
+    "pair_s3": "“ilmek'e dön”e dokun. Telefondaki OSC ve Art-Net modülleri bu bilgisayar üzerinden ağa çıkar.",
+    "pair_other": "Telefon bu adresi açamazsa bilgisayarın diğer adreslerini dene:",
+    "pair_note": "Kod bu köprüye bağlanma anahtarını içerir; yalnız kendi cihazlarınla paylaş. Köprü klasöründeki ilmek-kopru-lan.json silinirse yeni anahtar üretilir.",
+    "remote_title": "Ağdaki köprü",
+    "remote_on": "Bağlı: {h}",
+    "remote_off": "Bağlanamıyor: {h}",
+    "remote_s1": "Bilgisayarda köprü node ilmek-kopru.mjs --lan ile çalışıyor olmalı; iki cihaz aynı Wi-Fi'de.",
+    "remote_s2": "Sertifika bu cihazda onaylanmadıysa ya da köprü yeni sertifika ürettiyse sayfayı aç ve “Devam et” de.",
+    "open_cert": "Sertifikayı onayla",
+    "forget": "Bu köprüyü unut"
   }
 }

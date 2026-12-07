@@ -587,10 +587,14 @@
     "bridge_on": "Bridge connected: OSC / Art-Net ready",
     "bridge_off": "Bridge connection lost, retrying…",
     "bridge_help": "ilmek-kopru.mjs downloaded. On a computer with Node.js 18+, run it in a terminal: node ilmek-kopru.mjs — ilmek connects by itself within a few seconds. If the browser asks for access to \"apps on this device\", allow it.",
-    "bridge_mobile": "The bridge runs only on a computer: a phone browser cannot send UDP to the network. For OSC / Art-Net, open ilmek on the computer running the bridge.",
+    "bridge_mobile": "To reach the network from a phone: run the bridge on a computer with node ilmek-kopru.mjs --lan, press the Bridge button of an OSC or Art-Net module in ilmek on that computer and scan the QR with this phone. Both must be on the same Wi-Fi.",
     "osc_learned": "Address learned: {a}",
     "bridge_blocked": "The browser blocks this site from reaching apps on this computer (the bridge). Turn on \"Local network access\" / \"Apps on this device\" in the site settings in the address bar, then reload.",
-    "tidied": "Modules tidied"
+    "tidied": "Modules tidied",
+    "bridge_lan_hint": "Bridge connected. To let phones and tablets connect too, restart the bridge with node ilmek-kopru.mjs --lan; this button then shows the pairing QR.",
+    "bridge_paired": "Bridge paired: {h}. OSC and Art-Net reach the network through that computer.",
+    "bridge_cert": "Can't reach the bridge on the network. Is it running with --lan, and are both devices on the same Wi-Fi? Open the page to accept the certificate on this device.",
+    "bridge_forgot": "Network bridge forgotten."
   },
   "connect": {
     "expects": "This input expects {type}",
@@ -2788,7 +2792,7 @@
     "spectrum": "Spectrum listens only to the Audio module connected to its input; without one it stays empty. Add an Audio module and connect its output to Spectrum's input.",
     "band": "Connect an Audio module to its input (without one it outputs 0); connect its output to the setting you want to animate.",
     "gamepad": "Connect the gamepad and press any button: browsers only detect a gamepad after a button press.",
-    "bridge": "Reaching the network needs the bridge: download it with the \"Bridge\" button and run node ilmek-kopru.mjs on the computer.",
+    "bridge": "Reaching the network needs the bridge: download it with the \"Bridge\" button and run node ilmek-kopru.mjs on a computer. To use it from a phone add --lan and scan the QR behind the Bridge button.",
     "remote": "Press “Pair a phone” and scan the code with the phone's camera. Both devices must be on the same Wi-Fi."
   },
   "out": {
@@ -3336,7 +3340,7 @@
         "desc": "Receive OSC from a controller app, send OSC to other programs, send the image to an LED strip with Art-Net",
         "steps": [
           "A color flow is ready. We'll talk to programs on the network: add <b>OSC</b> with the + button (Number category).",
-          "Browsers can't send UDP to the network directly; a small <b>bridge</b> runs on the same computer. Press <b>Download bridge</b> and type <b>node ilmek-kopru.mjs</b> in a terminal (Node.js 18+). ilmek connects by itself and the button turns into <b>Bridge connected ✓</b>. The bridge runs only on a computer.",
+          "Browsers can't send UDP to the network directly; a small <b>bridge</b> runs on the same computer. Press <b>Download bridge</b> and type <b>node ilmek-kopru.mjs</b> in a terminal (Node.js 18+). ilmek connects by itself and the button turns into <b>Bridge connected ✓</b>. The bridge runs on a computer; to use it from a phone too, start it with <b>node ilmek-kopru.mjs --lan</b> and scan the QR behind the Bridge button with the phone.",
           "<b>Listen port</b>: the sending program (e.g. TouchOSC on your phone) should send to this port. Make it 9000.",
           "Press <b>Learn address</b> and move a fader in the sending program: the first incoming address is filled in. A trailing * accepts every address starting with that prefix.",
           "Connect the OSC output to the Color Map's <b>Offset</b>: moving the fader cycles the colors.",
@@ -4579,5 +4583,20 @@
   },
   "empty": {
     "how": "How do I do it?"
+  },
+  "kopru": {
+    "pair_title": "Connect a phone to the bridge",
+    "pair_s1": "Scan the QR with the phone's camera (the phone must be on the same Wi-Fi).",
+    "pair_s2": "If the browser warns about the certificate, choose “Advanced › Proceed”: the bridge made the certificate on this computer.",
+    "pair_s3": "Tap “Go back to ilmek”. OSC and Art-Net modules on the phone then reach the network through this computer.",
+    "pair_other": "If the phone can't open this address, try the computer's other addresses:",
+    "pair_note": "The code holds the key for this bridge; share it only with your own devices. Deleting ilmek-kopru-lan.json in the bridge folder makes a new key.",
+    "remote_title": "Network bridge",
+    "remote_on": "Connected: {h}",
+    "remote_off": "Can't connect: {h}",
+    "remote_s1": "The bridge must be running on the computer with node ilmek-kopru.mjs --lan; both devices on the same Wi-Fi.",
+    "remote_s2": "If the certificate isn't accepted on this device yet, or the bridge made a new one, open the page and choose “Proceed”.",
+    "open_cert": "Accept certificate",
+    "forget": "Forget this bridge"
   }
 }

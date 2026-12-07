@@ -9,16 +9,25 @@
  * Çalıştırma (Node.js 18 ya da üstü, başka bir şey kurmak gerekmez):
  *   node ilmek-kopru.mjs
  *   node ilmek-kopru.mjs --port 8090 --origin http://localhost:5180
+ *   node ilmek-kopru.mjs --lan          (telefon ve tabletler de aynı ağdan bağlanır)
  *
- * Güvenlik: yalnız bu bilgisayardan (127.0.0.1) bağlanılır ve yalnız ilmek'in adreslerinden gelen sayfalar
- * kabul edilir; başka bir web sitesi köprüyü kullanamaz. Bağımlılık yok: Node'un kendi http, crypto ve dgram
- * modülleri. ilmek projesinin parçasıdır.
+ * Güvenlik: normalde yalnız bu bilgisayardan (127.0.0.1) bağlanılır ve yalnız ilmek'in adreslerinden gelen
+ * sayfalar kabul edilir; başka bir web sitesi köprüyü kullanamaz. --lan ile ayrıca yerel ağda şifreli
+ * (wss, TLS) bir kapı açılır: oraya yalnız eşleme anahtarını bilen ilmek sayfaları bağlanır. Sertifika ilk
+ * çalıştırmada bu bilgisayarda üretilir (kendinden imzalı, ECDSA P-256), anahtarla birlikte
+ * ilmek-kopru-lan.json dosyasında durur; silinirse yenisi üretilir ve cihazlar yeniden eşlenir.
+ * Bağımlılık yok: Node'un kendi http, https, crypto, os ve dgram modülleri. ilmek projesinin parçasıdır.
  */
 import http from 'node:http';
+import https from 'node:https';
 import crypto from 'node:crypto';
 import dgram from 'node:dgram';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import process from 'node:process';
 import { Buffer } from 'node:buffer';
+import { fileURLToPath } from 'node:url';
 
 const args = process.argv.slice(2);
 const opt = (k, d) => {
@@ -26,6 +35,10 @@ const opt = (k, d) => {
   return i >= 0 && args[i + 1] ? args[i + 1] : d;
 };
 const PORT = Number(opt('port', 8090));
+const LAN = args.includes('--lan');
+const LAN_PORT = Number(opt('lan-port', PORT + 1));
+/** Telefonun eşlemeden sonra döneceği ilmek adresi */
+const APP = opt('app', 'https://thelogspace.github.io/Movestic-Pro/');
 const ORIGINS = new Set([
   'https://thelogspace.github.io',
   'http://localhost:5180',
@@ -89,7 +102,7 @@ function onMessage(text) {
   }
 }
 
-function attach(sock) {
+function attach(sock, lan) {
   clients.add(sock);
   let buf = Buffer.alloc(0);
   let parts = [];
@@ -133,19 +146,17 @@ function attach(sock) {
   });
   sock.on('close', () => clients.delete(sock));
   sock.on('error', () => clients.delete(sock));
-  sendText(sock, JSON.stringify({ hello: 'ilmek-kopru', v: 1 }));
+  // yerel bağlantıya telefon eşleme adresleri de söylenir (QR için); yerel ağdakine söylenmez
+  sendText(sock, JSON.stringify({ hello: 'ilmek-kopru', v: 2, lan: lan ? [] : lanLinks() }));
 }
 
-const server = http.createServer((req, res) => {
-  res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8' });
-  res.end("ilmek köprüsü çalışıyor. ilmek'i açık tut; bu pencereyi kapatma.\n");
-});
-server.on('upgrade', (req, sock) => {
+/** WebSocket el sıkışması (RFC 6455). Kaynak ilmek'in adreslerinden biri olmalı; yerel ağ kapısında anahtar da. */
+function upgrade(req, sock, lan) {
   // Origin yoksa (tarayıcı dışı) ya da 'null' ise (herhangi bir sitenin korumalı iframe'i) reddedilir
   const origin = String(req.headers.origin ?? '');
   const key = req.headers['sec-websocket-key'];
-  if (!ORIGINS.has(origin) || typeof key !== 'string') {
-    console.warn('reddedildi, kaynak:', origin);
+  if (!ORIGINS.has(origin) || typeof key !== 'string' || (lan && !tokenOk(req.url))) {
+    console.warn('reddedildi, kaynak:', origin, lan ? '(yerel ağ)' : '');
     sock.end('HTTP/1.1 403 Forbidden\r\n\r\n');
     return;
   }
@@ -158,10 +169,171 @@ server.on('upgrade', (req, sock) => {
       `Sec-WebSocket-Accept: ${accept}\r\n\r\n`,
   );
   sock.setNoDelay(true);
-  attach(sock);
-  console.log('ilmek bağlandı:', origin);
+  attach(sock, lan);
+  console.log(lan ? 'cihaz bağlandı (yerel ağ):' : 'ilmek bağlandı:', origin, lan ? sock.remoteAddress : '');
+}
+
+const server = http.createServer((req, res) => {
+  res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8' });
+  res.end("ilmek köprüsü çalışıyor. ilmek'i açık tut; bu pencereyi kapatma.\n");
 });
+server.on('upgrade', (req, sock) => upgrade(req, sock, false));
 server.listen(PORT, '127.0.0.1', () => {
   console.log(`ilmek köprüsü hazır: ws://127.0.0.1:${PORT}`);
   console.log("ilmek'te OSC ya da Art-Net modülü kullanınca kendiliğinden bağlanır. Durdurmak için Ctrl+C.");
 });
+
+/* ---------- Yerel ağ kapısı (--lan): kendinden imzalı sertifika + eşleme anahtarı ---------- */
+
+/** Bu bilgisayarın yerel ağ IPv4 adresleri (sanal / bağlantı-yerel olanlar sona). */
+function lanIPs() {
+  const out = [];
+  for (const list of Object.values(os.networkInterfaces()))
+    for (const a of list ?? []) if (a.family === 'IPv4' && !a.internal) out.push(a.address);
+  const priv = (ip) => /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(ip);
+  return out.sort((a, b) => Number(priv(b)) - Number(priv(a)));
+}
+
+// DER (X.690) kodlayıcı: sertifika için gereken kadarı
+function der(tag, ...parts) {
+  const body = Buffer.concat(parts);
+  const n = body.length;
+  let len;
+  if (n < 128) len = Buffer.from([n]);
+  else {
+    const b = [];
+    for (let v = n; v > 0; v >>= 8) b.unshift(v & 0xff);
+    len = Buffer.from([0x80 | b.length, ...b]);
+  }
+  return Buffer.concat([Buffer.from([tag]), len, body]);
+}
+const seq = (...p) => der(0x30, ...p);
+function oid(s) {
+  const a = s.split('.').map(Number);
+  const out = [40 * a[0] + a[1]];
+  for (const v of a.slice(2)) {
+    const b = [v & 0x7f];
+    for (let x = v >>> 7; x > 0; x >>>= 7) b.unshift((x & 0x7f) | 0x80);
+    out.push(...b);
+  }
+  return der(0x06, Buffer.from(out));
+}
+function uint(buf) {
+  let b = buf;
+  while (b.length > 1 && b[0] === 0 && !(b[1] & 0x80)) b = b.subarray(1);
+  return der(0x02, b[0] & 0x80 ? Buffer.concat([Buffer.from([0]), b]) : b);
+}
+const time = (d) => {
+  const z = d.toISOString().replace(/[-:T]/g, '').slice(2, 14) + 'Z'; // YYMMDDhhmmssZ (2049'a kadar)
+  return der(0x17, Buffer.from(z));
+};
+const name = (cn) => seq(der(0x31, seq(oid('2.5.4.3'), der(0x0c, Buffer.from(cn)))));
+
+/** Kendinden imzalı sunucu sertifikası (ECDSA P-256 + SHA-256, 397 gün, adlar: localhost + yerel IP'ler). */
+export function makeCert(ips, days = 397) {
+  const { privateKey, publicKey } = crypto.generateKeyPairSync('ec', { namedCurve: 'P-256' });
+  const alg = seq(oid('1.2.840.10045.4.3.2'));
+  const now = Date.now();
+  const san = seq(
+    der(0x82, Buffer.from('localhost')),
+    ...ips.map((ip) => der(0x87, Buffer.from(ip.split('.').map(Number)))),
+  );
+  const exts = der(
+    0xa3,
+    seq(
+      seq(oid('2.5.29.17'), der(0x04, san)),
+      seq(oid('2.5.29.37'), der(0x04, seq(oid('1.3.6.1.5.5.7.3.1')))),
+      seq(oid('2.5.29.19'), der(0x04, seq())),
+    ),
+  );
+  const tbs = seq(
+    der(0xa0, uint(Buffer.from([2]))),
+    uint(crypto.randomBytes(16)),
+    alg,
+    name('ilmek-kopru'),
+    seq(time(new Date(now - 3600e3)), time(new Date(now + days * 864e5))),
+    name('ilmek-kopru'),
+    publicKey.export({ type: 'spki', format: 'der' }),
+    exts,
+  );
+  const sig = crypto.sign('sha256', tbs, privateKey);
+  const cert = seq(tbs, alg, der(0x03, Buffer.from([0]), sig));
+  const pem = `-----BEGIN CERTIFICATE-----\n${cert.toString('base64').replace(/.{64}/g, '$&\n').trim()}\n-----END CERTIFICATE-----\n`;
+  return { key: privateKey.export({ type: 'pkcs8', format: 'pem' }), cert: pem };
+}
+
+const STORE = path.join(path.dirname(fileURLToPath(import.meta.url)), 'ilmek-kopru-lan.json');
+let TOKEN = '';
+
+/** Sertifika ve anahtar: dosyada varsa, süresi dolmadıysa ve IP'ler değişmediyse aynısı; yoksa yenisi. */
+function lanIdentity(ips) {
+  try {
+    const j = JSON.parse(fs.readFileSync(STORE, 'utf8'));
+    const x = new crypto.X509Certificate(j.cert);
+    const left = new Date(x.validTo).getTime() - Date.now();
+    const names = String(x.subjectAltName ?? '');
+    if (left > 7 * 864e5 && ips.every((ip) => names.includes(`IP Address:${ip}`)) && /^[0-9a-f]{32}$/.test(j.token))
+      return j;
+  } catch {
+    /* yok ya da bozuk: yenisi üretilir */
+  }
+  let token = '';
+  try {
+    token = JSON.parse(fs.readFileSync(STORE, 'utf8')).token; // anahtar korunur: eşli cihazlar bağlı kalır
+  } catch {
+    /* ilk kez */
+  }
+  if (!/^[0-9a-f]{32}$/.test(token)) token = crypto.randomBytes(16).toString('hex');
+  const j = { ...makeCert(ips), token };
+  fs.writeFileSync(STORE, JSON.stringify(j, null, 2), { mode: 0o600 });
+  console.log('yeni sertifika üretildi:', STORE);
+  return j;
+}
+
+function tokenOk(url) {
+  const a = Buffer.from(new URL(String(url ?? '/'), 'https://x').searchParams.get('k') ?? '');
+  const b = Buffer.from(TOKEN);
+  return b.length > 0 && a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
+/** Yerel ağ adresleri (telefon bu sayfayı açar, sertifikayı onaylar, ilmek'e döner). */
+export const lanLinks = () => (LAN && TOKEN ? lanIPs().map((ip) => `https://${ip}:${LAN_PORT}/?k=${TOKEN}`) : []);
+
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+function pairPage(host) {
+  const back = `${APP.split('#')[0]}#kopru=${host}~${TOKEN}`;
+  return `<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ilmek köprüsü</title>
+<style>body{font:17px/1.5 system-ui,sans-serif;background:#16131b;color:#ece2cf;margin:0;display:grid;place-items:center;min-height:100vh}main{max-width:420px;padding:24px}a{display:block;text-align:center;background:#ff7a59;color:#1a0f0b;font-weight:700;padding:16px;border-radius:14px;text-decoration:none;margin:22px 0 12px}small{color:#a99f8f}</style>
+<main><h1>ilmek köprüsü hazır</h1><p>Bu cihaz köprüye bağlanabilir. ilmek'e dön; OSC ve Art-Net modülleri bu bilgisayar üzerinden ağa çıkar.</p>
+<a href="${esc(back)}">ilmek'e dön</a><small>The bridge is ready: go back to ilmek. ${esc(host)}</small></main></html>`;
+}
+
+if (LAN) {
+  const ips = lanIPs();
+  const id = lanIdentity(ips);
+  TOKEN = id.token;
+  const lan = https.createServer({ key: id.key, cert: id.cert }, (req, res) => {
+    if (!tokenOk(req.url)) {
+      res.writeHead(403, { 'content-type': 'text/plain; charset=utf-8' });
+      res.end("Eşleme anahtarı yok ya da yanlış. Bilgisayardaki ilmek'te Köprü › Telefonu bağla QR'ını okut.\n");
+      return;
+    }
+    res.writeHead(200, {
+      'content-type': 'text/html; charset=utf-8',
+      'cache-control': 'no-store',
+      'referrer-policy': 'no-referrer',
+    });
+    res.end(pairPage(String(req.headers.host ?? '')));
+  });
+  lan.on('upgrade', (req, sock) => upgrade(req, sock, true));
+  lan.on('tlsClientError', () => {
+    /* sertifika henüz onaylanmadı: tarayıcı bağlantıyı keser, olağan */
+  });
+  lan.listen(LAN_PORT, '0.0.0.0', () => {
+    console.log(`yerel ağ kapısı (wss) hazır: ${LAN_PORT}. Telefonda şu adreslerden birini aç`);
+    console.log("(ya da bilgisayardaki ilmek'te OSC / Art-Net modülü › Köprü › QR'ı okut):");
+    for (const u of lanLinks()) console.log('  ' + u);
+    console.log('Tarayıcı sertifika uyarısı verirse "Gelişmiş › Devam et" de: sertifika bu bilgisayarda üretildi.');
+  });
+}

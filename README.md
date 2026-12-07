@@ -70,6 +70,14 @@ node ilmek-kopru.mjs --port 8090 --origin http://192.168.1.20:5180
 
 ilmek, OSC ya da Art-Net modülü kullanılınca `ws://127.0.0.1:8090` adresine kendiliğinden bağlanır (bağlanamazsa 2–10 sn arayla yeniden dener; düğme **Köprü bağlı ✓** olur). Köprü WebSocket'ten gelen paketleri UDP'ye aktarır, OSC modülünün dinlediği kapılara gelen paketleri ilmek'e geri yollar.
 
+**Telefon ve tabletten ağa çıkış (`--lan`):** telefon Node çalıştıramaz, ama bilgisayardaki köprüyü kullanabilir. `node ilmek-kopru.mjs --lan` köprüye yerel ağda şifreli bir kapı daha açar (`wss`, varsayılan 8091, `--lan-port` ile değişir). İlk çalıştırmada köprü bu bilgisayarda kendinden imzalı bir sertifika (ECDSA P-256, 397 gün, adları `localhost` ve bilgisayarın yerel IP'leri) ve 128 bitlik bir eşleme anahtarı üretir; ikisi betiğin yanındaki `ilmek-kopru-lan.json` dosyasında durur (IP değişince ya da süre dolmaya yaklaşınca sertifika yenilenir, anahtar korunur). Sertifika üretimi (DER / X.509) Node'un kendi `crypto` modülüyle yazılmış kendi kodumuzdur.
+
+1. Bilgisayardaki ilmek'te OSC ya da Art-Net modülünün **Köprü** düğmesi bir QR gösterir.
+2. Telefonla okutunca köprünün sayfası açılır; tarayıcı sertifika uyarısı verirse "Gelişmiş › Devam et" (bir kez).
+3. **ilmek'e dön** telefonu `#kopru=ip:kapı~anahtar` bağlantısıyla ilmek'e götürür; adres telefonda saklanır, OSC ve Art-Net modülleri bundan sonra `wss://` ile bu köprü üzerinden ağa çıkar. Telefondaki **Köprü** düğmesi durumu, sertifika onay sayfasını ve **Bu köprüyü unut**'u gösterir.
+
+Yerel ağ kapısı yalnız ilmek'in adreslerinden gelen ve anahtarı bilen bağlantıları kabul eder; anahtarsız sayfa ve el sıkışması 403 döner. `--app` telefonun döneceği ilmek adresini değiştirir (varsayılan canlı site).
+
 - **Tarayıcı izni:** Chrome / Edge, https bir sitenin bu bilgisayardaki bir uygulamaya bağlanmasından önce bir kez **"bu cihazdaki uygulamalara erişim"** (yerel ağ erişimi) izni sorar; **İzin ver** gerekir. Reddedildiyse Köprü düğmesi bunu söyler; izin adres çubuğundaki site ayarlarından açılır. İlmek yerelden açıldıysa (`baslat.cmd`, `localhost:5180`) izin sorulmaz.
 - **Güvenlik:** köprü yalnız bu bilgisayardan (127.0.0.1) bağlantı kabul eder ve yalnız ilmek'in adreslerinden (yayımlanmış site, `localhost:5180`, `localhost:4173`, `--origin` ile eklenenler) gelen sayfalara izin verir. Kaynağı belirsiz (`null`, ör. başka bir sitenin korumalı iframe'i) ya da kaynak başlığı olmayan bağlantılar reddedilir. Bağımlılığı yok: yalnız Node'un kendi `http`, `crypto` ve `dgram` modülleri; WebSocket el sıkışması ve çerçeveleri betiğin içinde yazılıdır (RFC 6455).
 - **Telefon / tablet:** köprü yalnız bilgisayarda çalışır. Telefondaki tarayıcı ne UDP yollayabilir ne de güvenli (https) sayfadan ağdaki bir bilgisayara şifresiz WebSocket açabilir; OSC / Art-Net için ilmek köprünün çalıştığı bilgisayarda açılmalı. Telefon yine de TouchOSC gibi bir uygulamayla bu bilgisayardaki ilmek'e OSC gönderebilir.

@@ -3,13 +3,50 @@
  * gönderemez; köprü WebSocket'ten gelen paketleri UDP'ye (OSC, Art-Net) aktarır, dinlediği kapıya gelen
  * UDP paketlerini de geri yollar. Yalnız bir modül istediğinde bağlanır; koparsa birkaç saniyede bir dener.
  *
+ * Telefon / tablet: köprü bilgisayarda `--lan` ile çalışınca yerel ağda şifreli (wss) bir kapı da açar. Telefon
+ * bilgisayardaki ilmek'in gösterdiği QR'ı okutur, köprünün sayfasında kendinden imzalı sertifikayı bir kez
+ * onaylar ve `#kopru=ip:kapı~anahtar` bağlantısıyla ilmek'e döner; adres bu cihazda saklanır.
+ *
  * İleti biçimi (JSON): gönder {"to":"ip:kapı","b":base64}, dinle {"listen":kapı},
- * gelen {"from":"ip:kapı","port":kapı,"b":base64}, selam {"hello":"ilmek-kopru","v":1}.
+ * gelen {"from":"ip:kapı","port":kapı,"b":base64}, selam {"hello":"ilmek-kopru","v":2,"lan":[eşleme adresleri]}.
  */
 import { ui } from '../core/bus';
 import { t } from '../core/i18n';
 
 export const BRIDGE_URL = 'ws://127.0.0.1:8090';
+const REMOTE_KEY = 'ilmek.kopru';
+
+/** Ağdaki köprü: "ip:kapı" ve eşleme anahtarı. */
+export interface RemoteBridge {
+  h: string;
+  k: string;
+}
+
+/** "#kopru=ip:kapı~anahtar" içeriğini çözer; geçersizse null. Saf fonksiyon (test edilir). */
+export function parseKopru(s: string): RemoteBridge | null {
+  const m = /^((?:\d{1,3}\.){3}\d{1,3}|[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*):(\d{1,5})~([0-9a-f]{32})$/.exec(s.trim());
+  if (!m) return null;
+  const port = Number(m[2]);
+  if (!(port > 0 && port < 65536)) return null;
+  return { h: `${m[1] ?? ''}:${port}`, k: m[3] ?? '' };
+}
+
+export function remoteBridge(): RemoteBridge | null {
+  try {
+    const v = JSON.parse(localStorage.getItem(REMOTE_KEY) ?? 'null') as RemoteBridge | null;
+    return v && typeof v.h === 'string' && typeof v.k === 'string' ? parseKopru(`${v.h}~${v.k}`) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Köprünün sertifika onay / eşleme sayfası. */
+export const remotePage = (r: RemoteBridge): string => `https://${r.h}/?k=${r.k}`;
+
+const bridgeUrl = (): string => {
+  const r = remoteBridge();
+  return r ? `wss://${r.h}/?k=${r.k}` : BRIDGE_URL;
+};
 /** Sitede yayımlanan köprü betiği (public/ilmek-kopru.mjs). */
 export const BRIDGE_FILE = 'ilmek-kopru.mjs';
 
@@ -22,9 +59,56 @@ const st = {
   subs: new Set<Listener>(),
   sent: 0,
   fails: 0,
+  /** köprünün bildirdiği telefon eşleme adresleri (yalnız bu bilgisayardan bağlanınca) */
+  lan: [] as string[],
 };
 
 export const bridgeOk = (): boolean => st.ok;
+export const bridgeLan = (): string[] => st.lan;
+
+/** Düğmeye basınca bekleme süresini atlayıp hemen yeniden dener. */
+export function bridgeRetry(): void {
+  st.next = 0;
+  st.fails = 0;
+  bridgeEnsure();
+}
+
+/** Bağlantıyı kapatıp hemen yeniden kurar (adres değişince). */
+export function bridgeReset(): void {
+  const ws = st.ws;
+  st.ws = null;
+  st.ok = false;
+  st.lan = [];
+  st.next = 0;
+  st.fails = 0;
+  if (ws) {
+    ws.onclose = null;
+    ws.close();
+  }
+  bridgeEnsure();
+}
+
+export function setRemoteBridge(r: RemoteBridge | null): void {
+  try {
+    if (r) localStorage.setItem(REMOTE_KEY, JSON.stringify(r));
+    else localStorage.removeItem(REMOTE_KEY);
+  } catch {
+    /* depolama kapalı */
+  }
+  bridgeReset();
+}
+
+/** Adresteki "#kopru=…" (köprünün eşleme sayfasından dönüş): adres saklanır, bağlantı kurulur. */
+export function bridgeFromLink(): boolean {
+  const m = /^#kopru=(.+)$/.exec(location.hash);
+  if (!m) return false;
+  history.replaceState(null, '', location.pathname + location.search);
+  const r = parseKopru(decodeURIComponent(m[1] ?? ''));
+  if (!r) return false;
+  setRemoteBridge(r);
+  ui.toast(t('toast.bridge_paired', { h: r.h }), null, null, 5000);
+  return true;
+}
 
 function b64(u: Uint8Array): string {
   let s = '';
@@ -46,7 +130,7 @@ export function bridgeEnsure(): void {
   st.next = now + Math.min(10000, 2000 * (st.fails + 1));
   let ws: WebSocket;
   try {
-    ws = new WebSocket(BRIDGE_URL);
+    ws = new WebSocket(bridgeUrl());
   } catch {
     return;
   }
@@ -63,6 +147,10 @@ export function bridgeEnsure(): void {
     st.ws = null;
     st.ok = false;
     if (!was) st.fails++;
+    // ağdaki köprüye hiç bağlanılamıyor: çoğunlukla sertifika bu cihazda henüz onaylanmamıştır
+    const r = remoteBridge();
+    if (!was && r && st.fails === 2)
+      ui.toast(t('toast.bridge_cert'), t('kopru.open_cert'), () => open(remotePage(r), '_blank'), 12000);
     if (was) {
       ui.toast(t('toast.bridge_off'), null, null, 4000);
       ui.renderPanel();
@@ -72,7 +160,13 @@ export function bridgeEnsure(): void {
   ws.onmessage = (e) => {
     if (typeof e.data !== 'string') return;
     try {
-      const m = JSON.parse(e.data) as { from?: string; port?: number; b?: string };
+      const m = JSON.parse(e.data) as { from?: string; port?: number; b?: string; hello?: string; lan?: unknown };
+      if (m.hello === 'ilmek-kopru') {
+        st.lan = Array.isArray(m.lan)
+          ? m.lan.filter((u): u is string => typeof u === 'string' && /^https:\/\//.test(u))
+          : [];
+        return;
+      }
       if (typeof m.b !== 'string' || typeof m.port !== 'number') return;
       const d = unb64(m.b);
       for (const f of st.subs) f(m.port, d, String(m.from ?? ''));
@@ -101,53 +195,6 @@ export function bridgeListen(port: number): void {
 export function bridgeSubscribe(f: Listener): () => void {
   st.subs.add(f);
   return () => st.subs.delete(f);
-}
-
-/**
- * Chrome'un yerel ağ erişimi izni: https bir site bu bilgisayardaki bir uygulamaya (127.0.0.1) bağlanmadan
- * önce tarayıcı kullanıcıya sorar. Reddedildiyse köprü çalışsa da bağlantı kurulamaz. İzni tanımayan
- * tarayıcılarda 'granted' sayılır.
- */
-async function localAccess(): Promise<string> {
-  if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') return 'granted';
-  for (const name of ['loopback-network', 'local-network-access']) {
-    try {
-      return (await navigator.permissions.query({ name } as unknown as PermissionDescriptor)).state;
-    } catch {
-      /* bu tarayıcıda böyle bir izin yok */
-    }
-  }
-  return 'granted';
-}
-
-/** Köprü betiğini indirir ve nasıl çalıştırılacağını söyler (bağlıysa yalnız durumu bildirir). */
-export function bridgeHelp(): void {
-  st.next = 0; // düğmeye basınca hemen yeniden dene
-  st.fails = 0;
-  bridgeEnsure();
-  if (st.ok) {
-    ui.toast(t('toast.bridge_on'), null, null, 2500);
-    return;
-  }
-  void localAccess().then((state) => {
-    if (state === 'denied') ui.toast(t('toast.bridge_blocked'), null, null, 12000);
-    else download();
-  });
-}
-
-function download(): void {
-  // telefon / tablet: Node çalıştıramaz; köprü ağdaki bir bilgisayarda olmalı
-  if (matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches) {
-    ui.toast(t('toast.bridge_mobile'), null, null, 9000);
-    return;
-  }
-  const a = document.createElement('a');
-  a.href = BRIDGE_FILE;
-  a.download = BRIDGE_FILE;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  ui.toast(t('toast.bridge_help'), null, null, 12000);
 }
 
 /** "ip:kapı" ya da "ip" (varsayılan kapıyla). Geçersizse null. Saf fonksiyon. */

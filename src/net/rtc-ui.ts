@@ -57,7 +57,7 @@ export function closeRtc(): void {
   f?.();
 }
 
-function show(title: string, html: string): HTMLElement {
+export function show(title: string, html: string): HTMLElement {
   const el = ensure();
   const b = el.querySelector('.galh b');
   if (b) b.textContent = title;
@@ -67,7 +67,7 @@ function show(title: string, html: string): HTMLElement {
   return body;
 }
 
-const qrHTML = (text: string, ecl: 'L' | 'M' = 'M'): string => {
+export const qrHTML = (text: string, ecl: 'L' | 'M' = 'M'): string => {
   const q = encodeQR(text, ecl, 25);
   return q ? `<div class="rtcqr">${qrSVG(q, 6)}</div>` : '';
 };

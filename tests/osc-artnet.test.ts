@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { decodeOsc, encodeOsc, oscMatch } from '../src/live/osc';
 import { ARTNET_PORT, artDmx, dmxFromPixels, pixelOrder } from '../src/live/artnet';
-import { parseHost } from '../src/live/bridge';
+import { parseHost, parseKopru } from '../src/live/bridge';
 import { spread } from '../src/nodes/numbers/osc-node';
 
 const bytes = (...a: number[]) => new Uint8Array(a);
@@ -145,3 +145,19 @@ function bundle(msgs: Uint8Array[]): Uint8Array {
   }
   return new Uint8Array(out);
 }
+
+describe('network bridge pairing link', () => {
+  const k = '0123456789abcdef0123456789abcdef';
+  it('accepts ip:port~key and host names', () => {
+    expect(parseKopru(`192.168.1.20:8091~${k}`)).toEqual({ h: '192.168.1.20:8091', k });
+    expect(parseKopru(`studio-pc.local:8091~${k}`)).toEqual({ h: 'studio-pc.local:8091', k });
+  });
+  it('rejects a missing port, a bad key or extra text', () => {
+    expect(parseKopru(`192.168.1.20~${k}`)).toBeNull();
+    expect(parseKopru(`192.168.1.20:8091~${k.slice(1)}`)).toBeNull();
+    expect(parseKopru(`192.168.1.20:8091~${k.toUpperCase()}`)).toBeNull();
+    expect(parseKopru(`192.168.1.20:70000~${k}`)).toBeNull();
+    expect(parseKopru(`evil.com/x:8091~${k}`)).toBeNull();
+    expect(parseKopru(`a:1~${k}<script>`)).toBeNull();
+  });
+});

@@ -2,7 +2,7 @@
 // package.json'daki sürüm aynı olmalıdır (testle denetlenir). Bütün geçmiş uygulamada gösterilir:
 // Menü › Hakkında › Sürüm notları.
 
-export const APP_VERSION = '2.23.0';
+export const APP_VERSION = '2.24.0';
 
 export interface ChangelogEntry {
   version: string;
@@ -13,6 +13,18 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '2.24.0',
+    date: '2026-12-08',
+    tr: [
+      'Telefondan ağa çıkış: köprü node ilmek-kopru.mjs --lan ile başlatılınca yerel ağda şifreli (wss) bir kapı da açar. Bilgisayardaki ilmek’te OSC ya da Art-Net modülünün Köprü düğmesi bir QR gösterir; telefonla okut, sertifikayı bir kez onayla, “ilmek’e dön”e dokun. Telefondaki OSC ve Art-Net modülleri bundan sonra o bilgisayar üzerinden ağa çıkar.',
+      'Köprü sertifikasını ve eşleme anahtarını ilk çalıştırmada kendisi üretir (kendinden imzalı ECDSA P-256; dış kütüphane yok). Yerel ağ kapısına yalnız anahtarı bilen ilmek sayfaları bağlanır; telefondaki Köprü düğmesi durumu, sertifika onay sayfasını ve “Bu köprüyü unut”u gösterir.',
+    ],
+    en: [
+      'Network output from phones: started with node ilmek-kopru.mjs --lan, the bridge also opens an encrypted (wss) port on the local network. The Bridge button of an OSC or Art-Net module in ilmek on the computer shows a QR; scan it with the phone, accept the certificate once and tap “Go back to ilmek”. OSC and Art-Net modules on the phone then reach the network through that computer.',
+      'The bridge makes its certificate and pairing key on first run (self-signed ECDSA P-256; no outside library). Only ilmek pages that know the key can use the network port; the Bridge button on the phone shows the status, the certificate page and “Forget this bridge”.',
+    ],
+  },
   {
     version: '2.23.0',
     date: '2026-12-08',
