@@ -516,8 +516,37 @@ body.tlon.cues:not(.sheet):not(.fs) #toast {
   padding: 6px 8px 4px;
   flex: none;
 }
-.tlh .sp {
+/* oynatma düğmeleri: başa sar, bir kare geri, oynat / duraklat, bir kare ileri */
+.tltr {
+  display: flex;
+  flex: none;
+}
+.tltr [data-act='play'] {
+  background: var(--bg3);
+}
+.tlrate {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+.tlrate.on {
+  background: var(--acc);
+  border-color: var(--acc);
+  color: #16131b;
+}
+/* uzunluk ve döngü kipi: dar ekranda yana kayar, oynatma düğmeleri hep görünür */
+.tlopts {
   flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tlopts::-webkit-scrollbar {
+  display: none;
+}
+.tlopts .chip {
+  flex: none;
 }
 .tlt {
   font:
@@ -527,6 +556,7 @@ body.tlon.cues:not(.sheet):not(.fs) #toast {
     Consolas,
     monospace;
   min-width: 56px;
+  flex: none;
   color: var(--ink);
 }
 .tlb {

@@ -2,7 +2,7 @@ import type { NodeDef, Params, Runtime } from '../../core/types';
 import { gl } from '../../core/gl/context';
 import { prog, u1 } from '../../core/gl/program';
 import { COARSE } from '../../core/dom';
-import { S as STATE } from '../../core/state';
+import { advancing, S as STATE } from '../../core/state';
 import { I, N, S } from '../../graph/params';
 import { inTex, pass, sel, tgt } from '../../graph/evaluate';
 import { local } from '../../graph/local-state';
@@ -90,7 +90,7 @@ void main(){if(uN<.5){o=texture(t0,vUv);return;}
     const h = Math.max(16, Math.round(STATE.H * (half ? 0.5 : 1)));
     ensure(s, w, h);
     const src = inTex(n, 0);
-    if (s.at !== STATE.frame && (STATE.playing || s.count === 0) && src && s.fb && s.tex) {
+    if (s.at !== STATE.frame && (advancing() || s.count === 0) && src && s.fb && s.tex) {
       s.head = (s.head + 1) % LAYERS;
       s.count = Math.min(s.count + 1, LAYERS);
       gl.bindFramebuffer(gl.FRAMEBUFFER, s.fb);

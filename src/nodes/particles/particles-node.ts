@@ -740,7 +740,7 @@ export const particles: NodeDef = {
     }
     const sim = st.sim;
     syncExtras(sim, n);
-    if (STATE.playing && STATE.dt > 0) step(st, sim, n, STATE.dt, img, target, model);
+    if (STATE.dt > 0) step(st, sim, n, STATE.dt, img, target, model);
     const tg = tgt(rt, 'o');
     render(st, sim, n, tg, inTex(n, 1));
     rt.out = tg.tex;

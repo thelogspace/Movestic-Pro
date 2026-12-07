@@ -2,7 +2,7 @@ import type { NodeDef, Runtime, Target } from '../../core/types';
 import { prog, u1, u2 } from '../../core/gl/program';
 import { caps, gl } from '../../core/gl/context';
 import { clearTarget, killTarget, makeTargetEx } from '../../core/gl/target';
-import { S as STATE } from '../../core/state';
+import { advancing, S as STATE } from '../../core/state';
 import { IMG, N, S } from '../../graph/params';
 import { inTex, pass, tgt } from '../../graph/evaluate';
 
@@ -82,7 +82,7 @@ void main(){vec2 v=fdec(texture(t1,vUv));float m=clamp(length(v)/FMAX*3.,0.,1.);
       return;
     }
     // durakken hareket yok: son kare olduğu gibi kalır (geri besleme gibi)
-    if (!STATE.playing && rt.out) return;
+    if (!advancing() && rt.out) return;
     const flip = !!rt.s.flip;
     rt.s.flip = !flip;
     const lCur = low(rt, flip ? 'l1' : 'l0');

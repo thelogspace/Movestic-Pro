@@ -12,6 +12,7 @@ import { nodeName, paramName } from '../editor/labels';
 import { defOf } from '../graph/defs';
 import { P, tlTime } from '../graph/evaluate';
 import { commit } from '../graph/history';
+import { RATES, rateLabel, setRate, stepFrame } from './transport';
 import { EASES, KEY_EPS, MAX_LEN, MIN_LEN, keyAt, moveKey, sample, setKey, trackId, type Key } from './anim';
 
 /**
@@ -157,17 +158,61 @@ function render(): void {
         )
         .join('')
     : `<p class="tlempty">${t('tl.empty')}</p>`;
-  el().innerHTML = `<div class="tlh"><button type="button" class="ib sm" data-act="start" title="${esc(t('tl.start'))}" aria-label="${esc(
-    t('tl.start'),
-  )}">${IC.restart}</button><output class="tlt">0:00.0</output><button type="button" class="chip" data-act="len" title="${esc(
+  const ib = (act: string, key: string, ic: string) =>
+    `<button type="button" class="ib sm" data-act="${act}" title="${esc(t(key))}" aria-label="${esc(t(key))}">${ic}</button>`;
+  el().innerHTML = `<div class="tlh"><div class="tltr">${ib('start', 'tl.start', IC.restart)}${ib('back', 'tl.back', IC.fback)}${ib(
+    'play',
+    S.playing ? 'tl.pause' : 'tl.play',
+    S.playing ? IC.pause : IC.play,
+  )}${ib('fwd', 'tl.fwd', IC.ffwd)}</div><output class="tlt">0:00.0</output><button type="button" class="chip tlrate" data-act="rate" data-pop title="${esc(
+    t('tl.rate_title'),
+  )}">${esc(rateLabel())}</button><div class="tlopts"><button type="button" class="chip" data-act="len" title="${esc(
     t('tl.len_title'),
   )}">${esc(t('tl.len', { s: +L.toFixed(2) }))}</button><button type="button" class="chip" data-act="mode">${esc(
     mode,
-  )}</button><span class="sp"></span><button type="button" class="ib sm" data-act="x" aria-label="${esc(t('common.close'))}">${IC.x}</button></div><div class="tlb"><div class="tlrow tlruler"><span></span><div class="tlr">${ticks.join(
+  )}</button></div><button type="button" class="ib sm" data-act="x" aria-label="${esc(t('common.close'))}">${IC.x}</button></div><div class="tlb"><div class="tlrow tlruler"><span></span><div class="tlr">${ticks.join(
     '',
   )}</div></div>${body}</div><div class="tlph"></div>`;
   shown = `${rev}|${L}|${G.anim.mode}`;
   shownAnim = G.anim;
+  shownPlay = '';
+}
+
+/** Oynat / duraklat düğmesi ve hız etiketi (yalnız değişince yazılır). */
+let shownPlay = '';
+function tickTransport(box: HTMLElement): void {
+  const key = `${S.playing}|${S.rate}`;
+  if (key === shownPlay) return;
+  shownPlay = key;
+  const b = box.querySelector<HTMLElement>('[data-act="play"]');
+  if (b) {
+    b.innerHTML = S.playing ? IC.pause : IC.play;
+    const lb = t(S.playing ? 'tl.pause' : 'tl.play');
+    b.title = lb;
+    b.setAttribute('aria-label', lb);
+  }
+  const r = box.querySelector<HTMLElement>('[data-act="rate"]');
+  if (r) {
+    r.textContent = rateLabel();
+    r.classList.toggle('on', S.rate !== 1);
+  }
+}
+
+function rateMenu(b: HTMLElement): void {
+  const r = b.getBoundingClientRect();
+  openPop(
+    r.left - 20,
+    r.top - 330,
+    t('tl.rate_title'),
+    [...RATES].reverse().map((x) => ({
+      label: (S.rate === x ? '● ' : '') + rateLabel(x),
+      sub: t(x === 1 ? 'tl.rate_normal' : x < 1 ? 'tl.rate_slow' : 'tl.rate_fast'),
+      act: () => {
+        setRate(x);
+        tickTransport(el());
+      },
+    })),
+  );
 }
 
 /** Her karede: anahtarlar değiştiyse yeniden çizer, oynatma çizgisini ve zamanı günceller. */
@@ -179,6 +224,7 @@ export function tlTick(): void {
   box.style.setProperty('--ph', String(clamp(now / G.anim.len, 0, 1)));
   const o = box.querySelector('.tlt');
   if (o) o.textContent = fmtT(now);
+  tickTransport(box);
 }
 
 export function toggleTimeline(open = !tlOpen()): void {
@@ -337,6 +383,13 @@ export function initTimeline(): void {
     const act = b.dataset.act;
     if (act === 'x') toggleTimeline(false);
     else if (act === 'start') seek(0);
+    else if (act === 'play') {
+      S.playing = !S.playing;
+      ui.updPlay();
+      invalidate();
+    } else if (act === 'back') stepFrame(-1);
+    else if (act === 'fwd') stepFrame(1);
+    else if (act === 'rate') rateMenu(b);
     else if (act === 'len') askLen();
     else if (act === 'mode') {
       G.anim.mode = (G.anim.mode + 1) % 3;
@@ -344,6 +397,7 @@ export function initTimeline(): void {
       commit();
       invalidate();
     }
+    tickTransport(el()); // düğme hemen güncellensin (bir sonraki çizimi beklemeden)
   });
   if (LS.get(KEYS.tlOpen) === '1') toggleTimeline(true);
 }

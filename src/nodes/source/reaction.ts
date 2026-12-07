@@ -2,7 +2,7 @@ import type { NodeDef, Params, Runtime, Target } from '../../core/types';
 import { gl, caps } from '../../core/gl/context';
 import { prog, u1, u2 } from '../../core/gl/program';
 import { killTarget, makeTargetEx } from '../../core/gl/target';
-import { S as STATE } from '../../core/state';
+import { advancing, S as STATE } from '../../core/state';
 import { ui } from '../../core/bus';
 import { t } from '../../core/i18n';
 import { A, B, C, I, N, S } from '../../graph/params';
@@ -89,7 +89,7 @@ void main(){float v=smoothstep(u_kes*.4,u_kes,B(vUv));float e=B(vUv+vec2(uPx.x,0
     const k = pre ? pre[1] : P(n, 'kb');
     const input = inTex(n, 0);
     const brush = sel(n, 'firca') && STATE.ptr.down ? 1 : 0;
-    const steps = STATE.playing ? Math.max(1, Math.round(P(n, 'adim'))) : 0;
+    const steps = advancing() ? Math.max(1, Math.round(P(n, 'adim'))) : 0;
     const step = prog('_rd_step');
     let flip = !!rt.s.flip;
     for (let i = 0; i < steps; i++) {

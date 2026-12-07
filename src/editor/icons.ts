@@ -9,6 +9,8 @@ export const IC = {
   play: '<svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>',
   pause:
     '<svg viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor" stroke="none"/></svg>',
+  fback: '<svg viewBox="0 0 24 24"><path d="M14 6 6 12l8 6z" fill="currentColor"/><path d="M18 6v12"/></svg>',
+  ffwd: '<svg viewBox="0 0 24 24"><path d="m10 6 8 6-8 6z" fill="currentColor"/><path d="M6 6v12"/></svg>',
   restart: '<svg viewBox="0 0 24 24"><path d="M6 5v14"/><path d="M18 5 9 12l9 7z" fill="currentColor"/></svg>',
   menu: '<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
   eye: '<svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',

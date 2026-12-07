@@ -1,7 +1,7 @@
 import type { NodeDef } from '../../core/types';
 import { prog } from '../../core/gl/program';
 import { clearTarget } from '../../core/gl/target';
-import { S as STATE } from '../../core/state';
+import { advancing } from '../../core/state';
 import { ui } from '../../core/bus';
 import { t } from '../../core/i18n';
 import { A, IMG, N, S } from '../../graph/params';
@@ -35,7 +35,7 @@ void main(){vec2 uv=unasp(rot(asp(vUv),-radians(u_don))/u_zoom)-vec2(u_kx,u_ky);
       clearTarget(a);
       clearTarget(b);
     }
-    if (!STATE.playing && rt.out) return;
+    if (!advancing() && rt.out) return;
     const flip = !!rt.s.flip;
     const src = flip ? a : b;
     const dst = flip ? b : a;

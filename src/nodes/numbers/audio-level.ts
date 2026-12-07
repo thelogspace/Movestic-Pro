@@ -8,11 +8,13 @@ import { local } from '../../graph/local-state';
 import {
   audioCtx,
   onRewind,
+  onTransport,
   overrideAnalyser,
   readFreq,
   routeToOutput,
   setLive,
   setNodeAnalyser,
+  transportNow,
   unroute,
 } from '../../core/audio-bus';
 import { addClocked } from '../../core/media-clock';
@@ -33,6 +35,8 @@ interface AudioState {
   /** kare kare çizim: çözülmüş ses, başlangıç saniyesi, şimdiki saniye */
   pcm: { url: string; buf: AudioBuffer } | null;
   clk: (() => void) | null;
+  /** oynat / duraklat ve hız bildirimi */
+  tp: (() => void) | null;
   offT0: number;
   offT: number;
   offOn: boolean;
@@ -54,6 +58,7 @@ const st = (rt: Runtime) =>
     off: null,
     pcm: null,
     clk: null,
+    tp: null,
     offT0: 0,
     offT: 0,
     offOn: false,
@@ -173,6 +178,7 @@ async function start(n: GraphNode, rt: Runtime): Promise<void> {
         s.msrc.connect(s.an);
         routeToOutput(s.msrc); // hoparlör + kayıt
       }
+      s.au.playbackRate = transportNow().rate;
       await s.au.play();
       setLive(s, true);
     }
@@ -224,6 +230,18 @@ export const audioLevel: NodeDef = {
       if (s.au && s.live) s.au.currentTime = 0;
     });
     s.clk ??= clocked(s);
+    // proje duraklayınca müzik de durur; yavaş oynatmada müzik de yavaşlar (perde korunur)
+    s.tp ??= onTransport((tp) => {
+      const au = s.au;
+      if (!au || !s.live || s.offOn || s.stream) return;
+      au.playbackRate = tp.rate;
+      if (tp.step) {
+        const d = au.duration;
+        if (d > 0) au.currentTime = (((au.currentTime + tp.step) % d) + d) % d;
+      }
+      if (tp.playing) void au.play().catch(() => {});
+      else au.pause();
+    });
     const a = (s.au ??= new Audio());
     a.src = s.url;
     a.loop = true;
@@ -245,6 +263,8 @@ export const audioLevel: NodeDef = {
     s.off = null;
     s.clk?.();
     s.clk = null;
+    s.tp?.();
+    s.tp = null;
     s.pcm = null;
     if (s.msrc) unroute(s.msrc);
     s.src?.disconnect();

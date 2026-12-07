@@ -2,7 +2,7 @@ import type { NodeDef, Params, Runtime, Target } from '../../core/types';
 import { prog, u1, u2 } from '../../core/gl/program';
 import { caps, gl } from '../../core/gl/context';
 import { clearTarget, killTarget, makeTargetEx } from '../../core/gl/target';
-import { S as STATE } from '../../core/state';
+import { advancing, S as STATE } from '../../core/state';
 import { IMG, N, S } from '../../graph/params';
 import { P, inTex, pass, sel, tgt } from '../../graph/evaluate';
 
@@ -116,7 +116,7 @@ void main(){float j=hash12(gl_FragCoord.xy+fract(uTime)*17.);
     const flow = (k: number, x = '') => lowT(rt, `f${k}${x}`, LEVELS[k] ?? 4);
     const nmax = lowT(rt, 'nm', 16);
     // durakken ya da aynı kare yeniden çizilirken hareket yeniden ölçülmez: son ölçüm kullanılır
-    const step = STATE.playing || STATE.offline || !rt.s.measured;
+    const step = advancing() || STATE.offline || !rt.s.measured;
     if (step) {
       rt.s.flip = !flip;
       // bütün hedefler önce kurulur: yeni kurulan varsa (ilk kare, boyut değişimi) önceki kare yok sayılır

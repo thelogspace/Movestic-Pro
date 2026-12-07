@@ -2,7 +2,7 @@
 // package.json'daki sürüm aynı olmalıdır (testle denetlenir). Bütün geçmiş uygulamada gösterilir:
 // Menü › Hakkında › Sürüm notları.
 
-export const APP_VERSION = '2.18.0';
+export const APP_VERSION = '2.19.0';
 
 export interface ChangelogEntry {
   version: string;
@@ -13,6 +13,22 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '2.19.0',
+    date: '2026-12-07',
+    tr: [
+      'Zaman çizelgesi şeridine oynatma denetimi: başa sar, bir kare geri, oynat / duraklat, bir kare ileri ve hız (0,1× – 2×). Kısayollar: Boşluk, virgül / nokta (kare adımı), < > (hız).',
+      'Yavaş çekim gerçek: zaman, anahtar kareler, LFO’lar ve parçacık, geri besleme, tepkime, zaman tüneli, optik akış gibi simülasyonlar aynı oranda yavaşlar. Kare adımı simülasyonu tam bir kare ilerletir.',
+      'Ses ve video dosyaları artık projeyle birlikte duraklar, yavaşlar (perde korunur) ve kare kare ilerler. Duran video her karede yeniden yüklenmez (daha az pil).',
+      'Bir Klavye modülüne atanmış tuş (Boşluk dahil) uygulama kısayolu olarak çalışmaz; canlı gösteride oynatma yanlışlıkla durmaz. Zaman çizelgesi eğitimine yavaş çekim ve kare kare adımları eklendi.',
+    ],
+    en: [
+      'Playback controls on the timeline strip: rewind, one frame back, play / pause, one frame forward and speed (0.1× – 2×). Shortcuts: Space, comma / period (frame step), < > (speed).',
+      'Real slow motion: time, keyframes, LFOs and simulations such as particles, feedback, reaction, time tunnel and optical flow all slow down together. A frame step advances simulations by exactly one frame.',
+      'Audio and video files now pause, slow down (pitch kept) and step frame by frame with the project. A paused video is no longer re-uploaded every frame (less battery).',
+      'A key assigned to a Keyboard module (Space included) no longer works as an app shortcut, so playback cannot stop by accident during a live show. The timeline tutorial gains slow-motion and frame-step steps.',
+    ],
+  },
   {
     version: '2.18.0',
     date: '2026-12-07',

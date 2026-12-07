@@ -7,6 +7,7 @@ import { drawScopes, drawThumbs, drawViewer, feedOutput, tickFps, viewTarget } f
 import { onOutClose, outWindow } from '../viewer/out-window';
 import { exportTick } from '../export/export-dialog';
 import { tlTick } from '../live/timeline';
+import { effectiveRate, syncTransport } from '../live/transport';
 
 /**
  * Tek rAF döngüsü. Sekme gizlenince durur (visibilitychange), dt en fazla 0.1 sn.
@@ -44,11 +45,15 @@ function frame(): void {
   last = now;
   if (S.offline) return; // kare kare dışa aktarma kendi zamanını sürer
   exportTick(now); // süre sınırı duraklatılmışken de işler
+  syncTransport(); // ses / video dosyaları oynat-duraklat ve hızı izler
   if (!S.playing && !S.dirty) return;
   S.dirty = false;
-  S.dt = S.playing ? dt : 0;
+  // yavaş çekim: zaman ve simülasyon adımı aynı oranda küçülür; duraklatılmışken kare adımı bir kez ilerletir
+  const rate = effectiveRate();
+  S.dt = S.playing ? dt * rate : S.stepDt;
+  S.stepDt = 0;
   if (S.playing) {
-    S.time += dt;
+    S.time += dt * rate;
     S.timeW = S.time % 1000;
   }
   S.frame++;

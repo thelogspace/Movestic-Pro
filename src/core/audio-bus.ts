@@ -95,3 +95,26 @@ export function onRewind(fn: () => void): () => void {
 export function rewindAudio(): void {
   for (const fn of rewinders) fn();
 }
+
+/**
+ * Oynatma durumu (oynat / duraklat, hız, kare adımı) ses ve video dosyalarına bildirilir: proje duraklayınca
+ * onlar da durur, yavaş oynatmada onlar da yavaşlar, kare adımında video da bir kare ilerler.
+ * Mikrofon ve kamera canlıdır; bunlara uygulanmaz.
+ */
+export interface Transport {
+  playing: boolean;
+  rate: number;
+  /** bu bildirimde atılan kare adımı (sn; geri adımda eksi, yoksa 0) */
+  step: number;
+}
+const transports = new Set<(tp: Transport) => void>();
+let tpNow: Transport = { playing: true, rate: 1, step: 0 };
+export const transportNow = (): Transport => tpNow;
+export function onTransport(fn: (tp: Transport) => void): () => void {
+  transports.add(fn);
+  return () => transports.delete(fn);
+}
+export function emitTransport(tp: Transport): void {
+  tpNow = tp;
+  for (const fn of transports) fn(tp);
+}

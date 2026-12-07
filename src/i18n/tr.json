@@ -649,7 +649,7 @@
       "Bağlantının ortasındaki noktaya dokunmak bağlantıyı kaldırır."
     ],
     "keys": "Kısayollar",
-    "keys_text": "<kbd>Boşluk</kbd> oynat/durdur · <kbd>Home</kbd> başa sar · <kbd>Ctrl+E</kbd> dışa aktar · <kbd>Tab</kbd> modül ekle · <kbd>Ctrl+Z</kbd> geri al · <kbd>Ctrl+D</kbd> çoğalt · <kbd>Del</kbd> sil · <kbd>F</kbd> hepsini göster"
+    "keys_text": "<kbd>Boşluk</kbd> oynat/durdur · <kbd>,</kbd> <kbd>.</kbd> bir kare geri/ileri · <kbd>&lt;</kbd> <kbd>&gt;</kbd> yavaşlat/hızlandır · <kbd>Home</kbd> başa sar · <kbd>Ctrl+E</kbd> dışa aktar · <kbd>Tab</kbd> modül ekle · <kbd>Ctrl+Z</kbd> geri al · <kbd>Ctrl+D</kbd> çoğalt · <kbd>Del</kbd> sil · <kbd>F</kbd> hepsini göster"
   },
   "err": {
     "no_float": "Bu cihaz kayan noktalı doku desteklemiyor; parçacıklar çalışamıyor."
@@ -3214,8 +3214,10 @@
           "Yazının kendi giriş animasyonunu da zamana bağlayalım: <b>Zamanlama</b>'yı <b>Elle</b> yap.",
           "<b>İlerleme</b>'nin yanındaki ◆'ye dokun: bu zamanda yazı tamamen görünür (1).",
           "Zamanı başa al (kaydırıcıyı en sola çek) ve <b>İlerleme</b>'yi 0 yap: yazı başta gizli, sonra zaman çizelgesine göre girer.",
-          "Oynat'a bas: yazı girer ve büyür. Süre ve <b>Döngü / Bir kez / Gidip gel</b> şeridin üstünde.",
-          "Her sayısal ayar böyle canlandırılır: kamera, mapping efekti, parçacık, renk ayarları. Dışa aktarırken zaman baştan başlar. Hazır sahnelerde <b>Kamera Uçuşu</b> ve <b>Mapping Gösterisi</b>'ne bak."
+          "Oynat'a bas (şeritteki ▶ ya da üstteki): yazı girer ve büyür. Süre ve <b>Döngü / Bir kez / Gidip gel</b> şeridin üstünde.",
+          "Yavaş çekim: şeritteki <b>1×</b> düğmesine dokun ve <b>0,25×</b>'i seç. Zaman, anahtar kareler, parçacıklar, ses ve video birlikte yavaşlar. Klavyede <kbd>&lt;</kbd> <kbd>&gt;</kbd>.",
+          "Kare kare: <b>▮▶</b> düğmesine dokun. Oynatma durur ve zaman bir kare (1/30 sn) ilerler; <b>◀▮</b> bir kare geri alır. Klavyede <kbd>,</kbd> <kbd>.</kbd>.",
+          "Her sayısal ayar böyle canlandırılır: kamera, mapping efekti, parçacık, renk ayarları. Hız yeniden 1× yapıldı; dışa aktarma hep normal hızda ve baştan başlar. Hazır sahnelerde <b>Kamera Uçuşu</b> ve <b>Mapping Gösterisi</b>'ne bak."
         ]
       },
       "p_isik": {
@@ -3380,7 +3382,15 @@
     "ease4": "Basamak",
     "ease4_sub": "sonraki anahtara kadar bekler, sonra atlar",
     "goto": "Zamanı bu anahtara taşı",
-    "delete": "Anahtarı sil"
+    "delete": "Anahtarı sil",
+    "play": "Oynat (Boşluk)",
+    "pause": "Duraklat (Boşluk)",
+    "back": "Bir kare geri (,)",
+    "fwd": "Bir kare ileri (.)",
+    "rate_title": "Oynatma hızı (< >)",
+    "rate_normal": "Normal hız",
+    "rate_slow": "Yavaş çekim: zaman, simülasyonlar, ses ve video yavaşlar",
+    "rate_fast": "İki kat hızlı"
   },
   "about": {
     "title": "Hakkında",

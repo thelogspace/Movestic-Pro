@@ -649,7 +649,7 @@
       "Tap the dot in the middle of a connection to remove it."
     ],
     "keys": "Shortcuts",
-    "keys_text": "<kbd>Space</kbd> play/pause · <kbd>Home</kbd> rewind · <kbd>Ctrl+E</kbd> export · <kbd>Tab</kbd> add module · <kbd>Ctrl+Z</kbd> undo · <kbd>Ctrl+D</kbd> duplicate · <kbd>Del</kbd> delete · <kbd>F</kbd> show all"
+    "keys_text": "<kbd>Space</kbd> play/pause · <kbd>,</kbd> <kbd>.</kbd> one frame back/forward · <kbd>&lt;</kbd> <kbd>&gt;</kbd> slower/faster · <kbd>Home</kbd> rewind · <kbd>Ctrl+E</kbd> export · <kbd>Tab</kbd> add module · <kbd>Ctrl+Z</kbd> undo · <kbd>Ctrl+D</kbd> duplicate · <kbd>Del</kbd> delete · <kbd>F</kbd> show all"
   },
   "err": {
     "no_float": "This device does not support floating-point textures; particles cannot run."
@@ -3214,8 +3214,10 @@
           "Let's tie the text's own entrance animation to time too: set <b>Timing</b> to <b>Manual</b>.",
           "Tap the ◆ next to <b>Progress</b>: at this time the text is fully visible (1).",
           "Move the time back to the start (slider all the way left) and set <b>Progress</b> to 0: the text starts hidden, then enters along the timeline.",
-          "Press Play: the text enters and grows. Length and <b>Loop / Once / Ping-pong</b> are above the track.",
-          "Any number setting can be animated like this: camera, mapping effect, particles, color settings. Exports start from time zero. See <b>Camera Flight</b> and <b>Mapping Show</b> in the examples."
+          "Press Play (▶ on the strip or at the top): the text enters and grows. Length and <b>Loop / Once / Ping-pong</b> are above the track.",
+          "Slow motion: tap the <b>1×</b> button on the strip and pick <b>0.25×</b>. Time, keyframes, particles, audio and video slow down together. On a keyboard: <kbd>&lt;</kbd> <kbd>&gt;</kbd>.",
+          "Frame by frame: tap <b>▮▶</b>. Playback pauses and time moves one frame (1/30 s); <b>◀▮</b> goes one frame back. On a keyboard: <kbd>,</kbd> <kbd>.</kbd>.",
+          "Any number setting can be animated like this: camera, mapping effect, particles, color settings. Speed is back to 1×; exports always run at normal speed from time zero. See <b>Camera Flight</b> and <b>Mapping Show</b> in the examples."
         ]
       },
       "p_isik": {
@@ -3380,7 +3382,15 @@
     "ease4": "Hold",
     "ease4_sub": "waits until the next key, then jumps",
     "goto": "Move time to this key",
-    "delete": "Delete key"
+    "delete": "Delete key",
+    "play": "Play (Space)",
+    "pause": "Pause (Space)",
+    "back": "One frame back (,)",
+    "fwd": "One frame forward (.)",
+    "rate_title": "Playback speed (< >)",
+    "rate_normal": "Normal speed",
+    "rate_slow": "Slow motion: time, simulations, audio and video slow down",
+    "rate_fast": "Twice as fast"
   },
   "about": {
     "title": "About",

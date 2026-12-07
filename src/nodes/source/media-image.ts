@@ -9,7 +9,7 @@ import { B, F, S } from '../../graph/params';
 import { pass, tgt } from '../../graph/evaluate';
 import { local } from '../../graph/local-state';
 import { sampleImage } from './sample-image';
-import { audioCtx, onRewind, routeToOutput, setLive, unroute } from '../../core/audio-bus';
+import { audioCtx, onRewind, onTransport, routeToOutput, setLive, transportNow, unroute } from '../../core/audio-bus';
 import { sel } from '../../graph/evaluate';
 import { addClocked } from '../../core/media-clock';
 
@@ -21,9 +21,26 @@ interface MediaState {
   asrc: MediaElementAudioSourceNode | null;
   off: (() => void) | null;
   clk: (() => void) | null;
+  /** oynat / duraklat, hız ve kare adımı bildirimi */
+  tp: (() => void) | null;
+  /** kare kare çizim sürüyor (video proje zamanına sarılır; oynatma bildirimi yok sayılır) */
+  offOn: boolean;
+  /** en son yüklenen video karesinin zamanı */
+  vt: number;
 }
 const media = (rt: Runtime) =>
-  local<MediaState>(rt, () => ({ mtex: null, ma: 16 / 9, vid: null, url: null, asrc: null, off: null, clk: null }));
+  local<MediaState>(rt, () => ({
+    mtex: null,
+    ma: 16 / 9,
+    vid: null,
+    url: null,
+    asrc: null,
+    off: null,
+    clk: null,
+    tp: null,
+    offOn: false,
+    vt: -1,
+  }));
 
 /** Videonun istenen ana sarılıp karenin hazır olmasını bekler (en çok 3 sn). */
 function seekVideo(v: HTMLVideoElement, t: number): Promise<void> {
@@ -51,6 +68,7 @@ function clocked(m: MediaState): () => void {
       v.pause();
       t0 = v.currentTime;
       on = true;
+      m.offOn = true;
       return Promise.resolve();
     },
     async seek(elapsed) {
@@ -62,7 +80,8 @@ function clocked(m: MediaState): () => void {
     end() {
       if (!on) return;
       on = false;
-      void m.vid?.play().catch(() => {});
+      m.offOn = false;
+      if (transportNow().playing) void m.vid?.play().catch(() => {});
     },
   });
 }
@@ -114,10 +133,13 @@ export const mediaImage: NodeDef = {
       m.mtex = uploadImage(null, sampleImage());
       m.ma = 16 / 9;
     }
-    if (m.vid && m.vid.readyState >= 2) {
-      uploadImage(m.mtex, m.vid);
-      m.ma = m.vid.videoWidth / m.vid.videoHeight || m.ma;
-      invalidate();
+    const v = m.vid;
+    // duran video (duraklatılmış proje) her karede yeniden yüklenmez; kare değişince (adım, sarma) bir kez
+    if (v && v.readyState >= 2 && (!v.paused || v.currentTime !== m.vt)) {
+      m.vt = v.currentTime;
+      uploadImage(m.mtex, v);
+      m.ma = v.videoWidth / v.videoHeight || m.ma;
+      if (!v.paused) invalidate();
     }
     const tg = tgt(rt, 'o');
     pass(prog('_media'), tg, n, [m.mtex], (pg) => u1(pg, 'uMA', m.ma));
@@ -137,10 +159,27 @@ export const mediaImage: NodeDef = {
       v.loop = true;
       v.muted = true;
       v.playsInline = true;
+      v.addEventListener('seeked', () => invalidate()); // duraklatılmışken kare adımı / sarma görünsün
+      v.addEventListener('loadeddata', () => invalidate());
       m.vid = v;
+      m.vt = -1;
       m.clk ??= clocked(m);
+      // proje duraklayınca video da durur, yavaş oynatmada yavaşlar, kare adımında bir kare ilerler
+      m.tp ??= onTransport((tp) => {
+        const vd = m.vid;
+        if (!vd || m.offOn) return;
+        vd.playbackRate = tp.rate;
+        if (tp.step) {
+          const d = vd.duration;
+          if (d > 0 && Number.isFinite(d)) vd.currentTime = (((vd.currentTime + tp.step) % d) + d) % d;
+        }
+        if (tp.playing) void vd.play().catch(() => {});
+        else vd.pause();
+      });
       applySound(m, sel(n, 'ses') === 1);
-      v.play().catch(() => {});
+      const tp = transportNow();
+      v.playbackRate = tp.rate;
+      if (tp.playing) v.play().catch(() => {});
     } else {
       const im = new Image();
       im.onload = () => {
@@ -162,6 +201,8 @@ export const mediaImage: NodeDef = {
     m.off = null;
     m.clk?.();
     m.clk = null;
+    m.tp?.();
+    m.tp = null;
     if (m.mtex) gl.deleteTexture(m.mtex);
     m.mtex = null;
   },

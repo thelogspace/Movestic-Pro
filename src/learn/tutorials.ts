@@ -39,6 +39,10 @@ export interface TutApi {
   exportOpen(): boolean;
   openExport(): void;
   playing(): boolean;
+  /** oynatma hızı (yavaş çekim); verilirse ayarlar */
+  rate(r?: number): number;
+  /** bir kare ileri / geri */
+  stepFrame(dir: 1 | -1): void;
   /** Sahne hafızası: dolu yuva sayısı, çubuk açık mı, aç, kaydet, çağır. */
   cues(): number;
   cuesOpen(): boolean;
@@ -828,73 +832,97 @@ const PROJECT: Tutorial[] = [
     key: 'p_zaman',
     level: 'proje',
     uses: ['yazi', 'parlama', 'cikis'],
-    steps: (a) => [
-      {
-        at: () => (a.selected() === 'yazi' ? a.q('#panel .row[data-k="boy"] [data-act="key"]') : a.el('yazi')),
-        enter: () => {
-          a.fresh(
-            [
-              ['y', 'yazi', 20, 60, { yazi: 'ilmek', font: 3, boy: 0.12 }],
-              ['pr', 'parlama', 290, 60, { esik: 0.35, rad: 14, guc: 0.8 }],
-              OUT,
-            ],
-            [
-              ['y', 'pr', 0],
-              ['pr', 'o', 0],
-            ],
-          );
-          if (a.playing()) a.togglePlay();
-          a.time(0);
-          a.select('yazi');
+    steps: (a): Step[] => {
+      let t0 = 0;
+      return [
+        {
+          at: () => (a.selected() === 'yazi' ? a.q('#panel .row[data-k="boy"] [data-act="key"]') : a.el('yazi')),
+          enter: () => {
+            a.fresh(
+              [
+                ['y', 'yazi', 20, 60, { yazi: 'ilmek', font: 3, boy: 0.12 }],
+                ['pr', 'parlama', 290, 60, { esik: 0.35, rad: 14, guc: 0.8 }],
+                OUT,
+              ],
+              [
+                ['y', 'pr', 0],
+                ['pr', 'o', 0],
+              ],
+            );
+            if (a.playing()) a.togglePlay();
+            a.time(0);
+            a.select('yazi');
+          },
+          done: () => a.keys('yazi', 'boy') >= 1,
+          show: () => a.addKey('yazi', 'boy', 0.12),
         },
-        done: () => a.keys('yazi', 'boy') >= 1,
-        show: () => a.addKey('yazi', 'boy', 0.12),
-      },
-      {
-        at: () => a.vis('#panel .tlmini input') ?? a.vis('#tl .tlr'),
-        done: () => a.time() >= 1.5,
-        show: () => a.time(3),
-      },
-      {
-        at: () => a.q('#panel .row[data-k="boy"] input') ?? a.el('yazi'),
-        enter: () => a.select('yazi'),
-        done: () => a.keys('yazi', 'boy') >= 2,
-        show: () => a.addKey('yazi', 'boy', 0.4),
-      },
-      look('#tl'),
-      {
-        at: '#tl .kf[data-i="0"]',
-        // telefonda ayar sayfası şeridi örter: seçim kalkınca sayfa kapanır
-        enter: () => a.select(null),
-        done: () => a.popOpen(),
-        show: () => a.drag('#tl .kf[data-i="0"]', 0, 0),
-      },
-      setStep(a, 'yazi', 'zaman', 2),
-      {
-        at: () => a.q('#panel .row[data-k="ilerleme"] [data-act="key"]') ?? a.el('yazi'),
-        enter: () => a.select('yazi'),
-        done: () => a.keys('yazi', 'ilerleme') >= 1,
-        show: () => a.addKey('yazi', 'ilerleme', 1),
-      },
-      {
-        at: () => a.vis('#panel .tlmini input') ?? a.vis('#tl .tlr'),
-        enter: () => a.select('yazi'),
-        done: () => a.keys('yazi', 'ilerleme') >= 2,
-        show: () => {
-          a.time(0);
-          a.addKey('yazi', 'ilerleme', 0);
+        {
+          at: () => a.vis('#panel .tlmini input') ?? a.vis('#tl .tlr'),
+          done: () => a.time() >= 1.5,
+          show: () => a.time(3),
         },
-      },
-      {
-        at: '#bPlay',
-        enter: () => {
-          if (a.playing()) a.togglePlay();
+        {
+          at: () => a.q('#panel .row[data-k="boy"] input') ?? a.el('yazi'),
+          enter: () => a.select('yazi'),
+          done: () => a.keys('yazi', 'boy') >= 2,
+          show: () => a.addKey('yazi', 'boy', 0.4),
         },
-        done: () => a.playing(),
-        show: () => a.togglePlay(),
-      },
-      look('#tl'),
-    ],
+        look('#tl'),
+        {
+          at: '#tl .kf[data-i="0"]',
+          // telefonda ayar sayfası şeridi örter: seçim kalkınca sayfa kapanır
+          enter: () => a.select(null),
+          done: () => a.popOpen(),
+          show: () => a.drag('#tl .kf[data-i="0"]', 0, 0),
+        },
+        setStep(a, 'yazi', 'zaman', 2),
+        {
+          at: () => a.q('#panel .row[data-k="ilerleme"] [data-act="key"]') ?? a.el('yazi'),
+          enter: () => a.select('yazi'),
+          done: () => a.keys('yazi', 'ilerleme') >= 1,
+          show: () => a.addKey('yazi', 'ilerleme', 1),
+        },
+        {
+          at: () => a.vis('#panel .tlmini input') ?? a.vis('#tl .tlr'),
+          enter: () => a.select('yazi'),
+          done: () => a.keys('yazi', 'ilerleme') >= 2,
+          show: () => {
+            a.time(0);
+            a.addKey('yazi', 'ilerleme', 0);
+          },
+        },
+        {
+          at: () => a.vis('#tl [data-act="play"]') ?? a.q('#bPlay'),
+          enter: () => {
+            a.select(null); // telefonda ayar sayfası kapanır, şerit görünür
+            if (a.playing()) a.togglePlay();
+          },
+          done: () => a.playing(),
+          show: () => a.togglePlay(),
+        },
+        {
+          // yavaş çekim: zaman, anahtar kareler ve simülasyonlar birlikte yavaşlar
+          at: () => a.vis('#tl [data-act="rate"]') ?? a.q('#tl'),
+          done: () => a.rate() < 1,
+          show: () => void a.rate(0.25),
+        },
+        {
+          // kare kare: duraklatıp bir kare ilerle
+          at: () => a.vis('#tl [data-act="fwd"]') ?? a.q('#tl'),
+          enter: () => {
+            t0 = a.time();
+          },
+          done: () => !a.playing() && Math.abs(a.time() - t0) > 0.01,
+          show: () => a.stepFrame(1),
+        },
+        {
+          at: '#tl',
+          enter: () => {
+            a.rate(1); // eğitimden sonra normal hız
+          },
+        },
+      ];
+    },
   },
   {
     key: 'p_isik',

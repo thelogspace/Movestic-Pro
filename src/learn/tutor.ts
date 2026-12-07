@@ -1,3 +1,4 @@
+import { setRate, stepFrame } from '../live/transport';
 import { $, esc, hiddenBottom, sideSheet, sideSheetW } from '../core/dom';
 import { cuesOpen, recallCue, saveCue, toggleCues } from '../live/cues';
 import { keyFromSlider, seekTo, toggleKey } from '../live/timeline';
@@ -173,6 +174,11 @@ const API: TutApi = {
   saveCue,
   recallCue,
   playing: () => S.playing,
+  rate(r) {
+    if (r !== undefined) setRate(r);
+    return S.rate;
+  },
+  stepFrame,
   togglePlay() {
     S.playing = !S.playing;
     ui.updPlay();

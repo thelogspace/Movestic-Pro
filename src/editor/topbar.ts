@@ -1,8 +1,11 @@
 import { $, isMobile } from '../core/dom';
 import { mmss, stamp } from '../core/format';
 import { t } from '../core/i18n';
-import { S, invalidate } from '../core/state';
+import { G, S, invalidate } from '../core/state';
 import { rewindAudio } from '../core/audio-bus';
+import { nudgeRate, rateLabel, stepFrame } from '../live/transport';
+import { normKey } from '../core/keys';
+import { helpOpen } from './help';
 import { KEYS, LS } from '../core/storage';
 import { canRedo, canUndo, redo, undo } from '../graph/history';
 import { serialize } from '../graph/project';
@@ -51,13 +54,18 @@ export function restartTime(): void {
   invalidate();
 }
 
+/** Tuş bir Klavye modülüne atanmış mı (o zaman uygulama kısayolu olarak çalışmaz). */
+const keyBound = (key: string): boolean =>
+  G.nodes.some((n) => n.type === 'klavye' && normKey(String(n.p.tus ?? '')) === normKey(key));
+
 /** Zaman göstergesi; yalnızca saniye değişince DOM'a yazar. */
-let lastSec = -1;
+let lastSec = '';
 export function tickTimecode(): void {
-  const s = Math.floor(S.time);
+  const s = `${Math.floor(S.time)}|${S.rate}`;
   if (s === lastSec) return;
   lastSec = s;
-  $('#tcode').textContent = mmss(S.time);
+  // yavaş / hızlı oynatmada hız da görünür (zaman çizelgesi kapalıyken unutulmasın)
+  $('#tcode').textContent = mmss(S.time) + (S.rate !== 1 ? ` · ${rateLabel()}` : '');
 }
 
 function openProjectSettings(): void {
@@ -171,7 +179,7 @@ export function initTopbar(): void {
       else if (document.body.classList.contains('fs')) toggleFullscreen();
       return;
     }
-    if (typing || pickerOpen() || exportOpen() || galleryOpen() || learnOpen()) return;
+    if (typing || pickerOpen() || exportOpen() || galleryOpen() || learnOpen() || helpOpen()) return;
     const mod = e.ctrlKey || e.metaKey;
     const k = e.key.toLowerCase();
     if (mod && k === 'z') {
@@ -193,9 +201,17 @@ export function initTopbar(): void {
     } else if (e.key === 'Tab') {
       e.preventDefault();
       addModule();
+    } else if (keyBound(e.key)) {
+      // Klavye modülüne atanmış tuş: canlı gösteride oynatmayı bozmasın, yalnız modül kullanır
     } else if (e.key === ' ' && tag !== 'BUTTON') {
       e.preventDefault();
       togglePlay();
+    } else if ((e.key === ',' || e.key === '.') && !mod) {
+      e.preventDefault();
+      stepFrame(e.key === '.' ? 1 : -1); // bir kare geri / ileri
+    } else if ((e.key === '<' || e.key === '>') && !mod) {
+      e.preventDefault();
+      nudgeRate(e.key === '>' ? 1 : -1); // yavaşlat / hızlandır
     } else if (e.key === 'Home') {
       e.preventDefault();
       restartTime();

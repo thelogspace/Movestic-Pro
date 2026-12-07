@@ -42,6 +42,10 @@ export const S = {
   dt: 0,
   frame: 0,
   playing: true,
+  /** oynatma hızı (yavaş çekim 0,1×–2×); dışa aktarmada her zaman 1 */
+  rate: 1,
+  /** duraklatılmışken bir kare ileri: bir sonraki çizimde simülasyonlar bu kadar ilerler */
+  stepDt: 0,
   /** dışa aktarma sürüyor: küçük önizlemeler ve panel güncellemesi atlanır */
   exporting: false,
   /** kare kare (çevrimdışı) çizim sürüyor: döngü zamanı ilerletmez, kareleri dışa aktarma çizer */
@@ -58,6 +62,12 @@ export const S = {
   view: { x: 40, y: 40, z: 1 },
   ptr: { x: 0.5, y: 0.5, down: 0 },
 };
+
+/**
+ * Bu karede zaman ilerliyor mu: oynuyor ya da duraklatılmışken bir kare ileri adım atıldı (S.dt > 0).
+ * Simülasyonlar (parçacık, geri besleme, tepkime, zaman tüneli, optik akış) buna bakar.
+ */
+export const advancing = (): boolean => S.playing || S.dt > 0;
 
 /** Grafik: modüller, bağlantılar ve sahne hafızası (8 yuva; boş yuva null). */
 /** sid: projenin geçmişteki kimliği (proje dosyasıyla taşınır); name: proje adı (boşsa "Adsız"). */
