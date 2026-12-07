@@ -479,6 +479,22 @@
     "midi_audio_notes": {
       "name": "Sesten MIDI Notasına",
       "desc": "Müziğin bas vuruşları nota, tizi CC olarak gönderilir: ses dosyası ışık masasını ya da synth'i sürer"
+    },
+    "serial_pot": {
+      "name": "Potansiyometreyle Şekil",
+      "desc": "Karttaki potansiyometre (A0) şeklin boyunu ve rengini çevirir: elle tutulur bir VJ düğmesi"
+    },
+    "serial_two_sensors": {
+      "name": "İki Sensörle Parçacık",
+      "desc": "İlk sayı parçacıkları sağa sola taşır, ikincisi türbülansı açar: ışık, mesafe ya da eğim sensörü bağla"
+    },
+    "serial_led_music": {
+      "name": "Müzikle Yanan LED",
+      "desc": "Müziğin bas vuruşu 0–255 olarak karta gider: karttaki LED ya da LED şerit müzikle yanar"
+    },
+    "serial_track_servo": {
+      "name": "Hareketi İzleyen Servo",
+      "desc": "Kamerada izlenen nesnenin yatay konumu 0–180 derece olarak karta gider: servo motor seni izler"
     }
   },
   "viewer": {
@@ -524,7 +540,13 @@
     "midi_cc": "Kontrol {n} (kanal {ch}) eşlendi",
     "screen_fail": "Ekran yakalama başlatılamadı (bu tarayıcı desteklemiyor ya da izin verilmedi).",
     "midi_out": "MIDI çıkışı: {n} ({list})",
-    "midi_no_out": "MIDI çıkışı bulunamadı. Bir aygıt bağla ya da sanal MIDI kapısı aç."
+    "midi_no_out": "MIDI çıkışı bulunamadı. Bir aygıt bağla ya da sanal MIDI kapısı aç.",
+    "serial_unsupported": "Bu tarayıcı seri kapıyı desteklemiyor: masaüstünde Chrome ya da Edge kullan.",
+    "serial_fail": "Kart bağlanamadı (seçim iptal edildi ya da kapı başka bir programda açık).",
+    "serial_ready": "Kart bağlandı ({b} baud)",
+    "serial_data": "Karttan {n} satır geldi, son: {l}",
+    "serial_nodata": "Karttan veri gelmiyor: hız (baud) karttakiyle aynı mı, kart Serial.println ile yazıyor mu?",
+    "serial_closed": "Kart bağlantısı kesildi"
   },
   "connect": {
     "expects": "Bu giriş {type} bekliyor",
@@ -2504,6 +2526,37 @@
         "port": "Birden çok MIDI çıkışı varsa sırası; 0 bütün çıkışlara gönderir. Windows'ta başka programa göndermek için loopMIDI gibi bir sanal kapı kullan.",
         "saat": "Dörtlük başına 24 vuruş. Saat vuruşları önceden zamanlanır: kare hızı düşse de düzgün akar."
       }
+    },
+    "seri": {
+      "name": "Seri (Arduino)",
+      "desc": "Arduino, ESP32 gibi bir karttan USB ile gelen sayıyı 0–1 değere çevirir ya da bir sayıyı karta gönderir (LED, motor, röle). Kart her satırda sayı yollamalı: \"512\" ya da \"512,300\".",
+      "p": {
+        "yon": "Yön",
+        "baud": "Hız (baud)",
+        "sutun": "Sütun",
+        "alt": "Alt değer",
+        "ust": "Üst değer",
+        "yum": "Yumuşatma",
+        "deger": "Gönderilen değer",
+        "olcek": "Gönderme ölçeği",
+        "bagla": "Bağlan",
+        "kes": "Kes"
+      },
+      "o": {
+        "yon": ["Oku", "Gönder"],
+        "baud": ["9600", "19200", "38400", "57600", "115200", "250000"]
+      },
+      "act": {
+        "bagla": "Karta bağlan",
+        "kes": "Bağlantıyı kes"
+      },
+      "h": {
+        "baud": "Karttaki Serial.begin() ile aynı olmalı.",
+        "sutun": "Satırda birden çok sayı varsa kaçıncısı (\"512,300\": 1 → 512, 2 → 300). \"ad:değer\" biçimi de olur.",
+        "alt": "Bu sayı 0'a karşılık gelir. Arduino analogRead için 0–1023.",
+        "deger": "Göndermek istediğin sayıyı bu ayara bağla.",
+        "olcek": "0–1 değer bununla çarpılıp tam sayı olarak satır satır gider (255: LED parlaklığı için). Kartta Serial.parseInt() ile oku."
+      }
     }
   },
   "export": {
@@ -2647,7 +2700,8 @@
       "dosya": "görsel / video",
       "midi": "MIDI",
       "klavye": "klavye 1-2-3",
-      "dokun": "dokun / sürükle"
+      "dokun": "dokun / sürükle",
+      "seri": "Arduino (USB)"
     }
   },
   "learn": {
@@ -3105,6 +3159,24 @@
           "Ters yön de olur: + düğmesiyle bir <b>Ritim</b> ekle.",
           "Ritim'de <b>Saat</b>'i <b>MIDI saati</b> yap: tempo ve vuruşlar artık DAW'dan gelir, onun başla / dur'unu da izler.",
           "Hepsi bu. Hazır sahnelerde <b>LFO'dan MIDI CC'ye</b>, <b>DAW Saatine Eşit Nabız</b>, <b>Saat ve Davul Gönder</b> ve <b>Sesten MIDI Notasına</b>'ya bak."
+        ]
+      },
+      "p_seri": {
+        "title": "Arduino ile görüntü",
+        "desc": "Karttaki potansiyometre ya da sensörle şekli sür, ilmek'ten karta değer gönder (LED, servo)",
+        "steps": [
+          "Bir şekil hazır. Arduino gibi bir kartı USB ile bağlayacağız: + düğmesiyle <b>Seri (Arduino)</b> ekle (Sayı kategorisi).",
+          "<b>Karta bağlan</b> tarayıcıdan kapı seçtirir (masaüstünde Chrome / Edge). Kart her satırda sayı yazmalı, örneğin <b>Serial.begin(9600);</b> ve döngüde <b>Serial.print(analogRead(A0)); Serial.print(','); Serial.println(analogRead(A1));</b>",
+          "<b>Hız (baud)</b>'ı karttaki Serial.begin ile aynı yap: burada 9600.",
+          "<b>Sütun</b>'u 2 yap: satırdaki ikinci sayı (A1) okunur. \"ad:değer\" biçimi de olur.",
+          "<b>Üst değer</b>'i sensörün gerçekte ulaştığı en yüksek sayıya indir: aralık 0–1'e oturur.",
+          "Seri'nin çıkışını Şekil'in <b>Boyut</b> ayarına bağla: potansiyometreyi çevirince şekil büyüyüp küçülür.",
+          "<b>Yumuşatma</b>'yı artır: sensördeki titreme görüntüye geçmez.",
+          "Ters yön: karta değer gönderelim. İkinci bir <b>Seri (Arduino)</b> ekle; kapı ortak, yeniden bağlanmak gerekmez.",
+          "İkinci Seri'de <b>Yön</b>'ü <b>Gönder</b> yap. Değer 0–255 tam sayı olarak satır satır gider; kartta <b>Serial.parseInt()</b> ile okuyup <b>analogWrite</b> ile LED'e ver.",
+          "Gönderecek bir şey: + düğmesiyle bir <b>LFO</b> ekle.",
+          "LFO'nun çıkışını ikinci Seri'nin <b>Gönderilen değer</b> ayarına bağla: karttaki LED yavaşça yanıp söner.",
+          "Hepsi bu. Hazır sahnelerde <b>Potansiyometreyle Şekil</b>, <b>İki Sensörle Parçacık</b>, <b>Müzikle Yanan LED</b> ve <b>Hareketi İzleyen Servo</b>'ya bak."
         ]
       }
     },

@@ -1015,6 +1015,44 @@ const PROJECT: Tutorial[] = [
       look('#vw'),
     ],
   },
+  {
+    key: 'p_seri',
+    level: 'proje',
+    uses: ['sekil', 'seri', 'lfo', 'cikis'],
+    steps: (a) => [
+      withScene(() => a.fresh([['s', 'sekil', 20, 60, { sek: 3, boy: 0.3 }], OUT], [['s', 'o', 0]]), {
+        at: () => a.vis('#fab'),
+        // telefonda ayar sayfası açıkken + düğmesi gizli: seçim kalkınca sayfa kapanır
+        enter: () => a.select(null),
+        done: () => a.has('seri'),
+        show: () => a.place('seri', 20, 260),
+      }),
+      {
+        at: () => (a.selected() === 'seri' ? a.q('#panel .row[data-k="bagla"]') : a.el('seri')),
+        enter: () => a.select('seri'),
+      },
+      setStep(a, 'seri', 'baud', 0),
+      setStep(a, 'seri', 'sutun', 2),
+      setStep(a, 'seri', 'ust', 800),
+      linkStep(a, 'seri', 'sekil', 'boy', 0.08, 0.6),
+      setStep(a, 'seri', 'yum', 0.5),
+      {
+        at: () => a.vis('#fab'),
+        enter: () => a.select(null),
+        done: () => a.count('seri') >= 2,
+        show: () => a.place('seri', 290, 260),
+      },
+      setStep(a, 'seri#2', 'yon', 1),
+      {
+        at: () => a.vis('#fab'),
+        enter: () => a.select(null),
+        done: () => a.has('lfo'),
+        show: () => a.place('lfo', 290, 420),
+      },
+      linkStep(a, 'lfo', 'seri#2', 'deger', 0, 1),
+      look('#vw'),
+    ],
+  },
 ];
 
 export const TUTORIALS: Tutorial[] = [...BASIC, ...PROJECT];

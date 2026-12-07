@@ -52,6 +52,7 @@ import { smooth } from '../nodes/numbers/smooth';
 import { beat } from '../nodes/numbers/beat';
 import { midiIn } from '../nodes/numbers/midi-in';
 import { midiOut } from '../nodes/numbers/midi-out';
+import { serialNode } from '../nodes/numbers/serial-node';
 import { keyboard } from '../nodes/numbers/keyboard';
 import { gamepad } from '../nodes/numbers/gamepad';
 import { random } from '../nodes/numbers/random';
@@ -169,6 +170,7 @@ const ALL: NodeDef[] = [
   beat,
   midiIn,
   midiOut,
+  serialNode,
   keyboard,
   gamepad,
   random,

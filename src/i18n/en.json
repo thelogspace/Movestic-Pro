@@ -479,6 +479,22 @@
     "midi_audio_notes": {
       "name": "Audio to MIDI Notes",
       "desc": "The music's bass hits are sent as notes and the treble as CC: an audio file drives a lighting desk or synth"
+    },
+    "serial_pot": {
+      "name": "Shape by Potentiometer",
+      "desc": "The potentiometer on the board (A0) turns the shape's size and colour: a physical VJ knob"
+    },
+    "serial_two_sensors": {
+      "name": "Particles from Two Sensors",
+      "desc": "The first number moves the particles sideways, the second opens the turbulence: connect a light, distance or tilt sensor"
+    },
+    "serial_led_music": {
+      "name": "LED Lit by Music",
+      "desc": "The music's bass hit goes to the board as 0–255: an LED or LED strip on the board lights up with the music"
+    },
+    "serial_track_servo": {
+      "name": "Servo Following Motion",
+      "desc": "The horizontal position of the tracked object goes to the board as 0–180 degrees: a servo motor follows you"
     }
   },
   "viewer": {
@@ -524,7 +540,13 @@
     "midi_cc": "Control {n} (channel {ch}) mapped",
     "screen_fail": "Screen capture could not start (this browser does not support it or permission was denied).",
     "midi_out": "MIDI out: {n} ({list})",
-    "midi_no_out": "No MIDI output found. Connect a device or open a virtual MIDI port."
+    "midi_no_out": "No MIDI output found. Connect a device or open a virtual MIDI port.",
+    "serial_unsupported": "This browser doesn't support serial ports: use Chrome or Edge on desktop.",
+    "serial_fail": "Couldn't connect to the board (selection cancelled, or the port is open in another app).",
+    "serial_ready": "Board connected ({b} baud)",
+    "serial_data": "{n} lines from the board, last: {l}",
+    "serial_nodata": "No data from the board: does the speed (baud) match the board, and does it write with Serial.println?",
+    "serial_closed": "Board disconnected"
   },
   "connect": {
     "expects": "This input expects {type}",
@@ -2504,6 +2526,37 @@
         "port": "Which output, if there are several; 0 sends to all. On Windows use a virtual port such as loopMIDI to reach another app.",
         "saat": "24 ticks per quarter note. Ticks are scheduled ahead, so the clock stays steady even if the frame rate drops."
       }
+    },
+    "seri": {
+      "name": "Serial (Arduino)",
+      "desc": "Turns a number coming over USB from a board such as Arduino or ESP32 into a 0–1 value, or sends a number to the board (LED, motor, relay). The board should send numbers line by line: \"512\" or \"512,300\".",
+      "p": {
+        "yon": "Direction",
+        "baud": "Speed (baud)",
+        "sutun": "Column",
+        "alt": "Low value",
+        "ust": "High value",
+        "yum": "Smoothing",
+        "deger": "Value to send",
+        "olcek": "Send scale",
+        "bagla": "Connect",
+        "kes": "Disconnect"
+      },
+      "o": {
+        "yon": ["Read", "Send"],
+        "baud": ["9600", "19200", "38400", "57600", "115200", "250000"]
+      },
+      "act": {
+        "bagla": "Connect to board",
+        "kes": "Disconnect"
+      },
+      "h": {
+        "baud": "Must match Serial.begin() on the board.",
+        "sutun": "Which number, if a line has several (\"512,300\": 1 → 512, 2 → 300). \"name:value\" works too.",
+        "alt": "This number maps to 0. For Arduino analogRead use 0–1023.",
+        "deger": "Connect the number you want to send to this setting.",
+        "olcek": "The 0–1 value is multiplied by this and sent as a whole number, one per line (255 for LED brightness). Read it on the board with Serial.parseInt()."
+      }
     }
   },
   "export": {
@@ -2647,7 +2700,8 @@
       "dosya": "image / video",
       "midi": "MIDI",
       "klavye": "keys 1-2-3",
-      "dokun": "touch / drag"
+      "dokun": "touch / drag",
+      "seri": "Arduino (USB)"
     }
   },
   "learn": {
@@ -3105,6 +3159,24 @@
           "It works the other way too: add a <b>Beat</b> module with the + button.",
           "In Beat set <b>Clock</b> to <b>MIDI clock</b>: tempo and beats now come from the DAW, and it follows its start / stop.",
           "That's it. In the examples see <b>LFO to MIDI CC</b>, <b>Pulse Synced to DAW Clock</b>, <b>Send Clock and Drums</b> and <b>Audio to MIDI Notes</b>."
+        ]
+      },
+      "p_seri": {
+        "title": "Visuals with Arduino",
+        "desc": "Drive a shape with a potentiometer or sensor on the board, and send values from ilmek to the board (LED, servo)",
+        "steps": [
+          "A shape is ready. We'll connect a board such as Arduino over USB: add a <b>Serial (Arduino)</b> with the + button (Number category).",
+          "<b>Connect to board</b> lets you pick the port in the browser (Chrome / Edge on desktop). The board should print numbers line by line, for example <b>Serial.begin(9600);</b> and in the loop <b>Serial.print(analogRead(A0)); Serial.print(','); Serial.println(analogRead(A1));</b>",
+          "Set <b>Speed (baud)</b> to match Serial.begin on the board: 9600 here.",
+          "Set <b>Column</b> to 2: the second number on the line (A1) is read. \"name:value\" works too.",
+          "Lower <b>High value</b> to the highest number the sensor really reaches: the range fits 0–1.",
+          "Connect the Serial output to the Shape's <b>Size</b>: turn the potentiometer and the shape grows and shrinks.",
+          "Raise <b>Smoothing</b>: sensor jitter stays out of the picture.",
+          "The other way: let's send a value to the board. Add a second <b>Serial (Arduino)</b>; the port is shared, no need to connect again.",
+          "In the second Serial set <b>Direction</b> to <b>Send</b>. The value goes out as a whole number 0–255, one per line; read it on the board with <b>Serial.parseInt()</b> and pass it to an LED with <b>analogWrite</b>.",
+          "Something to send: add an <b>LFO</b> with the + button.",
+          "Connect the LFO output to the second Serial's <b>Value to send</b>: the LED on the board fades in and out.",
+          "That's it. In the examples see <b>Shape by Potentiometer</b>, <b>Particles from Two Sensors</b>, <b>LED Lit by Music</b> and <b>Servo Following Motion</b>."
         ]
       }
     },
