@@ -2766,6 +2766,48 @@
           "Şimdi <b>1</b>'e dokun: ayarlar seçili geçiş süresinde yumuşakça sahne 1'e döner.",
           "Sahneler projeyle kaydedilir. Canlı gösteride klavyede 1–8 sahne çağırır, Shift + 1–8 kaydeder; ikinci ekrana çıkışla projektöre gönder."
         ]
+      },
+      "p_mapping": {
+        "title": "3B mapping: küpü kalibre et",
+        "desc": "Sanal kamerayı gerçek projektöre eşle, kutunun kenarlarını ve üstünde gezen ışığı yansıt",
+        "steps": [
+          "Beyaz bir küp hazır; gerçek bir kutuyu temsil ediyor. Render'da <b>Kamera</b>'yı <b>Projektör (kalibre)</b> yap: sanal kamera projektörün yerine geçecek.",
+          "<b>Kalibre et</b>'e bas: önizleme tam ekran olur, modelin köşe noktaları görünür.",
+          "Bir noktayı, gerçek kutuda göründüğü yere sürükle. Kamera her harekette yeniden hesaplanır; model parmağını izler.",
+          "Alttaki çubuk kaç nokta sabitlendiğini ve ortalama hatayı gösterir. Gerçekte 4–6 köşeyi sürükle; çift dokunma noktayı serbest bırakır.",
+          "<b>Bitti</b>'ye bas: kalibrasyon projeyle kaydedilir.",
+          "<b>3B mapping efekti</b> grubunda <b>Efekt</b>'i <b>Kenar çizgileri</b> yap: kutunun keskin kenarları ışıkla çizilir.",
+          "<b>Gölgelemeyi karart</b>'ı 1 yap: kutunun kendisi karanlık kalır, yalnız çizgiler yansır.",
+          "Efekti <b>Tarama çizgisi</b> yap: ışık kutunun üstünde aşağıdan yukarı gezer.",
+          "Gerçek kutuya yansıtmak için Menü → Ekrana gönder ile projektöre çıkış ver, kalibrasyonu orada yap. Hazır sahnelerde <b>3B Mapping</b> kategorisinde 13 örnek var."
+        ]
+      },
+      "p_takip": {
+        "title": "Hareketi takip et",
+        "desc": "Hareket eden bir nesneyi bul, konumunu parçacıklara bağla",
+        "steps": [
+          "Bir daire sağa sola gidiyor; kamerada bir el ya da insan gibi. <b>Takip</b> modülü onu buluyor (kamerayla da aynısı çalışır).",
+          "Takip'in <b>Görünüm</b>'ünü <b>Karartılmış + işaret</b> yap: bulunan nesnenin kutusu ve merkezi görünür.",
+          "<b>+ Modül</b> ile <b>Takip Verisi</b> ekle (Takip kategorisi): konumu sayıya çevirir.",
+          "Takip'in çıkışını Takip Verisi'ne bağla.",
+          "Takip Verisi'ni Parçacık'ın <b>Yayıcı X</b> ayarına bağla: parçacıklar nesneyi izler.",
+          "Takip'in <b>Yumuşatma</b>'sını artır: hareket daha akıcı, titremesiz olur.",
+          "Kamerayla dene: Kaynak'ı Kamera yap; <b>Ne takip edilsin</b>'den insan, el, renk ya da önizlemede kutuyla seçtiğin nesneyi seç."
+        ]
+      },
+      "p_kavisli": {
+        "title": "Kavisli yüzey ve maske",
+        "desc": "Görüntüyü ızgarayla bük, kenarını harmanla, taşan ışığı maskeyle kes",
+        "steps": [
+          "Numaralı test deseni hazır. Zincirine <b>Izgara Bükme</b> ekle (Efekt kategorisi).",
+          "Önizlemedeki ortadaki noktayı sürükle: görüntü kavisli bir yüzeye göre bükülür.",
+          "<b>Nokta sayısı</b>'nı 4 × 4 yap: biçim korunur, daha ince ayar için nokta artar.",
+          "<b>Kenar harmanlama</b> grubunda <b>Sağ kenar</b>'ı artır: iki projektör yan yana bindiğinde geçiş görünmez olur.",
+          "Zincire <b>Çokgen Maske</b> ekle: yüzeyin dışına taşan ışığı keser.",
+          "Kenarın ortasındaki küçük beyaz noktayı sürükle: yeni köşe eklenir. Bir köşeye çift dokununca silinir.",
+          "<b>Kenar yumuşaklığı</b>'nı artır: maske kenarı yumuşar.",
+          "Her yüzey için ayrı içerik ve maske kurup Karıştır ile birleştirebilirsin; hazır sahnelerde <b>Kavisli Duvar</b> ve <b>Pencere Maskeleri</b>'ne bak."
+        ]
       }
     },
     "auto": "Otomatik oynat",

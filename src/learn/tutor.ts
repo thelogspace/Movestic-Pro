@@ -130,6 +130,24 @@ const API: TutApi = {
   click(sel) {
     document.querySelector<HTMLElement>(sel)?.click();
   },
+  drag(sel, dx, dy) {
+    const el = document.querySelector(sel);
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const x = r.left + r.width / 2;
+    const y = r.top + r.height / 2;
+    const ev = (type: string, k: number) =>
+      new PointerEvent(type, {
+        bubbles: true,
+        clientX: x + dx * k,
+        clientY: y + dy * k,
+        pointerId: 1,
+        isPrimary: true,
+      });
+    el.dispatchEvent(ev('pointerdown', 0));
+    for (let i = 1; i <= 6; i++) el.dispatchEvent(ev('pointermove', i / 6));
+    el.dispatchEvent(ev('pointerup', 1));
+  },
   exportOpen,
   openExport,
   cues: () => G.cues.filter(Boolean).length,

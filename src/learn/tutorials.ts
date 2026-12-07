@@ -34,6 +34,8 @@ export interface TutApi {
   pickerOpen(): boolean;
   popOpen(): boolean;
   click(sel: string): void;
+  /** Öğeyi işaretçiyle sürükler (önizlemedeki tutamaçlar için "Bana göster"). */
+  drag(sel: string, dx: number, dy: number): void;
   exportOpen(): boolean;
   openExport(): void;
   playing(): boolean;
@@ -663,9 +665,126 @@ const PROJECT: Tutorial[] = [
       look('#vw'),
     ],
   },
+  {
+    key: 'p_mapping',
+    level: 'proje',
+    uses: ['geometri', 'render', 'cikis'],
+    steps: (a) => [
+      withScene(
+        () =>
+          a.fresh(
+            [
+              ['g', 'geometri', 20, 60, { sek: 0, dhiz: 0, renk: '#ffffff', boy: 1.5 }],
+              ['r', 'render', 260, 60, { arka: '#000000', yor: 0, aci: 30, yuk: 22, mes: 4.6 }],
+              OUT,
+            ],
+            [
+              ['g', 'r', 0],
+              ['r', 'o', 0],
+            ],
+          ),
+        setStep(a, 'render', 'kam', 1),
+      ),
+      {
+        at: () => a.q('#panel .row[data-k="kalibre"] button') ?? a.el('render'),
+        enter: () => a.select('render'),
+        done: () => !!a.vis('#calib'),
+        show: () => a.click('#panel .row[data-k="kalibre"] button'),
+      },
+      {
+        at: '#calib g[data-vi]',
+        done: () => String(a.p('render', 'pins') ?? '') !== '',
+        show: () => a.drag('#calib g[data-vi]', 24, -14),
+      },
+      look('#calib .cinfo'),
+      { at: '#calib .cdone', done: () => !a.vis('#calib'), show: () => a.click('#calib .cdone') },
+      setStep(a, 'render', 'mfx', 7),
+      setStep(a, 'render', 'mkar', 1),
+      setStep(a, 'render', 'mfx', 1),
+      look('#vw'),
+    ],
+  },
+  {
+    key: 'p_takip',
+    level: 'proje',
+    uses: ['sekil', 'donustur', 'lfo', 'takip', 'takipv', 'parcacik', 'karistir', 'cikis'],
+    steps: (a) => [
+      withScene(
+        () =>
+          a.fresh(
+            [
+              ['s', 'sekil', 20, 40, { sek: 0, boy: 0.22 }],
+              ['l', 'lfo', 20, 220, { hiz: 0.15 }],
+              ['d', 'donustur', 220, 40, {}],
+              ['t', 'takip', 420, 40, {}],
+              ['p', 'parcacik', 420, 260, { oran: 1500, eboy: 0.08 }],
+              ['m', 'karistir', 620, 40, { mod: 1, mik: 1 }],
+              ['o', 'cikis', 820, 40, {}],
+            ],
+            [
+              ['s', 'd', 0],
+              ['l', 'd', 'px', -0.6, 0.6],
+              ['d', 't', 0],
+              ['t', 'm', 0],
+              ['p', 'm', 1],
+              ['m', 'o', 0],
+            ],
+          ),
+        look(() => a.el('takip')),
+      ),
+      setStep(a, 'takip', 'gor', 2),
+      {
+        at: () => a.vis('#fab'),
+        done: () => a.has('takipv'),
+        show: () => a.place('takipv', 420, 440),
+      },
+      linkStep(a, 'takip', 'takipv', 0),
+      linkStep(a, 'takipv', 'parcacik', 'ex', -1.6, 1.6),
+      setStep(a, 'takip', 'yum', 0.8),
+      look('#vw'),
+    ],
+  },
+  {
+    key: 'p_kavisli',
+    level: 'proje',
+    uses: ['testdesen', 'izgarab', 'cokmaske', 'cikis'],
+    steps: (a) => {
+      let w0: unknown;
+      let m0: unknown;
+      return [
+        withScene(
+          () => a.fresh([['td', 'testdesen', 20, 60, { tip: 2, hucre: 6 }], OUT], [['td', 'o', 0]]),
+          addStep(a, 'izgarab', 'testdesen'),
+        ),
+        {
+          at: '#ptsed circle.pt[data-i="4"]',
+          enter: () => {
+            a.select('izgarab');
+            w0 = a.p('izgarab', 'pts');
+          },
+          done: () => a.p('izgarab', 'pts') !== w0,
+          show: () => a.drag('#ptsed circle.pt[data-i="4"]', 30, -20),
+        },
+        setStep(a, 'izgarab', 'nok', 1),
+        setStep(a, 'izgarab', 'hsag', 0.15),
+        addStep(a, 'cokmaske', 'izgarab'),
+        {
+          at: '#ptsed circle.mid[data-mid="0"]',
+          enter: () => {
+            a.select('cokmaske');
+            m0 = a.p('cokmaske', 'pts');
+          },
+          done: () => a.p('cokmaske', 'pts') !== m0,
+          show: () => a.drag('#ptsed circle.mid[data-mid="0"]', 0, 30),
+        },
+        setStep(a, 'cokmaske', 'yum', 0.02),
+        look('#vw'),
+      ];
+    },
+  },
 ];
 
 export const TUTORIALS: Tutorial[] = [...BASIC, ...PROJECT];
 
 /** Öğren ekranındaki hazır sahneler (galeride küçük görseli olanlardan). */
-export const FEATURED = ['kinetic', 'fireworks', 'gyroid', 'cloud_image'] as const;
+export const FEATURED = ['map_cube_edges', 'kinetic', 'fireworks', 'cloud_image'] as const;

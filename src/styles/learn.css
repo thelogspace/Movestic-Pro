@@ -292,6 +292,10 @@ button.pri svg {
 #tut[hidden] {
   display: none;
 }
+/* tam ekran önizlemede (kalibrasyon) eğitim kartı görünür kalsın */
+body.fs #tut {
+  z-index: 103;
+}
 .tutring {
   position: fixed;
   border-radius: 12px;

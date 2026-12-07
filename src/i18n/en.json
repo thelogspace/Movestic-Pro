@@ -2766,6 +2766,48 @@
           "Now tap <b>1</b>: the settings morph smoothly back to scene 1 over the chosen time.",
           "Scenes are saved with the project. In a live show, keys 1–8 recall and Shift + 1–8 save; send it to a projector with the second-screen output."
         ]
+      },
+      "p_mapping": {
+        "title": "3D mapping: calibrate a cube",
+        "desc": "Match the virtual camera to a real projector, project the box's edges and a light moving across it",
+        "steps": [
+          "A white cube is ready; it stands for a real box. In Render, set <b>Camera</b> to <b>Projector (calibrated)</b>: the virtual camera takes the projector's place.",
+          "Press <b>Calibrate</b>: the preview goes full screen and the model's corner points appear.",
+          "Drag a point to where it appears on the real box. The camera is solved again on every move; the model follows your finger.",
+          "The bar at the bottom shows how many points are pinned and the mean error. For real, drag 4–6 corners; a double-tap releases a point.",
+          "Press <b>Done</b>: the calibration is saved with the project.",
+          "In the <b>3D mapping effect</b> group set <b>Effect</b> to <b>Edge lines</b>: the box's sharp edges are drawn in light.",
+          "Set <b>Darken shading</b> to 1: the box itself stays dark and only the lines are projected.",
+          "Switch the effect to <b>Scan line</b>: light travels up across the box.",
+          "To project onto a real box, send the output to the projector with Menu → Send to screen and calibrate there. Ready scenes have 13 examples in the <b>3D Mapping</b> category."
+        ]
+      },
+      "p_takip": {
+        "title": "Track motion",
+        "desc": "Find a moving object and connect its position to particles",
+        "steps": [
+          "A circle moves left and right, like a hand or a person on camera. The <b>Tracking</b> module finds it (it works the same with a camera).",
+          "Set Tracking's <b>View</b> to <b>Dimmed + marks</b>: the box and center of the found object appear.",
+          "Add <b>Tracking Data</b> with <b>+ Module</b> (Tracking category): it turns the position into a number.",
+          "Connect Tracking's output to Tracking Data.",
+          "Connect Tracking Data to the Particles <b>Emitter X</b> setting: the particles follow the object.",
+          "Raise Tracking's <b>Smoothing</b>: the motion gets smoother, without jitter.",
+          "Try it with a camera: set the source to Camera; in <b>What to track</b> pick person, hand, color or an object you box in the preview."
+        ]
+      },
+      "p_kavisli": {
+        "title": "Curved surface and mask",
+        "desc": "Bend the image with a grid, blend its edge, cut spilling light with a mask",
+        "steps": [
+          "A numbered test pattern is ready. Add <b>Mesh Warp</b> to its chain (Effect category).",
+          "Drag the middle point in the preview: the image bends to fit a curved surface.",
+          "Set <b>Points</b> to 4 × 4: the shape is kept and you get more points for finer control.",
+          "In the <b>Edge blending</b> group raise <b>Right edge</b>: when two projectors overlap side by side the seam disappears.",
+          "Add <b>Polygon Mask</b> to the chain: it cuts light spilling off the surface.",
+          "Drag the small white point in the middle of an edge: a new corner is added. Double-tap a corner to delete it.",
+          "Raise <b>Edge softness</b>: the mask edge gets soft.",
+          "You can build separate content and masks for each surface and combine them with Blend; see <b>Curved Wall</b> and <b>Window Masks</b> in the ready scenes."
+        ]
       }
     },
     "auto": "Autoplay",

@@ -51,7 +51,11 @@ function build(): HTMLDivElement {
     if (!h || !s) return;
     e.preventDefault();
     e.stopPropagation();
-    (e.target as Element).setPointerCapture?.(e.pointerId);
+    try {
+      (e.target as Element).setPointerCapture(e.pointerId);
+    } catch {
+      /* eğitimin yapay işaretçisi: yakalama gerekmez */
+    }
     const c = h.querySelector('circle');
     drag = {
       vi: Number(h.dataset.vi),

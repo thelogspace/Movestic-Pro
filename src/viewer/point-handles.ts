@@ -35,7 +35,11 @@ function build(): HTMLDivElement {
     if (!n || !h) return;
     e.preventDefault();
     e.stopPropagation();
-    el.setPointerCapture(e.pointerId);
+    try {
+      el.setPointerCapture(e.pointerId);
+    } catch {
+      /* eğitimin yapay işaretçisi: yakalama gerekmez */
+    }
     const pts = pointsOf(n);
     let i = Number(h.dataset.i ?? -1);
     if (h.dataset.mid !== undefined && pts.length < MASK_MAX) {

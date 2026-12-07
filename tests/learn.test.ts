@@ -74,7 +74,7 @@ describe('tutorial update rule', () => {
 });
 
 describe('tutorials', () => {
-  const DYNAMIC_IDS = new Set(['tut', 'exp', 'pop', 'pkgrid', 'panel', 'wg', 'vw', 'cues']);
+  const DYNAMIC_IDS = new Set(['tut', 'exp', 'pop', 'pkgrid', 'panel', 'wg', 'vw', 'cues', 'calib', 'ptsed']);
 
   it('keys are unique and the first one teaches the tutorial system itself', () => {
     const keys = TUTORIALS.map((x) => x.key);
