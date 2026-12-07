@@ -132,6 +132,28 @@
   border-radius: 5px;
   padding: 1px 5px;
 }
+/* modül kutusu + köşesindeki "?" (yardım) */
+.tilew {
+  position: relative;
+  display: grid;
+}
+.tilew .tile small {
+  padding-right: 26px;
+}
+.tilehelp {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  color: var(--mut);
+}
+.tilehelp:hover,
+.tilehelp:focus-visible {
+  color: var(--ink);
+}
+.tilew:has(.tile:hover) .tile,
+.tilew:has(.tilehelp:hover) .tile {
+  border-color: var(--c);
+}
 .empty {
   grid-column: 1/-1;
   color: var(--mut);

@@ -517,6 +517,10 @@
     "artnet_camera_wall": {
       "name": "Kameradan LED Duvar",
       "desc": "Kamera görüntüsü 32×18 LED duvara (4 evren) gider: önünde dans eden LED'lerde görünür"
+    },
+    "motion_blur_real": {
+      "name": "Doğal Hareket Bulanıklığı",
+      "desc": "Hızlı yıldız uzun iz, yavaş daire kısa iz bırakır, duran halka keskin kalır: Hız Bulanıklığı her pikselin gerçek hareketini ölçer"
     }
   },
   "viewer": {
@@ -1528,16 +1532,23 @@
     },
     "hizbul": {
       "name": "Hız Bulanıklığı",
-      "desc": "Merkeze doğru (yakınlaşma), dönen ya da tek yönlü hareket bulanıklığı.",
+      "desc": "Hareket bulanıklığı. Gerçek hareket: kameranın deklanşörü gibi, her pikselin önceki kareden bu yana gittiği yönde ve kadar bulandırır; duran yerler keskin kalır. Ötekiler bütün görüntüyü merkeze doğru, dönerek ya da tek yönde bulandırır.",
       "p": {
         "tip": "Tip",
         "mik": "Miktar",
         "ang": "Yön",
         "cx": "Merkez X",
-        "cy": "Merkez Y"
+        "cy": "Merkez Y",
+        "aci": "Deklanşör açısı",
+        "hass": "Hassasiyet"
       },
       "o": {
-        "tip": ["Yakınlaş", "Döndür", "Yön"]
+        "tip": ["Yakınlaş", "Döndür", "Yön", "Gerçek hareket"]
+      },
+      "h": {
+        "tip": "Gerçek hareket, girişteki hareketi kareden kareye ölçer: hızlı giden nesneler uzun, yavaşlar kısa iz bırakır.",
+        "aci": "Sinemadaki gibi: 180° doğal film görünümü, 360° bir kare boyunca açık (daha uzun iz), 90° keskin ve kesik.",
+        "hass": "Ölçülen hızı büyütür ya da küçültür. Çok hızlı ya da çok yavaş sahnelerde ayarla."
       }
     },
     "raster": {
@@ -3397,5 +3408,909 @@
     "updated": "ilmek {v} sürümüne güncellendi",
     "whats_new": "Yenilikler",
     "web": "Sitede de"
+  },
+  "help": {
+    "gradyan": {
+      "what": "İki renk arasında yumuşak bir geçiş üretir: doğrusal, dairesel, açısal ya da elmas biçiminde. Tekrar ile geçiş şeritlere bölünür, akış hızıyla renkler kayar. Arka plan, ışık süzmesi ya da başka modüller için maske olarak kullanılır.",
+      "how": [
+        "+ Modül › Kaynak › Gradyan ekle ve çıkışını Çıkış'a ya da bir efekte bağla.",
+        "Tip ile geçişin biçimini, Açı ile yönünü seç.",
+        "Tekrar'ı artırıp şeritli bir desen yap; Akış hızı ile renkleri kaydır.",
+        "Renkleri değiştirmek için ardına Renk Haritası ya da Gradyan Harita koy."
+      ],
+      "tips": [
+        "Karıştır modülünün Maske girişine bağlarsan iki görüntü arasında yumuşak geçiş olur.",
+        "Dairesel tip + Geri Besleme hipnotik tüneller verir."
+      ]
+    },
+    "gurultu": {
+      "what": "Canlı, akan doğal bir doku üretir: bulut, türbülans, sırt (dağ sırtı gibi keskin çizgiler) ya da hücre. Zamanla akar; duman, su, ateş, mermer gibi görüntülerin ve birçok efektin (Yer Değiştir, Dalgalandır, maske) hammaddesidir.",
+      "how": [
+        "Gürültü ekle; Tip ile dokunun karakterini seç.",
+        "Ölçek ile desenin büyüklüğünü, Detay ile ince ayrıntı katmanlarını ayarla.",
+        "Hız ile akışı, Kontrast ile koyu-açık farkını belirle.",
+        "Gri sonucu renklendirmek için ardına Renk Haritası bağla."
+      ],
+      "tips": [
+        "Tohum'u değiştirince aynı ayarlarla farklı bir desen elde edersin.",
+        "Yer Değiştir'in Harita girişine bağlarsan sıvı gibi bir bozulma olur."
+      ]
+    },
+    "sekil": {
+      "what": "Saydam zemin üstünde daire, kare, halka, çokgen ya da yıldız çizer. Konumu, boyu, dönüşü ve rengi ayarlanır; istenirse yalnız çizgisi kalır. Logolar, ritimle büyüyen şekiller ve parçacık yayıcı görüntüleri için temel yapı taşıdır.",
+      "how": [
+        "Şekil ekle ve Şekil ayarından biçimi seç (çokgen ve yıldızda Kenar sayısı açılır).",
+        "Boyut, X / Y konumu ve Döndür ile yerleştir; Renk ile boya.",
+        "Sadece çizgi'yi açıp Kalınlık ile çerçeve yap.",
+        "Bir ayarı canlandırmak için yanındaki dalga düğmesine bas ya da LFO / Ses bağla."
+      ],
+      "tips": [
+        "Geri Besleme ile birlikte kullanınca şekil iz bırakır.",
+        "Yumuşaklık kenarları ışıklı ve bulanık yapar."
+      ]
+    },
+    "desen": {
+      "what": "Kayan çizgi, dama, nokta, ızgara ya da dalga deseni üretir. Sıklık, açı ve kalınlıkla ayarlanır; kayma hızı ile hareket eder. Op-art görüntüler, arka planlar ve maskeler için.",
+      "how": [
+        "Desen ekle, Tip ile desen türünü seç.",
+        "Sıklık ile tekrar sayısını, Açı ile yönünü ayarla.",
+        "Kalınlık ile çizgi / nokta inceliğini belirle; Kayma hızı ile hareket ettir.",
+        "Ardına Polar koyup daireye sararak tünel yap."
+      ],
+      "tips": ["Karıştır'da Fark modu ile iki desen moiré (hare) etkisi verir."]
+    },
+    "testdesen": {
+      "what": "Projektörü yüzeye hizalamak için hazır test görüntüleri: hizalama ızgarası, dama, numaralı hücreler, renk çubukları, gri basamaklar ve düz renk. Çizgiler tam piksel kalınlığında, hücreler kare kalır; böylece eğrilik ve odak kolayca görülür.",
+      "how": [
+        "Test Deseni ekle ve Çıkış'a bağla; çıkışı projektöre gönder (Menü › Ekrana gönder).",
+        "Tip ile deseni seç; Yatay hücre sayısı ile ızgara sıklığını ayarla.",
+        "Köşe Sabitle, Izgara Bükme ya da Render kalibrasyonunu bu desene bakarak yap.",
+        "Bitince Test Deseni'ni gerçek içerikle değiştir."
+      ],
+      "tips": [
+        "Numaralı ızgara, birden çok projektörde hangi parçanın nereye düştüğünü gösterir.",
+        "Gri basamaklar projektörün parlaklık ve kontrast ayarı içindir."
+      ]
+    },
+    "gorsel": {
+      "what": "Kendi fotoğrafını ya da videonu kaynak olarak kullanır. Dosya cihazında saklanır, proje yeniden açılınca geri gelir. Videonun sesi açılabilir ve dışa aktarılan videoya eklenir.",
+      "how": [
+        "Görsel / Video ekle; Dosya satırından bir görüntü ya da video seç.",
+        "Yerleşim ile Doldur (kenarlar kırpılır) ya da Sığdır (tamamı görünür) seç.",
+        "Aynala ile yatay çevir; video ise istersen Videonun sesi'ni aç.",
+        "Ardına efektler bağla (Renk Ayarı, Kenar, Karakter…)."
+      ],
+      "tips": ["Parçacık modülünün Yayıcı görüntü girişine bağlarsan parçacıklar görüntünün parlak yerlerinden çıkar."]
+    },
+    "kamera": {
+      "what": "Cihaz kamerasını ya da ekran / pencere / sekme yakalamayı canlı kaynak yapar. Takip, optik akış, kenar ve maske efektleri için girdi olur. Görüntü yalnız cihazda işlenir, kaydedilmez.",
+      "how": [
+        "Kamera ekle; Kamera düğmesiyle başlat ve tarayıcının izin sorusunu onayla.",
+        "Telefonda Ön / Arka kamerayı seç; Kaynak ile ekran yakalamaya geçebilirsin.",
+        "Yerleşim ve Aynala ile görüntüyü düzenle.",
+        "Ardına Takip, Kenar, Karakter ya da Optik Akış koy."
+      ],
+      "tips": [
+        "Ekran yakalama ile başka bir programın penceresini ilmek'e alıp efekt ekleyebilirsin.",
+        "Işık az ise görüntü gürültülü olur; takip daha az güvenilir çalışır."
+      ]
+    },
+    "hucre": {
+      "what": "Voronoi hücre deseni üretir: düz renkli hücreler, kenarlar, çatlak toprak ya da ışıyan çekirdekler. Hücre noktaları zamanla salınır, desen canlı kalır. Organik dokular, kristal ve deri görüntüleri için.",
+      "how": [
+        "Hücre ekle, Görünüm ile türünü seç.",
+        "Ölçek ile hücre sayısını, Dağınıklık ile düzensizliği ayarla.",
+        "Salınım hızı ile hareketi, Kenar kalınlığı ile çizgileri belirle.",
+        "Hücre başına renk'i aç ya da Zemin / Renk ile iki renk seç."
+      ],
+      "tips": ["Normal Harita + Işık ile hücreler kabartma gibi görünür."]
+    },
+    "fraktal": {
+      "what": "Julia ya da Mandelbrot kümesini gerçek zamanda çizer. Yakınlaşma üsteldir: her bir birim iki kat yakınlaşma demektir; Zaman modülünü bağlayıp sonsuz dalış yapılır. Julia'da sabit değiştikçe biçim canlı gibi değişir.",
+      "how": [
+        "Fraktal ekle; Küme ile Julia ya da Mandelbrot seç.",
+        "Merkez X / Y ile ilginç bir bölgeye git, Yakınlaşma'yı artır.",
+        "Ayrıntı (adım) yakınlaştıkça artırılmalı; yoksa kenarlar düzleşir.",
+        "Renk tonu ve Renk tekrarı ile renklendir; Julia sabitlerine LFO bağla."
+      ],
+      "tips": [
+        "Mandelbrot'ta kenar bölgeleri (siyahın hemen yanı) en ayrıntılı yerlerdir.",
+        "Yüksek ayrıntı ekran kartını zorlar; telefonda ılımlı tut."
+      ]
+    },
+    "isinsahne": {
+      "what": "Uzaklık alanıyla (ray marching) çizilen sonsuz 3B sahneler: tünel, küre alanı, gyroid, simit alanı, kutu şehri. Kamera sürekli ileri uçar; sis, parlama ve ışıma ile derinlik hissi verir.",
+      "how": [
+        "Işın Sahnesi ekle, Sahne ile ortamı seç.",
+        "Uçuş hızı ve Dönüş ile kamera hareketini ayarla.",
+        "Sis ve Derinlikte ton kayması ile uzaklığı vurgula.",
+        "Renk ve Sis / arka renklerini seç; Işıma'yı Ses'e bağlayıp müzikle parlat."
+      ],
+      "tips": ["Ağır bir modüldür; telefonda kaliteyi 540p'de tut."]
+    },
+    "spektrum": {
+      "what": "Sesin frekanslarını çubuklar, ayna çubuklar, daire ya da dalga çizgisi olarak çizer. Yalnız girişine bağlı Ses modülünü dinler; bağlı değilse boş kalır. Müzik videoları ve canlı görseller için.",
+      "how": [
+        "Önce Ses modülü ekle (mikrofon ya da dosya) ve başlat.",
+        "Spektrum ekle; Ses modülünün çıkışını Spektrum'un girişine bağla.",
+        "Görünüm ile çizim biçimini, Çubuk sayısı ile ayrıntıyı seç.",
+        "Kazanç ve Yükseklik ile boyu, Yumuşatma ile titremeyi ayarla."
+      ],
+      "tips": [
+        "Ardına Parlama ve Geri Besleme koyunca ışıklı izler oluşur.",
+        "Daire görünümü + Kaleydoskop çiçek gibi desenler verir."
+      ]
+    },
+    "tepkime": {
+      "what": "İki kimyasalın birbirine dönüşmesini taklit eden tepkime-yayılım simülasyonu. Kendi kendine mercan, labirent, hücre bölünmesi, solucan ve dalga desenleri büyütür. Girişteki parlak yerler tohum olur; önizlemede parmakla da çizilebilir.",
+      "how": [
+        "Tepkime-Yayılım ekle; Desen ile hazır bir davranış seç.",
+        "Önizlemede sürükleyerek tohum çiz ya da girişine bir görüntü / yazı bağlayıp Girişten tohum'u aç.",
+        "Kare başına adım ile büyüme hızını ayarla.",
+        "Zemin / Renk ve Keskinlik ile görünümü belirle; Sıfırla ile baştan başla."
+      ],
+      "tips": [
+        "Özel desende Besleme ve Öldürme'yi çok az değiştirmek bambaşka davranışlar verir.",
+        "Yazıyı tohum yapınca harflerden mercan büyür."
+      ]
+    },
+    "yazi": {
+      "what": "Animasyonlu yazı modülü: harf, kelime ya da satır bazında 15 giriş animasyonu (daktilo, belir, düş, şifre çöz…), dalga, titreme, nabız, yol boyunca ve kayan yazı. Yazı tipi, dolgu geçişi, kontur, ışıma ve gölge ile biçimlendirilir.",
+      "how": [
+        "Yazı ekle ve metni Yazı alanına yaz (Enter ile yeni satır).",
+        "Yazı tipi, Hizalama ve Dolgu ile görünümü seç.",
+        "Animasyon grubunda giriş animasyonunu, birimini (harf / kelime) ve sırasını seç.",
+        "Zaman ile döngü, bir kez ya da Elle (ilerlemeyi bir sayıya bağla) seç."
+      ],
+      "tips": [
+        "Ses ya da Ritim'i Nabız'a bağlayınca yazı müzikle atar.",
+        "Parçacık modülünün Hedef şekil girişine bağlarsan parçacıklar yazıyı oluşturur."
+      ]
+    },
+    "parcacik": {
+      "what": "GPU üzerinde yüz binlerce parçacık çalıştıran sistem. Yayıcılar (nokta, küre, görüntü, 3B model…), yer çekimi, rüzgâr, türbülans, girdap, çekim, sekme, sürü davranışı, ömür boyunca boyut / opaklık / renk eğrileri, izler, alt yayıcılar, sis ve parçacık gölgesi içerir. Hazır ayarlarla hızlı başlanır.",
+      "how": [
+        "Parçacık ekle; Hazır ayar ile bir başlangıç seç (havai fişek, kar, duman, sürü…).",
+        "Yayıcı grubunda biçimi, oranı ve konumu ayarla.",
+        "Hareket ve Kuvvetler gruplarında hız, yer çekimi, türbülans ve girdabı belirle.",
+        "Görünüm gruplarında boyut / opaklık eğrisi, renk modu, iz ve alt yayıcıyı aç."
+      ],
+      "tips": [
+        "Hedef şekil girişine Yazı bağla: parçacıklar yazıyı oluşturur.",
+        "Çok parçacık ekran kartını zorlar; telefonda 16 bin ile başla."
+      ]
+    },
+    "bulut": {
+      "what": "Binlerce noktayı ızgara, küre, simit, silindir, galaksi, sarmal ya da küp yüzeyi biçiminde dizer ve fraktal alanlarla bükerek 3B nokta bulutu çizer. Noktalar ya da çizgiler olarak gösterilir; dalga, dağılım ve küresel bozulma ile canlanır.",
+      "how": [
+        "Nokta Bulutu ekle, Form ile biçimi seç.",
+        "Nokta sayısı (X / Y / Z) ve boyutlarla yoğunluğu ayarla.",
+        "Fraktal alan ve Dalga gruplarıyla biçimi boz, Dönme hızı ile döndür.",
+        "Çizim ve Renk modu ile görünümü belirle; Katman haritası girişine görüntü bağlayıp yükseklik ver."
+      ],
+      "tips": ["Bir fotoğrafı Katman haritası girişine bağlarsan 3B rölyef gibi nokta bulutu olur."]
+    },
+    "renkayar": {
+      "what": "Parlaklık, kontrast, doygunluk, ton (renk çarkında döndürme), gama ve ters çevirme ile temel renk düzeltmesi yapar.",
+      "how": [
+        "Görüntünün ardına Renk Ayarı ekle.",
+        "Parlaklık ve Kontrast ile tonu, Doygunluk ile renk canlılığını ayarla.",
+        "Ton ile bütün renkleri çarkta döndür.",
+        "Ters çevir ile negatif görünüm elde et."
+      ],
+      "tips": ["Ton'u bir LFO'ya bağlayınca renkler sürekli döner."]
+    },
+    "renkharita": {
+      "what": "Görüntünün gri tonlarını hazır bir renk paletine (neon, gün batımı, okyanus, ateş, orman, gökkuşağı ya da kendi iki rengin) dönüştürür. Gürültü, Hücre, Fraktal gibi gri kaynakları renklendirmenin en hızlı yolu.",
+      "how": [
+        "Gri bir kaynağın (ör. Gürültü) ardına Renk Haritası ekle.",
+        "Palet'ten bir palet seç; İki renk'te Renk 1 / Renk 2'yi belirle.",
+        "Kaydır ile paleti kaydır, Tekrar ile birkaç kez tekrarlat.",
+        "Akış hızı ile renkleri sürekli akıt; Karışım ile orijinale harmanla."
+      ],
+      "tips": ["Kaydır'ı Ses'e bağlayınca renkler müzikle değişir."]
+    },
+    "seviye": {
+      "what": "Fotoğraf programlarındaki Seviyeler gibi: giriş siyahı / beyazı, gama ve çıkış aralığı ile tonları yeniden dağıtır. Kanal başına çalışır; S eğrisi kontrast ekler.",
+      "how": [
+        "Görüntünün ardına Seviyeler ekle.",
+        "Giriş siyahı'nı artırıp koyuları, Giriş beyazı'nı azaltıp açıkları güçlendir.",
+        "Gama ile orta tonları aç ya da koyulaştır.",
+        "Kanal ile yalnız kırmızı, yeşil ya da maviyi düzelt."
+      ],
+      "tips": ["Çıkış siyahı'nı biraz artırmak soluk, film benzeri siyahlar verir."]
+    },
+    "renkteker": {
+      "what": "Sinema renk düzeltmesinin temeli olan lift / gama / kazanç: gölgelere, orta tonlara ve parlak alanlara ayrı renk ve güç verir. Turkuaz-turuncu gibi sinema görünümleri buradan kurulur.",
+      "how": [
+        "Görüntünün ardına Renk Tekerleri ekle.",
+        "Gölge rengini (ör. mavi) seçip Gölge gücü ile karıştır.",
+        "Parlak alan rengini (ör. turuncu) seçip gücünü ayarla.",
+        "Orta tonlar ve Doygunluk ile dengeyi kur; Karışım ile etkiyi azalt."
+      ],
+      "tips": ["Önce Seviyeler ile tonları düzelt, sonra renk ver."]
+    },
+    "secicirenk": {
+      "what": "Tek bir renk aralığını (ör. yalnız kırmızılar) seçip yalnız onun tonunu, doygunluğunu ve parlaklığını değiştirir. İstenirse geri kalanı gri olur: siyah-beyaz fotoğrafta tek renkli nesne etkisi.",
+      "how": [
+        "Görüntünün ardına Seçici Renk ekle.",
+        "Seçimi göster'i açıp Seçilen ton, Aralık genişliği ve Yumuşaklık ile istediğin rengi yakala.",
+        "Seçimi göster'i kapat; Ton kaydırma, Doygunluk ve Parlaklık ile o rengi değiştir.",
+        "Yalnız bu renk kalsın ile geri kalanı griye çevir."
+      ]
+    },
+    "gradharita": {
+      "what": "Görüntünün parlaklığını 2–4 renkli bir gradyana eşler: koyular ilk renge, açıklar son renge gider. Orta nokta, kaydırma, tekrar ve akış hızı ile renkler hareket eder.",
+      "how": [
+        "Görüntünün ardına Gradyan Harita ekle.",
+        "Renk sayısı'nı seç ve renkleri belirle.",
+        "Orta nokta ile renklerin dağılımını, Kaydırma ve Tekrar ile deseni ayarla.",
+        "Karışım ile orijinal renklere harmanla."
+      ],
+      "tips": ["Duotone (iki renkli poster) görünümü için 2 renk yeterli."]
+    },
+    "pozlama": {
+      "what": "Pozlamayı kamera durağı (stop) olarak ayarlar; sıcaklık, yeşil–mor ton, canlılık ve ton eşleme (Reinhard, filmik, sinema) ekler. Parlak alanları patlatmadan aydınlatmak için.",
+      "how": [
+        "Görüntünün ardına Pozlama ekle.",
+        "Pozlama (durak) ile aydınlat ya da karart (+1 = iki kat ışık).",
+        "Sıcaklık ve Renk tonu ile beyaz dengesini ayarla.",
+        "Ton eşleme ile parlak alanları yumuşakça sıkıştır; Beyaz noktası ile sınırı belirle."
+      ],
+      "tips": ["Parlama ve Işık Hüzmesi'nden sonra Filmik ton eşleme doğal görünür."]
+    },
+    "lut": {
+      "what": "Hazır film görünümleri (turkuaz-turuncu, ağartma atlama, çapraz banyo, sepya, kara film…) ya da yüklediğin .cube renk tablosu. Güç ile orijinale harmanlanır. .cube dosyası cihazında saklanır.",
+      "how": [
+        "Görüntünün ardına LUT ekle.",
+        "Görünüm'den bir film görünümü seç.",
+        "Kendi LUT'unu kullanmak için .cube dosyası seç (Görünüm 'Yüklenen .cube' olur).",
+        "Güç ile etkinin miktarını ayarla."
+      ],
+      "tips": ["Kurgu ve renk programlarından dışa aktarılan .cube dosyaları çalışır."]
+    },
+    "renkanahtar": {
+      "what": "Yeşil (ya da seçtiğin renkteki) perdeyi saydam yapar ve kenarlardaki renk taşmasını temizler. Kamera ya da videodaki kişiyi başka bir arka plana koymak için.",
+      "how": [
+        "Kamera ya da Görsel / Video'nun ardına Renk Anahtarı ekle.",
+        "Anahtar rengi'ni perdenin rengine ayarla.",
+        "Maskeyi göster ile Tolerans ve Kenar yumuşaklığı'nı perde tamamen siyah, kişi beyaz olana dek ayarla.",
+        "Taşma temizliği ile yeşil hâleyi gider; sonucu Karıştır ile yeni arka planın üstüne koy (B üstte)."
+      ],
+      "tips": ["Perdeyi düz ve gölgesiz aydınlatmak en büyük farkı yaratır."]
+    },
+    "normalharita": {
+      "what": "Parlaklıktan ya da saydamlıktan yüzey eğimi (normal harita) ya da yumuşatılmış yükseklik haritası üretir. Işık ve Materyal modüllerinin ikinci girişine bağlanarak düz görüntüye kabartma derinliği verir.",
+      "how": [
+        "Kaynak görüntünün ardına Normal Harita ekle.",
+        "Yükseklik kaynağı ile parlaklık ya da saydamlığı seç.",
+        "Güç ile eğimi, Yayılma ile yuvarlaklığı ayarla.",
+        "Çıkışını Işık ya da Materyal'in ikinci girişine bağla ve orada İkinci giriş normal haritası'nı aç."
+      ]
+    },
+    "isik": {
+      "what": "Görüntüyü kabartma gibi yorumlayıp yön ya da nokta ışığıyla aydınlatır: parlama, kenar ışığı, ortam ışığı ve yumuşak öz-gölge. Yazıları ve dokuları üç boyutlu gösterir.",
+      "how": [
+        "Görüntünün ardına Işık ekle.",
+        "Işık tipi ile yön ya da nokta ışığı seç; Işık X / Y / yüksekliği ile konumla.",
+        "Şiddet, Ortam ışığı ve Parlama ile aydınlatmayı ayarla.",
+        "Kabartma gücü ve Öz-gölge ile derinlik ver; istersen ikinci girişe Normal Harita bağla."
+      ],
+      "tips": ["Işık X / Y'yi Dokunma modülüne bağlarsan ışığı parmağınla gezdirirsin."]
+    },
+    "malzeme": {
+      "what": "Görüntüyü krom, altın, bakır, seramik, plastik, yeşim, yanardöner, toon, kadife ya da kil yüzeye çevirir. Yazılar ve logolar için çok etkilidir.",
+      "how": [
+        "Yazı ya da logonun ardına Materyal ekle.",
+        "Materyal ile yüzey türünü seç; Renk tonu ile boya.",
+        "Pah ve Kabartma gücü ile kenar yuvarlaklığını ve derinliği ayarla.",
+        "Işık açısı, yüksekliği ve dönüşü ile parıltıyı yönlendir."
+      ],
+      "tips": ["Işık dönüşünü açınca metal yüzeyde ışık sürekli gezinir."]
+    },
+    "yanardoner": {
+      "what": "Sabun köpüğü ya da yağ tabakası gibi ince film renkleri ekler. Renkler parlaklığa ya da kenarlara göre değişir ve zamanla akar.",
+      "how": [
+        "Görüntünün ardına Yanardöner ekle.",
+        "Kaynak ile parlaklık ya da kenarları seç.",
+        "Kalınlık ve Tekrar ile renk bantlarını ayarla.",
+        "Hız ile akışı, Güç ve Parlaklık ile etkinin miktarını belirle."
+      ]
+    },
+    "prizma": {
+      "what": "Işığı prizma gibi gökkuşağına ayrıştırır: renk kanallarını yönlü ya da merkezden dışarı kaydırır; kenarlara doğru artabilir.",
+      "how": [
+        "Görüntünün ardına Prizma ekle.",
+        "Miktar ile ayrışmanın büyüklüğünü ayarla.",
+        "Açı ile yönü seç ya da Merkezden dışarı'yı aç.",
+        "Kenarlarda artış ile mercek gibi davranmasını sağla."
+      ],
+      "tips": ["Miktar'ı Ritim'e bağlayınca vuruşlarda renk patlaması olur."]
+    },
+    "cam": {
+      "what": "Görüntüyü bir cam yüzeyin arkasından görünüyormuş gibi kırar: kırılma, pah, buzlu cam, renk ayrışması ve parlama. İkinci giriş camın şeklidir (ör. bir yazı ya da şekil).",
+      "how": [
+        "Arka plan görüntüsünü Cam'ın birinci girişine bağla.",
+        "Camın şeklini (Yazı, Şekil…) ikinci girişe bağla.",
+        "Kırılma ve Pah ile camın kalınlığını, Buzlu ile pürüzünü ayarla.",
+        "Renk ayrışması, Parlama ve Cam rengi ile görünümü tamamla."
+      ]
+    },
+    "bulanik": {
+      "what": "Yumuşak Gauss bulanıklığı uygular. Odak dışı arka plan, ışık yayılması ve kenar yumuşatma için.",
+      "how": [
+        "Görüntünün ardına Bulanıklık ekle.",
+        "Miktar ile bulanıklığın yarıçapını ayarla.",
+        "Keskinlik geçişi için Miktar'ı bir LFO ya da Zaman'a bağla."
+      ],
+      "tips": ["Kabartma ve Normal Harita'dan önce hafif bulanıklık kenarları yuvarlar."]
+    },
+    "donustur": {
+      "what": "Görüntüyü büyütür, döndürür ve sürekli çevirir; kenarlarda boş, döşenmiş ya da aynalı tekrar seçilebilir.",
+      "how": [
+        "Görüntünün ardına Dönüştür ekle.",
+        "Ölçek ile büyüt / küçült, Açı ile döndür.",
+        "Dönme hızı ile sürekli dönüş ver.",
+        "Kenarlar ile küçültünce dışarıyı boş bırak, döşe ya da aynala."
+      ]
+    },
+    "kaleydo": {
+      "what": "Görüntüyü dilimlere bölüp aynalayarak kaleydoskop deseni yapar; dönüş ve yakınlık canlandırılabilir.",
+      "how": [
+        "Görüntünün ardına Kaleydoskop ekle.",
+        "Dilim ile ayna sayısını seç.",
+        "Açı ve Dönme hızı ile deseni döndür.",
+        "Yakınlık ile içeri / dışarı kaydır."
+      ],
+      "tips": ["Gürültü + Renk Haritası + Kaleydoskop en hızlı canlı mandala tarifidir."]
+    },
+    "dalga": {
+      "what": "Görüntüyü dalga, gürültü, girdap ya da balık gözü biçiminde büker. İkinci girişe bir harita bağlanırsa bükme o haritaya göre yapılır.",
+      "how": [
+        "Görüntünün ardına Dalgalandır ekle.",
+        "Tip ile bükme biçimini seç.",
+        "Miktar ile gücü, Sıklık ile dalga sayısını ayarla.",
+        "İstersen ikinci girişe (Harita) bir Gürültü ya da görüntü bağla."
+      ]
+    },
+    "geribesleme": {
+      "what": "Önceki kareyi biraz yakınlaştırıp döndürerek yeni karenin altına koyar; böylece görüntü iz bırakır. Tüneller, ışık izleri, sonsuz aynalar ve psikedelik görüntülerin kalbidir.",
+      "how": [
+        "Hareketli bir kaynağın (Şekil, Parçacık…) ardına Geri Besleme ekle.",
+        "Kalıcılık ile izin ne kadar sürdüğünü ayarla (1'e yakın = uzun iz).",
+        "Yakınlaşma, Dönüş ve Kayma ile izin akış yönünü belirle.",
+        "Renk kayması ile iz boyunca renk değiştir; Birleşim ile karışım biçimini seç."
+      ],
+      "tips": ["Kalıcılık çok yüksekse görüntü beyaza doyar; biraz düşür.", "İz düğmesi birikmiş izi temizler."]
+    },
+    "karistir": {
+      "what": "İki görüntüyü birleştirir: karışım, toplama, çarpma, ekran, fark ya da B üstte (saydamlığa göre). Üçüncü girişe bağlanan görüntü maske olur: maskenin açık yerinde B, koyu yerinde A görünür.",
+      "how": [
+        "Karıştır ekle; ilk görüntüyü A, ikincisini B girişine bağla.",
+        "Mod ile birleştirme biçimini seç.",
+        "Miktar ile B'nin etkisini ayarla.",
+        "İstersen Maske girişine bir Gradyan, Yazı ya da Şekil bağla."
+      ],
+      "tips": ["Işık efektlerini (Parlama, Parçacık) Ekran ya da Toplama ile üst üste koy."]
+    },
+    "piksel": {
+      "what": "Görüntüyü büyük piksellere, LED noktalarına ya da satırlara böler; renk seviyesi ile posterize eder. Retro ve LED ekran görünümü için.",
+      "how": [
+        "Görüntünün ardına Piksel ekle.",
+        "Piksel boyu ile hücre büyüklüğünü seç.",
+        "Biçim ile kare, daire (LED) ya da satır seç.",
+        "Renk seviyesi ile renk sayısını azalt."
+      ]
+    },
+    "kenar": {
+      "what": "Görüntüdeki kenarları bulur ve beyaz çizgi, orijinal renk ya da neon olarak çizer. Çizim, çizgi film ve neon görünümü için.",
+      "how": [
+        "Görüntünün ardına Kenar ekle.",
+        "Güç ve Eşik ile hangi kenarların görüneceğini ayarla.",
+        "Renk ile beyaz, orijinal ya da neon seç.",
+        "Orijinali kat ile asıl görüntüyü kenarların altına ekle."
+      ],
+      "tips": ["Kamera + Kenar (neon) + Geri Besleme canlı bir ışık çizimi verir."]
+    },
+    "rgb": {
+      "what": "Kırmızı, yeşil ve mavi kanalları kaydırır; glitch blokları, tarama çizgisi ve film greni ekler. Dijital bozulma ve VHS görünümü için.",
+      "how": [
+        "Görüntünün ardına RGB / Glitch ekle.",
+        "Kayma ve Yön ile kanal ayrışmasını ayarla (Merkezden ile dışa doğru).",
+        "Glitch ile rastgele kayan blokları aç.",
+        "Tarama çizgisi ve Gren ile dokuyu tamamla."
+      ],
+      "tips": ["Glitch'i Tetik ya da Ritim'e bağlayınca bozulma vuruşlarda olur."]
+    },
+    "parlama": {
+      "what": "Parlak bölgelerin çevresine ışık hâlesi (bloom) ekler. Neon, ışık ve parçacıkları daha canlı gösterir.",
+      "how": [
+        "Görüntünün ardına Parlama ekle.",
+        "Eşik ile hangi parlaklığın ışıyacağını seç.",
+        "Yayılma ile hâlenin genişliğini, Güç ile şiddetini ayarla."
+      ],
+      "tips": ["Güç'ü bas vuruşuna (Frekans) bağlamak klasik müzik görselidir."]
+    },
+    "esik": {
+      "what": "Parlaklığa ya da bir renk kanalına göre eşik uygular: maske, siyah-beyaz ya da iki renkli görüntü üretir (luma anahtarı). Koyu arka planı saydam yapmak için de kullanılır.",
+      "how": [
+        "Görüntünün ardına Eşik ekle.",
+        "Çıktı ile maske, siyah-beyaz ya da iki renk seç.",
+        "Kanal ve Eşik ile sınırı ayarla, Yumuşaklık ile kenarı yumuşat.",
+        "Ters çevir ile seçimi tersine çevir."
+      ]
+    },
+    "hizbul": {
+      "what": "Hareket bulanıklığı. Gerçek hareket tipi, kamera deklanşörü gibi çalışır: her pikselin bir önceki kareden bu yana nereye gittiği üç katmanda (kabadan inceye) ölçülür ve görüntü yalnız o yönde, o kadar bulandırılır. Hızlı giden nesneler uzun, yavaşlar kısa iz bırakır; duran yerler keskin kalır; iz nesnenin kenarından dışarı taşar. Yakınlaş, Döndür ve Yön tipleri ise bütün görüntüyü aynı biçimde bulandırır (hız efekti).",
+      "how": [
+        "Hareketli bir görüntünün (Şekil + LFO, Parçacık, video, kamera) ardına Hız Bulanıklığı ekle.",
+        "Tip'i Gerçek hareket yap (yeni modülde varsayılandır).",
+        "Deklanşör açısı ile iz boyunu ayarla: 180° doğal film, 360° daha uzun, 90° keskin.",
+        "Ölçülen hız az ya da fazla geliyorsa Hassasiyet ile düzelt."
+      ],
+      "tips": [
+        "Görünüm kare hızından bağımsızdır: telefonda, bilgisayarda ve dışa aktarmada aynı iz boyu.",
+        "Sabit tipler (Yakınlaş, Döndür, Yön) hareket ölçmez; hız hissi veren bir efekttir."
+      ]
+    },
+    "raster": {
+      "what": "Gazete ve poster baskısı gibi yarım ton: parlaklığa göre büyüyen nokta, çizgi ya da kare. İki renkli (mürekkep / kâğıt) ya da görüntünün renkleriyle.",
+      "how": [
+        "Görüntünün ardına Yarım Ton ekle.",
+        "Biçim ile nokta, çizgi ya da kare seç.",
+        "Hücre boyu ve Açı ile baskı ızgarasını ayarla.",
+        "Mürekkep / Kâğıt renklerini seç ya da Görüntünün rengi'ni aç."
+      ]
+    },
+    "polar": {
+      "what": "Düz görüntüyü daireye sarar ya da daireyi şeride açar. Tüneller, halkalar ve dönen girdaplar için.",
+      "how": [
+        "Görüntünün ardına Polar ekle.",
+        "Yön ile daireye sar ya da şeride aç seç.",
+        "Tekrar ile çevre boyunca tekrar sayısını, Yakınlık ile ölçeği ayarla.",
+        "Döndür ve Dönme hızı ile hareket ver."
+      ],
+      "tips": ["Desen (çizgi) + Polar + Geri Besleme hızlı bir tünel tarifidir."]
+    },
+    "sinema": {
+      "what": "Tek modülde sinema görünümü: vinyet, film greni, sinema şeritleri (geniş ekran), renk sıcaklığı, kromatik sapma, soluk siyahlar, kontrast ve doygunluk.",
+      "how": [
+        "Zincirin sonuna, Çıkış'tan önce Sinematik ekle.",
+        "Sinema şeridi ile üst-alt siyah bantları aç.",
+        "Vinyet ve Film greni ile dokuyu, Sıcaklık ile renk havasını ayarla.",
+        "Soluk siyah ve Kontrast ile film tonunu bitir."
+      ]
+    },
+    "kaydir": {
+      "what": "Pikselleri ikinci girişteki haritaya göre yer değiştirir (displacement). Harita bağlı değilse canlı gürültü kullanır: sıvı, ısı dalgası, cam arkası bozulmalar.",
+      "how": [
+        "Görüntünün ardına Yer Değiştir ekle.",
+        "İstersen ikinci girişe (Harita) Gürültü, Gradyan ya da Optik Akış (vektör haritası) bağla.",
+        "Harita okuma ile haritanın nasıl yorumlanacağını seç.",
+        "Miktar ve Yön ile kaymanın gücünü ayarla; Kenar ile taşan yerleri belirle."
+      ],
+      "tips": ["Optik Akış'ın Vektör haritası görünümü + Yer Değiştir hareketle akan görüntü verir."]
+    },
+    "gecikme": {
+      "what": "Son kareleri bellekte tutar ve zamanla oynar. Gecikme: görüntüyü birkaç kare geriden gösterir. Yankı izi: geçmiş kareleri sönerek üst üste koyar. Yarık tarama: her satırı (ya da sütunu) farklı bir zamandan alır, hareket eden şeyler esner ve kıvrılır. Zaman haritası: ikinci girişteki görüntünün her pikseldeki parlaklığı, o pikselin kaç kare geçmişten gösterileceğini belirler; siyah = şimdi, beyaz = Zaman menzili kadar kare önce. Harita bağlı değilse yukarıdan aşağı geçiş kullanılır.",
+      "how": [
+        "Hareketli bir kaynağın (kamera, video, Parçacık) ardına Zaman Tüneli ekle.",
+        "Mod ile davranışı seç.",
+        "Zaman haritası için ikinci girişe (Zaman haritası) bir Gradyan, Gürültü ya da Şekil bağla; Zaman menzili ile en uzak geçmişi ayarla.",
+        "Bellek çözünürlüğü'nü Yarım tutarsan daha uzun geçmiş daha az bellekle saklanır."
+      ],
+      "tips": [
+        "Zaman haritasına dairesel Gradyan bağla: merkez şimdiyi, kenarlar geçmişi gösterir; kameranın önünde el sallayınca dalga gibi yayılır.",
+        "Haritaya akan bir Gürültü bağlarsan zaman bölge bölge kayar, görüntü erir gibi olur.",
+        "Kamera ile Yarık tarama'yı dene: başını çevirince yüzün uzar."
+      ]
+    },
+    "mercek": {
+      "what": "Mercek kusurlarını taklit eder: fıçı / iğne yastığı bozulması, kanal başına renk sapması, yakınlaşma ve kenar kararması.",
+      "how": [
+        "Görüntünün ardına Mercek ekle.",
+        "Bozulma ile fıçı (+) ya da iğne yastığı (−) ver.",
+        "Renk sapması ile kenarlarda renk ayrışması ekle.",
+        "Merkez X / Y ve Kenar kararması ile odak noktasını ayarla."
+      ]
+    },
+    "dither": {
+      "what": "Görüntüyü birkaç renge indirger ve aradaki tonları sıralı (Bayer), gürültü ya da çizgi deseniyle taklit eder. Retro oyun, 1-bit ekran ve baskı görünümü.",
+      "how": [
+        "Görüntünün ardına Dither ekle.",
+        "Desen ile Bayer, gürültü ya da çizgi seç.",
+        "Ton sayısı ve Piksel boyu ile görünümü ayarla.",
+        "Renk ile renkli, siyah-beyaz ya da iki renk (Mürekkep / Kâğıt) seç."
+      ]
+    },
+    "ascii": {
+      "what": "Görüntüyü parlaklığa göre seçilen karakterlerle yeniden çizer (ASCII sanatı). Görüntünün renkleriyle ya da iki renkle.",
+      "how": [
+        "Görüntünün (kamera güzel durur) ardına Karakter ekle.",
+        "Hücre boyu ile karakter büyüklüğünü seç.",
+        "Kontrast ile karakter seçimini keskinleştir.",
+        "Görüntünün renkleri'ni aç ya da Yazı rengi / Zemin seç."
+      ]
+    },
+    "analog": {
+      "what": "Eski tüplü ekran ve kaset görünümü: tarama çizgileri, ekran eğriliği, iz kayması, parazit bandı, renk taşması, gren ve kenar kararması.",
+      "how": [
+        "Zincirin sonuna Analog TV ekle.",
+        "Tarama çizgileri ve Ekran eğriliği ile tüp ekranı kur.",
+        "İz kayması ve Parazit bandı ile kaset bozulmasını ekle.",
+        "Renk taşması ve Gren ile dokuyu tamamla."
+      ]
+    },
+    "huzme": {
+      "what": "Parlak bölgelerden bir merkeze doğru uzanan ışık hüzmeleri (god rays) çizer. Sisli ortamda ışık, logo arkasından vuran ışık için.",
+      "how": [
+        "Görüntünün ardına Işık Hüzmesi ekle.",
+        "Eşik ile hangi parlak yerlerin ışın saçacağını seç.",
+        "Güç ve Uzunluk ile ışınları ayarla.",
+        "Kaynak X / Y ile merkezi belirle; Dokunma modülüne bağlayıp parmağınla gezdir."
+      ]
+    },
+    "maske": {
+      "what": "Maskenin açık yerinde A, koyu yerinde B görünür; B yoksa saydam. Bir yazının ya da şeklin içinden görüntü göstermek için.",
+      "how": [
+        "Maskele ekle; içerik görüntüsünü A'ya, arka planı B'ye bağla.",
+        "Maske girişine Yazı, Şekil ya da Gradyan bağla.",
+        "Maskeyi oku ile parlaklık, saydamlık ya da en güçlü kanal seç.",
+        "Eşik, Yumuşaklık ve Ters çevir ile kenarı ayarla."
+      ]
+    },
+    "kabartma": {
+      "what": "Parlaklığı yükseklik sayarak gri kabartma ya da ışıklı, parlak metal yüzey çizer. Önce hafif bulanıklık eklemek kenarları yuvarlar.",
+      "how": [
+        "Görüntünün ardına Kabartma ekle (gerekirse önce Bulanıklık).",
+        "Görünüm ile gri kabartma ya da ışıklandırma seç.",
+        "Derinlik ile kabartma gücünü ayarla.",
+        "Işık yönü, yüksekliği ve Parlama ile ışığı yönlendir."
+      ]
+    },
+    "aynala": {
+      "what": "Görüntüyü yatay, dikey ya da dörtlü aynalar; düz ya da aynalı döşer, tuğla kaydırma ve kayan desen yapar.",
+      "how": [
+        "Görüntünün ardına Ayna / Döşe ekle.",
+        "Mod ile ayna ya da döşeme türünü seç.",
+        "Tekrar ile döşeme sayısını, Tuğla kaydırma ile satır kaymasını ayarla.",
+        "Kayma X / Y ile deseni kaydır (canlandırınca akar)."
+      ]
+    },
+    "anahtar": {
+      "what": "Bağlı üç görüntü arasında yumuşak geçişle seçim yapar. Seçim'e Ritim, Klavye ya da Biriktir bağlayarak sahneleri değiştirmek için.",
+      "how": [
+        "Anahtar ekle ve üç farklı görüntüyü girişlerine bağla.",
+        "Seçim ile hangisinin görüneceğini seç.",
+        "Geçiş yumuşaklığı ile geçiş süresini ayarla.",
+        "Otomatik hız ile kendiliğinden döndür ya da Seçim'e bir sayı modülü bağla."
+      ],
+      "tips": ["Klavye 1-2-3 tuşlarıyla canlı performansta sahne değiştir."]
+    },
+    "glsl": {
+      "what": "Kendi GLSL fragment shader kodunu yazdığın modül. Üç girişi işleyebilir ya da sıfırdan görüntü üretebilir. Dört kaydırıcı (u_a…u_d) ve bir renk (u_renk) koda bağlıdır ve canlandırılabilir. Derleme hatasında son çalışan sürüm çizilir, hata mesajı gösterilir.",
+      "how": [
+        "Özel Shader ekle; Kod alanında hazır örneği incele.",
+        "Girişlere t0, t1, t2; koordinata vUv; zamana uTime; çözünürlüğe uRes ile eriş; sonucu o değişkenine yaz.",
+        "Ayarları kodda u_a, u_b, u_c, u_d, u_renk olarak kullan ve panelden değiştir.",
+        "Hata olursa kodun altındaki kırmızı mesajı oku; son çalışan sürüm görünmeye devam eder."
+      ],
+      "tips": ["Hazır yardımcılar: hash12, rot, lum, asp, hsv2rgb, fbm.", "Tab tuşu girinti ekler."]
+    },
+    "kose": {
+      "what": "Projeksiyon eşleme: görüntünün dört köşesini duvar, kutu ya da dekorun köşelerine oturtur (perspektif düzeltme). Modül seçiliyken köşeler önizlemede sürüklenir; telefonda kendiliğinden tam ekrana geçer.",
+      "how": [
+        "İçeriği Köşe Sabitle'ye, onu da Çıkış'a bağla; çıkışı projektöre gönder.",
+        "Modülü seç: önizlemede dört köşe tutamacı çıkar.",
+        "Her köşeyi yüzeyin gerçek köşesine sürükle (Hizalama ızgarası yardımcı olur).",
+        "Kenar yumuşaklığı ile kenarları hafifçe karart."
+      ],
+      "tips": ["Kavisli yüzeyler için Izgara Bükme kullan.", "Test Deseni ile hizalamak daha kolaydır."]
+    },
+    "izgarab": {
+      "what": "Görüntüyü 3×3 … 6×6 noktalı bir ızgaraya gerer: kavisli duvar, kolon, kubbe gibi düz olmayan yüzeylere oturtmak için. Kenar harmanlama ile iki projektörün örtüşen kenarı yumuşatılır.",
+      "how": [
+        "İçeriği Izgara Bükme'ye bağla, modülü seç.",
+        "Nokta sayısı ile ızgara sıklığını seç.",
+        "Önizlemede noktaları yüzeyin üstüne sürükle; Yumuşak bükme eğrileri pürüzsüzleştirir.",
+        "İki projektör birleşiyorsa ilgili kenarın harmanlama genişliğini ve Harman gaması'nı ayarla."
+      ]
+    },
+    "cokmaske": {
+      "what": "Önizlemede noktalarla bir çokgen maske çizer: yüzey dışına taşan ışığı keser, pencere, kapı, sütun gibi bölgeleri ayırır. Kenar ortasındaki noktaya dokununca yeni nokta eklenir, noktaya çift dokununca silinir.",
+      "how": [
+        "Görüntünün ardına Çokgen Maske ekle ve modülü seç.",
+        "Önizlemede noktaları sürükleyip bölgenin çevresini çiz.",
+        "Kenar ortasındaki küçük noktaya dokunarak yeni köşe ekle; çift dokunarak sil.",
+        "Ters çevir ile bölgenin dışını göster; Yalnız maske ile maskeyi başka modüllerde kullan."
+      ]
+    },
+    "bolme": {
+      "what": "Geniş bir görüntüyü birden çok projektöre paylaştırır: yan yana, üst üste, ızgara ya da serbest kırpma. Örtüşen bölgede gama düzeltmeli kenar harmanlama dikişi gizler.",
+      "how": [
+        "Geniş içeriği (32:9 gibi) hazırla; her projektör için bir Projektör Bölme + Çıkış koy.",
+        "Düzen ve projektör sayılarını gir; Parça ile bu çıkışın sırasını seç.",
+        "Örtüşme ve Kenar harmanlama ile ortak bölgeyi ayarla; Örtüşmeyi göster kurulumda yardımcı olur.",
+        "Menü › Ekrana gönder › Her çıkışı ayrı ekrana yerleştir."
+      ]
+    },
+    "optik": {
+      "what": "Görüntüdeki hareketin yönünü ve hızını piksel piksel ölçer (optik akış). Akışı renkle gösterir, vektör haritası olarak Yer Değiştir'e verir, hareket maskesi çıkarır, hareketle duman gibi akan iz bırakır ya da görüntüyü akışla büker.",
+      "how": [
+        "Kamera ya da videonun ardına Optik Akış ekle.",
+        "Görünüm ile çıktıyı seç.",
+        "Hassasiyet ve Eşik ile hangi hareketlerin sayılacağını ayarla; Yumuşatma ile titremeyi azalt.",
+        "Hareketle iz'de İz kalıcılığı ve Akış gücü ile izi biçimlendir."
+      ]
+    },
+    "takip": {
+      "what": "Kamerada ya da videoda hareket edeni, insanı (arka plandan ayırarak), eli (ten rengi), bir rengi ya da seçtiğin nesneyi izler. Yapay zekâ modeli kullanmaz; hesap ekran kartında yapılır. Bulunan konum Takip Verisi ile sayıya çevrilir.",
+      "how": [
+        "Kamera'nın ardına Takip ekle.",
+        "Ne takip edilsin ile türü seç; İnsan için önce kameranın önünden çekil ve arka planı öğret.",
+        "Seçilen nesne'de önizlemede nesnenin çevresine kutu çiz.",
+        "Takip Verisi ekle, Takip'e bağla ve çıkışını bir ayara bağla."
+      ],
+      "tips": [
+        "Renk takibinde göze çarpan, düz bir renk seç (ör. neon top).",
+        "Işık değişince İnsan modunda arka planı yeniden öğret."
+      ]
+    },
+    "takipv": {
+      "what": "Takip modülünün bulduğu nesnenin merkezini, boyunu, var olup olmadığını, en üst / sol / sağ noktasını ya da toplam hareketi 0–1 sayıya çevirir (sol alt köşe 0,0).",
+      "how": [
+        "Takip modülünün çıkışını Takip Verisi'nin girişine bağla.",
+        "Veri ile istediğin bilgiyi, Hangi nesne ile kaçıncı nesneyi seç.",
+        "Çıkışını bir ayara bağla (ör. Parçacık yayıcı X)."
+      ],
+      "tips": ["En üst nokta baş, en sol / sağ noktalar eller içindir."]
+    },
+    "geometri": {
+      "what": "3B biçim üretir: küp, küre, simit, silindir, koni, düzlem ya da kendi OBJ / glTF modelin. Kopyalarla ızgara, çember, spiral, rastgele ya da zemin ızgarası dizilir. Render modülüne bağlanır.",
+      "how": [
+        "Geometri ekle ve çıkışını Render'ın Geo girişine bağla.",
+        "Şekil ile biçimi seç; modelde Model dosyası ile .obj / .glb / .gltf yükle.",
+        "Açı X / Y / Z ve Dönme hızı ile döndür.",
+        "Kopya, Diziliş, Yayılma ve Dalga ile çoğalt."
+      ],
+      "tips": ["Bükücü'yü Geometri ile Render arasına koyunca biçimi büker."]
+    },
+    "bukucu": {
+      "what": "Geometriyi biçimlendirir: gürültüyle dalgalandırır, şişirir, eksen boyunca burar ya da eğer, yüzlerine ayırıp patlatır. Ekran kartında çalışır; gölgeler yeni biçime uyar.",
+      "how": [
+        "Geometri ile Render arasına Bükücü ekle.",
+        "Gürültü ve ölçeği ile yüzeyi dalgalandır; Şişirme ile büyüt.",
+        "Eksen'i seçip Burma ve Eğme ile çevir ya da kıvır.",
+        "Patlatma ve Parça küçültme ile yüzleri dağıt (Zaman çizelgesiyle canlandırmak güzel durur)."
+      ]
+    },
+    "render": {
+      "what": "Bağlanan geometrileri kamera ve ışıkla 3B sahneye çizer: gölgeleme (ışıklı, toon, krom, PBR, materyal), sis, ışıklar ve gölgeler, zemin. 3B mapping: kamera 'Projektör (kalibre)' yapılır, modelin noktaları gerçek nesnenin üstüne sürüklenir; mapping efektleri nesnenin üstünde ışık gezdirir. Doku girişine bir görüntü bağlanabilir.",
+      "how": [
+        "Geometri'leri Render'ın Geo girişlerine bağla, Render'ı Çıkış'a bağla.",
+        "Gölgeleme ile yüzey görünümünü, kamera ayarlarıyla (yörünge, uzaklık, açı) bakışı seç.",
+        "Işıklar ve Gölgeler gruplarında ana ışık, dolgu, nokta ışık ve gölgeyi aç.",
+        "Mapping için Kamera'yı Projektör (kalibre) yap, Kalibre et ile noktaları eşle, sonra Mapping efekti seç."
+      ],
+      "tips": ["Doku girişine video bağlayıp Kaplama ile modelin üstüne giydir."]
+    },
+    "lfo": {
+      "what": "0 ile 1 arasında sürekli salınan değer üretir: sinüs, üçgen, testere, kare ya da rastgele. Bir ayara bağlanınca o ayar nefes alır.",
+      "how": [
+        "LFO ekle.",
+        "Çıkışını bir ayarın bağlantı noktasına sürükle (ya da ayarın yanındaki dalga düğmesine bas).",
+        "Dalga ile biçimi, Hız ile saniyedeki salınım sayısını seç.",
+        "Bağlantıdaki alt–üst değerleri ile aralığı belirle; Faz ile iki LFO'yu kaydır."
+      ],
+      "tips": ["Faz 0,25 olan iki LFO'yu X ve Y'ye bağlarsan nesne daire çizer."]
+    },
+    "kaydirici": {
+      "what": "Elle ayarlanan bir değer üretir. Modülün içindeki çubuk da sürüklenebilir; canlı performansta birden çok ayarı tek kaydırıcıdan sürmek için.",
+      "how": [
+        "Kaydırıcı ekle ve çıkışını bir ya da birçok ayara bağla.",
+        "Değer'i panelden ya da modülün üstündeki çubuktan sürükle.",
+        "Her bağlantının alt–üst değeriyle aynı kaydırıcı farklı aralıklar sürebilir."
+      ]
+    },
+    "dokunma": {
+      "what": "Önizleme üzerindeki parmak ya da fare konumunu (0–1) ya da basılı olup olmadığını verir. Etkileşimli görseller için.",
+      "how": [
+        "Dokunma ekle, Eksen ile X, Y ya da Basılı seç.",
+        "Çıkışını bir ayara bağla (ör. Işık Hüzmesi kaynağı).",
+        "Önizlemede parmağını ya da fareni gezdir."
+      ],
+      "tips": ["İki Dokunma (X ve Y) ile bir nesneyi parmağınla sürersin."]
+    },
+    "matematik": {
+      "what": "İki sayıyı birleştirir: toplama, çıkarma, çarpma, bölme, küçük, büyük, 1 − A ve fark. Bağlı değilse A ve B ayarları kullanılır.",
+      "how": [
+        "Matematik ekle; iki sayı modülünü A ve B girişlerine bağla.",
+        "İşlem ile birleştirme biçimini seç.",
+        "Çıkışı bir ayara bağla."
+      ],
+      "tips": ["A × B ile sesin LFO'yu açıp kapatmasını sağla."]
+    },
+    "zaman": {
+      "what": "Geçen süreyi 0–1 arası bir rampaya çevirir: döngü, gidip gel ya da bir kez; yumuşatma eğrisi ve gecikme ile. Yazı ilerlemesi ve animasyon zamanlaması için.",
+      "how": [
+        "Zaman ekle ve çıkışını bir ayara bağla.",
+        "Süre ile rampanın uzunluğunu, Mod ile tekrar biçimini seç.",
+        "Yumuşatma ile hızlanma / yavaşlama eğrisini seç.",
+        "Gecikme ile başlangıcı ertele."
+      ],
+      "tips": ["Daha ayrıntılı zamanlama için Zaman çizelgesi (anahtar kareler) kullan."]
+    },
+    "ses": {
+      "what": "Müziğe ya da mikrofona tepki veren ses seviyesi (0–1) üretir. Ses dosyası dışa aktarılan videoya eklenir. Spektrum ve Frekans modülleri bu modülün sesini dinler.",
+      "how": [
+        "Ses ekle; Kaynak ile mikrofon ya da dosya seç.",
+        "Dosyada Ses dosyası seç, Ses düğmesiyle başlat.",
+        "Bant ile genel, bas, orta ya da tiz seviyeyi seç; Kazanç ile hassasiyeti ayarla.",
+        "Çıkışını bir ayara bağla; ayrıntılı bantlar için Frekans modülüne bağla."
+      ],
+      "tips": ["Tarayıcı sesi bir dokunuştan sonra başlatır; ses gelmiyorsa bir kez oynat'a bas."]
+    },
+    "frekans": {
+      "what": "Sesin seçtiğin frekans aralığını (alt bas, bas, orta, tiz… ya da Hz cinsinden özel) 0–1 sayıya çevirir: sürekli seviye ya da vuruş darbesi. Yalnız girişine bağlı Ses modülünü dinler.",
+      "how": [
+        "Ses modülünün çıkışını Frekans'ın girişine bağla.",
+        "Bant ile aralığı seç (Özel'de alt / üst Hz gir).",
+        "Mod ile Seviye ya da Vuruş seç; Eşik ve Hassasiyet ile vuruşu yakala.",
+        "Çıkışı boyut, parlaklık gibi bir ayara bağla."
+      ],
+      "tips": ["Bas vuruşu için Bas 60–250 Hz + Vuruş en iyi sonucu verir."]
+    },
+    "biriktir": {
+      "what": "Gelen sayıyı zamanla toplar: döngü (0–1 arası döner), sınırda durur ya da gidip gelir. Sesle hızlanan dönüşler ve ilerlemeler için.",
+      "how": [
+        "Biriktir ekle; girişine (Hız) bir sayı bağla (ör. Ses).",
+        "Taban hız ile sessizken bile ilerlemesini sağla.",
+        "Mod ile döngü, sınırla ya da gidip gel seç.",
+        "Çıkışı bir açı ya da konuma bağla."
+      ]
+    },
+    "tetik": {
+      "what": "Giriş eşiği geçince tetiklenir: zarf (yükselip sönen değer), adım sayacı ya da yeni bir rastgele değer üretir. Vuruşa tepki için.",
+      "how": [
+        "Girişine Ses, Frekans ya da Ritim bağla.",
+        "Eşik ile tetiklenme seviyesini ayarla.",
+        "Çıktı ile zarf, sayaç ya da rastgele seç; Atak / Bırakma ile zarfı biçimlendir.",
+        "Elle denemek için Tetik düğmesine bas."
+      ]
+    },
+    "yumusat": {
+      "what": "Bir sayıyı gecikmeyle ya da yaylanarak izler: sert geçişleri yumuşatır ya da hafif bir zıplama ekler.",
+      "how": [
+        "Girişine yumuşatılacak sayıyı bağla.",
+        "Mod ile gecikme ya da yay seç.",
+        "Gecikme süresini ya da Sertlik / Sönüm'ü ayarla.",
+        "Çıkışı bir ayara bağla."
+      ],
+      "tips": ["Takip Verisi titriyorsa araya Yumuşat koy."]
+    },
+    "ritim": {
+      "what": "BPM saati: vuruş zarfı, vuruş / ölçü fazı, sayaç ya da kare dalga üretir. Vuruşa birkaç kez dokunarak tempoyu müziğe eşlersin; istersen DAW'dan gelen MIDI saatini izler.",
+      "how": [
+        "Ritim ekle; Tempo (BPM) gir ya da müzikle birlikte Vuruşa dokun'a birkaç kez bas.",
+        "Çıktı ile ne üreteceğini, Hız ile çarpanı seç.",
+        "Çıkışı bir ayara bağla (vuruş zarfı ile ışık nabız gibi atar).",
+        "Saat'i MIDI saati yaparsan tempo ve başla / dur DAW'dan gelir."
+      ]
+    },
+    "midi": {
+      "what": "MIDI denetleyicideki düğme, sürgü ya da notayı 0–1 değere çevirir. Öğren'e basıp denetleyicide bir şeyi oynatınca eşleşir.",
+      "how": [
+        "MIDI ekle; Bağlan ile tarayıcının MIDI iznini onayla.",
+        "Öğren'e bas ve denetleyicide bir düğmeyi çevir ya da bir tuşa bas.",
+        "Yumuşatma ile titremeyi azalt.",
+        "Çıkışı bir ayara bağla."
+      ],
+      "tips": ["Chrome, Edge ve Firefox MIDI destekler; Safari desteklemez."]
+    },
+    "midiout": {
+      "what": "Bir sayıyı (LFO, ses, takip, zaman çizelgesi…) başka bir programa ya da aygıta MIDI olarak gönderir: kontrol (CC) ya da eşikle tetiklenen nota. İstenirse zaman damgalı MIDI saati gönderir; oynat / duraklat başla / dur olur.",
+      "how": [
+        "MIDI Çıkış ekle; Bağlan ile izni onayla.",
+        "Değer ayarına gönderilecek sayıyı bağla.",
+        "Mesaj ile CC ya da Nota seç; Kanal ve Numara'yı karşı tarafla eşle.",
+        "Tempo göndermek için MIDI saati gönder'i aç ve BPM'i gir."
+      ],
+      "tips": ["Bilgisayarda sanal bir MIDI kapısı açarak DAW'a gönderebilirsin."]
+    },
+    "seri": {
+      "what": "Arduino, ESP32 gibi bir karttan USB ile satır satır gelen sayıyı 0–1 değere çevirir ya da bir sayıyı karta gönderir (LED, motor, röle). Kart her satırda sayı yazmalı: \"512\" ya da \"512,300\".",
+      "how": [
+        "Seri ekle; Karta bağlan ile kapıyı seç (masaüstünde Chrome / Edge).",
+        "Hız (baud)'u karttaki Serial.begin ile aynı yap.",
+        "Oku'da Sütun, Alt / Üst değer ile sensör aralığını 0–1'e oturt.",
+        "Gönder'de Gönderilen değer'e bir sayı bağla; kartta Serial.parseInt() ile oku."
+      ]
+    },
+    "osc": {
+      "what": "Ağdaki programlarla (Resolume, QLab, TouchOSC, ışık masaları, Max, Pure Data…) OSC ile sayı alıp verir. Tarayıcı UDP gönderemediği için bilgisayarda çalışan küçük ilmek köprüsü aracılık eder.",
+      "how": [
+        "OSC ekle; Köprüyü indir ile ilmek-kopru.mjs'yi indir ve bilgisayarda node ilmek-kopru.mjs ile çalıştır.",
+        "Al: Dinlenen kapı'yı gönderen programdaki kapıyla eşle, Adresi öğren ile adresi yakala.",
+        "Gönder: Hedef'e ip:kapı yaz, Gönderilen değer'e bir sayı bağla.",
+        "Alt / Üst değer ile 0–1'i karşı tarafın aralığına eşle."
+      ],
+      "tips": [
+        "Chrome bir kez 'bu cihazdaki uygulamalara erişim' izni sorar: İzin ver.",
+        "Köprü yalnız bilgisayarda çalışır."
+      ]
+    },
+    "klavye": {
+      "what": "Bir tuşa basılıyken 1, aç-kapa ya da basınca sönen bir zarf verir. Canlı performansta efekt ve sahne tetiklemek için.",
+      "how": [
+        "Klavye ekle; Tuş alanına bir tuş yaz (ör. 1, a, boşluk).",
+        "Davranış ile basılıyken, aç-kapa ya da vuruş seç.",
+        "Çıkışı bir ayara bağla."
+      ]
+    },
+    "kumanda": {
+      "what": "Oyun kumandasının çubuk, tetik ya da düğmesini 0–1 sayıya çevirir. Kanepeden VJ'lik için.",
+      "how": [
+        "Kumandayı bağla ve bir düğmesine bas (tarayıcı kumandayı ancak bir basıştan sonra görür).",
+        "Kumanda Oyun Kumandası ekle; Giriş ile çubuk, tetik ya da düğmeyi seç.",
+        "Düğmelerde Davranış'ı seç; Yumuşatma ile titremeyi azalt.",
+        "Çıkışı bir ayara bağla."
+      ]
+    },
+    "rastgele": {
+      "what": "0–1 arası rastgele değer üretir: yumuşak gürültü, tut-bırak (her adımda yeni değer) ya da rastgele yürüyüş.",
+      "how": [
+        "Rastgele ekle; Tür'ü seç.",
+        "Hız ile değişim hızını ayarla.",
+        "Tohum ile farklı bir dizi seç.",
+        "Çıkışı bir ayara bağla."
+      ]
+    },
+    "adimla": {
+      "what": "8 adımlı bir değer dizisi (step sequencer). Girişine Ritim ya da Tetik bağlanırsa her vuruşta bir adım ilerler; yoksa saniyede Hız kadar.",
+      "how": [
+        "Adımlayıcı ekle; Adım sayısı'nı seç.",
+        "Adım 1…8 değerlerini gir.",
+        "Saat girişine Ritim bağla ya da Hız'ı ayarla.",
+        "Çıkışı bir ayara bağla."
+      ]
+    },
+    "cikis": {
+      "what": "Önizlemede görünen ve kaydedilen son görüntü. Birden çok Çıkış konabilir: her biri ayrı bir pencereye, ekrana ya da projektöre gönderilir (Çıkış 1, Çıkış 2…).",
+      "how": [
+        "Zincirin son modülünü Çıkış'a bağla.",
+        "Saydam yerlerin rengi ile arka planı seç.",
+        "Ekrana gönder ile bu çıkışı ikinci ekrana ya da projektöre aç.",
+        "Dışa aktar bu çıkışı kaydeder."
+      ]
+    },
+    "artnet": {
+      "what": "Görüntüyü LED şeride, panele, LED duvara ya da DMX ışıklara eşler ve Art-Net ile ağa yollar. Görüntü sütun × satır ızgaraya bölünür, her LED kendi hücresinin ortalama rengini alır. Çıkışı LED'lerin önizlemesidir. Bilgisayarda çalışan ilmek köprüsü gerekir.",
+      "how": [
+        "Art-Net ekle; Köprüyü indir ile köprüyü indir ve node ilmek-kopru.mjs ile çalıştır.",
+        "Görüntüyü girişine bağla; Sütun / Satır'ı LED sayına göre gir (tek şerit: satır 1).",
+        "Yılan döşeme, Alttan başla ve Renk sırası'nı kablolamana göre ayarla (WS2812 çoğu zaman GRB).",
+        "Hedef IP'ye denetleyicinin adresini, Evren'e ilk evreni yaz; Parlaklık'ı düşük başlat."
+      ],
+      "tips": ["RGB'de bir evren 170 LED taşır; fazlası sonraki evrenlere geçer."]
+    }
+  },
+  "helpui": {
+    "btn": "Yardım",
+    "more": "Ayrıntılı yardım ve kullanım",
+    "what": "Ne yapar?",
+    "how": "Nasıl kullanılır?",
+    "tips": "İpuçları",
+    "ports": "Girişler ve çıkış",
+    "in": "Giriş",
+    "out": "Çıkış",
+    "none": "Girişi yok: kendisi görüntü ya da değer üretir.",
+    "settings": "Ayarlar",
+    "opts": "Seçenekler",
+    "scenes": "Bu modülü kullanan örnek sahneler",
+    "tuts": "Bu modülü öğreten eğitimler",
+    "scene_hint": "Dokununca örnek sahne açılır (geri al ile dönebilirsin).",
+    "param_link": "Sayı bağlanabilir ayarların yanındaki nokta ya da dalga düğmesi ile bu ayarı LFO, ses, takip gibi bir değere bağlayabilirsin.",
+    "out_none": "Görünür çıkışı yok: veriyi dışarı gönderir.",
+    "cond": "bazı seçeneklerde"
   }
 }

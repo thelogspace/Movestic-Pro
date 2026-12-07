@@ -517,6 +517,10 @@
     "artnet_camera_wall": {
       "name": "Camera to LED Wall",
       "desc": "The camera image goes to a 32×18 LED wall (4 universes): dance in front of it and see yourself in LEDs"
+    },
+    "motion_blur_real": {
+      "name": "Natural Motion Blur",
+      "desc": "The fast star leaves a long streak, the slow circle a short one and the still ring stays sharp: Motion Blur measures each pixel’s real movement"
     }
   },
   "viewer": {
@@ -1528,16 +1532,23 @@
     },
     "hizbul": {
       "name": "Motion Blur",
-      "desc": "Zoom, spin or directional motion blur.",
+      "desc": "Motion blur. Real motion works like a camera shutter: each pixel is blurred in the direction and by the distance it moved since the previous frame; still areas stay sharp. The others blur the whole image toward the center, around it or in one direction.",
       "p": {
         "tip": "Type",
         "mik": "Amount",
         "ang": "Direction",
         "cx": "Center X",
-        "cy": "Center Y"
+        "cy": "Center Y",
+        "aci": "Shutter angle",
+        "hass": "Sensitivity"
       },
       "o": {
-        "tip": ["Zoom", "Spin", "Directional"]
+        "tip": ["Zoom", "Spin", "Directional", "Real motion"]
+      },
+      "h": {
+        "tip": "Real motion measures the movement in the input frame to frame: fast objects leave long streaks, slow ones short.",
+        "aci": "As in cinema: 180° is the natural film look, 360° stays open for a whole frame (longer streaks), 90° is crisp and choppy.",
+        "hass": "Scales the measured speed up or down. Adjust for very fast or very slow scenes."
       }
     },
     "raster": {
@@ -3397,5 +3408,908 @@
     "updated": "ilmek updated to {v}",
     "whats_new": "What's new",
     "web": "Also on the site"
+  },
+  "help": {
+    "gradyan": {
+      "what": "Makes a smooth blend between two colors: linear, radial, angular or diamond. Repeat splits it into bands and flow speed slides the colors. Use it as a background, a light wash or a mask for other modules.",
+      "how": [
+        "Add Source › Gradient and connect its output to Output or to an effect.",
+        "Pick the shape with Type and the direction with Angle.",
+        "Raise Repeat for bands; slide the colors with Flow speed.",
+        "Put Color Map or Gradient Map after it to change the colors."
+      ],
+      "tips": [
+        "Connected to the Mask input of Mix, it gives a soft transition between two images.",
+        "Radial type + Feedback gives hypnotic tunnels."
+      ]
+    },
+    "gurultu": {
+      "what": "Makes a living, flowing natural texture: cloud, turbulence, ridged (sharp mountain-like lines) or cells. It flows over time and is the raw material for smoke, water, fire and marble looks and for many effects (Displace, Warp, masks).",
+      "how": [
+        "Add Noise and pick the character with Type.",
+        "Set the pattern size with Scale and fine layers with Detail.",
+        "Set the flow with Speed and the dark–light difference with Contrast.",
+        "Connect Color Map after it to color the gray result."
+      ],
+      "tips": [
+        "Changing Seed gives a different pattern with the same settings.",
+        "Connected to the Map input of Displace it gives a liquid distortion."
+      ]
+    },
+    "sekil": {
+      "what": "Draws a circle, square, ring, polygon or star on a transparent background. Position, size, rotation and color are adjustable, and it can be outline only. A basic building block for logos, shapes that pulse with the beat and particle emitter images.",
+      "how": [
+        "Add Shape and choose the form with Shape (polygon and star show Sides).",
+        "Place it with Size, X / Y and Rotate; paint it with Color.",
+        "Turn on Outline only and set Thickness for a frame.",
+        "Press the wave button next to a setting, or connect an LFO / Audio, to animate it."
+      ],
+      "tips": ["With Feedback the shape leaves a trail.", "Softness makes the edges glowing and blurry."]
+    },
+    "desen": {
+      "what": "Makes moving stripes, checks, dots, a grid or waves. Adjust it with frequency, angle and thickness; scroll speed moves it. For op-art, backgrounds and masks.",
+      "how": [
+        "Add Pattern and pick the kind with Type.",
+        "Set the repeat count with Frequency and the direction with Angle.",
+        "Set line / dot width with Thickness; move it with Scroll speed.",
+        "Put Polar after it to wrap it into a tunnel."
+      ],
+      "tips": ["Two patterns in Mix with Difference mode make a moiré."]
+    },
+    "testdesen": {
+      "what": "Ready test images for aligning a projector to a surface: alignment grid, checker, numbered cells, color bars, gray steps and flat color. Lines are exactly one pixel wide and cells stay square, so keystone and focus errors are easy to see.",
+      "how": [
+        "Add Test Pattern, connect it to Output and send the output to the projector (Menu › Send to display).",
+        "Pick the pattern with Type; set grid density with Columns.",
+        "Do Corner Pin, Grid Warp or Render calibration while looking at this pattern.",
+        "When done, replace the Test Pattern with your real content."
+      ],
+      "tips": [
+        "The numbered grid shows which part lands where with several projectors.",
+        "Gray steps are for setting projector brightness and contrast."
+      ]
+    },
+    "gorsel": {
+      "what": "Uses your own photo or video as a source. The file is kept on your device and comes back when the project reopens. A video's sound can be turned on and is added to exported video.",
+      "how": [
+        "Add Image / Video and choose an image or video in the File row.",
+        "Choose Fill (edges cropped) or Fit (all visible) with Layout.",
+        "Flip it with Mirror; for video, turn on Video sound if you like.",
+        "Connect effects after it (Color Adjust, Edges, ASCII…)."
+      ],
+      "tips": [
+        "Connected to the Emitter image input of Particles, particles come out of the bright parts of the image."
+      ]
+    },
+    "kamera": {
+      "what": "Makes the device camera, or screen / window / tab capture, a live source. Feeds tracking, optical flow, edge and mask effects. The image is processed only on the device and never recorded.",
+      "how": [
+        "Add Camera; start it with the Camera button and accept the browser prompt.",
+        "On a phone pick Front / Back; switch to screen capture with Source.",
+        "Arrange the image with Layout and Mirror.",
+        "Put Tracking, Edges, ASCII or Optical Flow after it."
+      ],
+      "tips": [
+        "With screen capture you can bring another program's window into ilmek and add effects.",
+        "In low light the image is noisy and tracking is less reliable."
+      ]
+    },
+    "hucre": {
+      "what": "Makes a Voronoi cell pattern: flat colored cells, borders, cracked earth or glowing cores. Cell points drift over time so the pattern stays alive. For organic textures, crystals and skins.",
+      "how": [
+        "Add Cells and pick the look with Style.",
+        "Set the cell count with Scale and irregularity with Jitter.",
+        "Set the motion with Drift speed and the lines with Border width.",
+        "Turn on Per-cell color or pick two colors with Base / Color."
+      ],
+      "tips": ["Normal Map + Light makes the cells look embossed."]
+    },
+    "fraktal": {
+      "what": "Draws the Julia or Mandelbrot set in real time. Zoom is exponential: each unit doubles the magnification; connect a Time module for an endless dive. In Julia the shape changes like a living thing as the constant moves.",
+      "how": [
+        "Add Fractal and pick Julia or Mandelbrot with Set.",
+        "Go to an interesting area with Center X / Y and raise Zoom.",
+        "Raise Detail (steps) as you zoom in, or edges flatten.",
+        "Color it with Hue and Color repeat; connect LFOs to the Julia constants."
+      ],
+      "tips": [
+        "In Mandelbrot the edge areas (right next to the black) are the most detailed.",
+        "High detail is heavy for the GPU; keep it moderate on phones."
+      ]
+    },
+    "isinsahne": {
+      "what": "Endless 3D scenes drawn with distance fields (ray marching): tunnel, sphere field, gyroid, torus field, box city. The camera keeps flying forward; fog, glow and light give depth.",
+      "how": [
+        "Add Raymarch Scene and choose the world with Scene.",
+        "Set the camera motion with Fly speed and Turn.",
+        "Emphasize distance with Fog and Hue shift with depth.",
+        "Pick the color and fog / back colors; connect Glow to Audio to light it with music."
+      ],
+      "tips": ["A heavy module; keep quality at 540p on phones."]
+    },
+    "spektrum": {
+      "what": "Draws audio frequencies as bars, mirrored bars, a circle or a wave line. It listens only to the Audio module connected to its input; otherwise it stays empty. For music videos and live visuals.",
+      "how": [
+        "First add an Audio module (mic or file) and start it.",
+        "Add Spectrum and connect the Audio output to the Spectrum input.",
+        "Pick the drawing style with Style and detail with Bars.",
+        "Set the size with Gain and Height and calm flicker with Smoothing."
+      ],
+      "tips": [
+        "Glow and Feedback after it make light trails.",
+        "Circle style + Kaleidoscope makes flower-like patterns."
+      ]
+    },
+    "tepkime": {
+      "what": "A reaction–diffusion simulation imitating two chemicals turning into each other. It grows coral, maze, cell division, worm and wave patterns by itself. Bright parts of the input become seeds; you can also draw with a finger on the preview.",
+      "how": [
+        "Add Reaction-Diffusion and pick a ready behaviour with Pattern.",
+        "Drag on the preview to draw seeds, or connect an image / text and turn on Seed from input.",
+        "Set the growth speed with Steps per frame.",
+        "Set the look with Base / Color and Sharpness; start again with Reset."
+      ],
+      "tips": [
+        "In Custom, changing Feed and Kill very slightly gives completely different behaviour.",
+        "Using text as the seed grows coral out of the letters."
+      ]
+    },
+    "yazi": {
+      "what": "Animated text: 15 entrance animations per letter, word or line (typewriter, fade, drop, decode…), wave, jitter, pulse, text on a path and scrolling text. Styled with font, fill gradient, outline, glow and shadow.",
+      "how": [
+        "Add Text and type in the Text field (Enter for a new line).",
+        "Choose the look with Font, Align and Fill.",
+        "In the Animation group pick the entrance, its unit (letter / word) and order.",
+        "Pick loop, once or Manual (connect progress to a number) with Timing."
+      ],
+      "tips": [
+        "Connect Audio or Beat to Pulse to make the text throb with the music.",
+        "Connected to the Target shape input of Particles, particles form the text."
+      ]
+    },
+    "parcacik": {
+      "what": "A system running hundreds of thousands of particles on the GPU. It has emitters (point, sphere, image, 3D model…), gravity, wind, turbulence, vortex, attraction, bounce, flocking, size / opacity / color curves over life, trails, sub-emitters, fog and particle shadow. Presets give a quick start.",
+      "how": [
+        "Add Particles and choose a start with Preset (fireworks, snow, smoke, flock…).",
+        "Set the shape, rate and position in the Emitter group.",
+        "Set speed, gravity, turbulence and vortex in the Motion and Forces groups.",
+        "In the look groups turn on size / opacity curves, color mode, trails and sub-emitters."
+      ],
+      "tips": [
+        "Connect Text to Target shape: the particles form the text.",
+        "Many particles are heavy for the GPU; start at 16k on phones."
+      ]
+    },
+    "bulut": {
+      "what": "Arranges thousands of points as a grid, sphere, torus, cylinder, galaxy, spiral or cube surface, bends them with fractal fields and draws a 3D point cloud. Shown as points or lines; brought to life with waves, scatter and spherical distortion.",
+      "how": [
+        "Add Point Cloud and pick the shape with Form.",
+        "Set the density with the point counts (X / Y / Z) and sizes.",
+        "Distort the form with the Fractal field and Wave groups; spin it with Spin speed.",
+        "Set the look with Draw and Color mode; connect an image to Layer map for height."
+      ],
+      "tips": ["A photo on Layer map turns into a 3D relief point cloud."]
+    },
+    "renkayar": {
+      "what": "Basic color correction: brightness, contrast, saturation, hue (rotating the color wheel), gamma and invert.",
+      "how": [
+        "Add Color Adjust after an image.",
+        "Set tone with Brightness and Contrast and vividness with Saturation.",
+        "Rotate all colors around the wheel with Hue.",
+        "Invert gives a negative look."
+      ],
+      "tips": ["Connecting Hue to an LFO makes the colors cycle forever."]
+    },
+    "renkharita": {
+      "what": "Turns the grays of an image into a ready palette (neon, sunset, ocean, fire, forest, rainbow or your own two colors). The quickest way to color gray sources like Noise, Cells or Fractal.",
+      "how": [
+        "Add Color Map after a gray source (e.g. Noise).",
+        "Choose a Palette; in Two colors set Color 1 / Color 2.",
+        "Slide the palette with Offset and repeat it with Repeat.",
+        "Make the colors flow with Flow speed; blend with the original using Mix."
+      ],
+      "tips": ["Connecting Offset to Audio changes the colors with the music."]
+    },
+    "seviye": {
+      "what": "Like Levels in photo editors: redistributes tones with input black / white, gamma and output range. Works per channel; an S curve adds contrast.",
+      "how": [
+        "Add Levels after an image.",
+        "Raise Input black to deepen darks; lower Input white to strengthen lights.",
+        "Open or darken the midtones with Gamma.",
+        "Fix only red, green or blue with Channel."
+      ],
+      "tips": ["Raising Output black a little gives faded, film-like blacks."]
+    },
+    "renkteker": {
+      "what": "Lift / gamma / gain, the basis of film color grading: separate color and strength for shadows, midtones and highlights. Film looks like teal–orange are built here.",
+      "how": [
+        "Add Color Wheels after an image.",
+        "Pick a Shadow color (e.g. blue) and blend it with Shadow strength.",
+        "Pick a Highlight color (e.g. orange) and set its strength.",
+        "Balance with Midtones and Saturation; reduce the effect with Mix."
+      ],
+      "tips": ["Fix tones with Levels first, then add color."]
+    },
+    "secicirenk": {
+      "what": "Selects one color range (e.g. only reds) and changes just its hue, saturation and brightness. Optionally the rest turns gray: the single-color object in a black-and-white photo.",
+      "how": [
+        "Add Selective Color after an image.",
+        "Turn on Show selection and catch the color with Selected hue, Range width and Softness.",
+        "Turn Show selection off; change that color with Hue shift, Saturation and Brightness.",
+        "Keep only this color turns the rest gray."
+      ]
+    },
+    "gradharita": {
+      "what": "Maps image brightness to a 2–4 color gradient: darks go to the first color, lights to the last. Midpoint, offset, repeat and flow speed move the colors.",
+      "how": [
+        "Add Gradient Map after an image.",
+        "Choose Colors and set them.",
+        "Set the distribution with Midpoint and the pattern with Offset and Repeat.",
+        "Blend back to the original colors with Mix."
+      ],
+      "tips": ["Two colors are enough for a duotone poster look."]
+    },
+    "pozlama": {
+      "what": "Sets exposure in camera stops and adds temperature, green–magenta tint, vibrance and tone mapping (Reinhard, filmic, cinema). For brightening without blowing out highlights.",
+      "how": [
+        "Add Exposure after an image.",
+        "Brighten or darken with Exposure (stops; +1 = twice the light).",
+        "Set the white balance with Temperature and Tint.",
+        "Compress highlights gently with Tone mapping; set the limit with White point."
+      ],
+      "tips": ["Filmic tone mapping looks natural after Glow and God Rays."]
+    },
+    "lut": {
+      "what": "Ready film looks (teal–orange, bleach bypass, cross process, sepia, noir…) or a .cube color table you load. Strength blends with the original. The .cube file is kept on your device.",
+      "how": [
+        "Add LUT after an image.",
+        "Choose a film look in Look.",
+        "To use your own LUT choose a .cube file (Look becomes Loaded .cube).",
+        "Set the amount with Strength."
+      ],
+      "tips": [".cube files exported from editing and grading software work."]
+    },
+    "renkanahtar": {
+      "what": "Makes a green (or any chosen color) screen transparent and cleans color spill at the edges. For placing a person from the camera or a video onto another background.",
+      "how": [
+        "Add Color Key after Camera or Image / Video.",
+        "Set Key color to the screen color.",
+        "With Show matte, adjust Tolerance and Edge softness until the screen is black and the person white.",
+        "Remove the green halo with Spill cleanup; place the result over the new background with Mix (B over)."
+      ],
+      "tips": ["Lighting the screen evenly and without shadows makes the biggest difference."]
+    },
+    "normalharita": {
+      "what": "Makes a surface slope (normal) map or a smoothed height map from brightness or alpha. Connected to the second input of Light and Material it gives flat images embossed depth.",
+      "how": [
+        "Add Normal Map after the source image.",
+        "Choose brightness or alpha with Height source.",
+        "Set the slope with Strength and roundness with Spread.",
+        "Connect its output to the second input of Light or Material and turn on Second input is a normal map there."
+      ]
+    },
+    "isik": {
+      "what": "Treats the image as a relief and lights it with a directional or point light: specular, rim light, ambient and soft self-shadow. Makes text and textures look three-dimensional.",
+      "how": [
+        "Add Light after an image.",
+        "Pick directional or point with Light type; place it with Light X / Y / height.",
+        "Set lighting with Intensity, Ambient and Specular.",
+        "Add depth with Relief strength and Self-shadow; optionally connect a Normal Map to the second input."
+      ],
+      "tips": ["Connect Light X / Y to Touch to move the light with your finger."]
+    },
+    "malzeme": {
+      "what": "Turns the image into a chrome, gold, copper, ceramic, plastic, jade, iridescent, toon, velvet or clay surface. Very effective on text and logos.",
+      "how": [
+        "Add Material after text or a logo.",
+        "Pick the surface with Material; tint it with Hue.",
+        "Set the edge roundness and depth with Bevel and Relief strength.",
+        "Aim the highlights with Light angle, height and spin."
+      ],
+      "tips": ["With light spin on, the highlight keeps travelling across metal."]
+    },
+    "yanardoner": {
+      "what": "Adds thin-film colors like a soap bubble or an oil slick. The colors follow brightness or edges and flow over time.",
+      "how": [
+        "Add Iridescence after an image.",
+        "Choose brightness or edges with Source.",
+        "Set the color bands with Thickness and Repeat.",
+        "Set the flow with Speed and the amount with Strength and Brightness."
+      ]
+    },
+    "prizma": {
+      "what": "Splits light into a rainbow like a prism: shifts color channels in a direction or outward from the centre, optionally stronger towards the edges.",
+      "how": [
+        "Add Prism after an image.",
+        "Set how far it splits with Amount.",
+        "Pick the direction with Angle or turn on Outward from center.",
+        "Edge boost makes it behave like a lens."
+      ],
+      "tips": ["Connecting Amount to Beat gives a color burst on each hit."]
+    },
+    "cam": {
+      "what": "Refracts the image as if seen through glass: refraction, bevel, frosting, dispersion and highlight. The second input is the glass shape (e.g. text or a shape).",
+      "how": [
+        "Connect the background image to the first input of Glass.",
+        "Connect the glass shape (Text, Shape…) to the second input.",
+        "Set glass thickness with Refraction and Bevel and roughness with Frost.",
+        "Finish with Dispersion, Highlight and Glass tint."
+      ]
+    },
+    "bulanik": {
+      "what": "Applies a soft Gaussian blur. For out-of-focus backgrounds, light spread and softening edges.",
+      "how": [
+        "Add Blur after an image.",
+        "Set the blur radius with Amount.",
+        "Connect Amount to an LFO or Time for a focus pull."
+      ],
+      "tips": ["A slight blur before Emboss and Normal Map rounds the edges."]
+    },
+    "donustur": {
+      "what": "Scales, rotates and spins the image; outside the edges it can be empty, tiled or mirrored.",
+      "how": [
+        "Add Transform after an image.",
+        "Zoom with Scale and rotate with Angle.",
+        "Spin continuously with Spin speed.",
+        "With Edges choose empty, tile or mirror when shrinking."
+      ]
+    },
+    "kaleydo": {
+      "what": "Slices and mirrors the image into a kaleidoscope; rotation and zoom can be animated.",
+      "how": [
+        "Add Kaleidoscope after an image.",
+        "Pick the mirror count with Slices.",
+        "Rotate the pattern with Angle and Spin speed.",
+        "Slide in / out with Zoom."
+      ],
+      "tips": ["Noise + Color Map + Kaleidoscope is the quickest live mandala recipe."]
+    },
+    "dalga": {
+      "what": "Bends the image as waves, noise, a swirl or a fisheye. With a map connected to the second input, it bends according to that map.",
+      "how": [
+        "Add Warp after an image.",
+        "Pick the bend with Type.",
+        "Set the strength with Amount and the wave count with Frequency.",
+        "Optionally connect Noise or an image to the second input (Map)."
+      ]
+    },
+    "geribesleme": {
+      "what": "Puts the previous frame, slightly zoomed and rotated, under the new frame so the image leaves trails. The heart of tunnels, light trails, infinite mirrors and psychedelic looks.",
+      "how": [
+        "Add Feedback after a moving source (Shape, Particles…).",
+        "Set how long trails last with Persistence (near 1 = long).",
+        "Steer the trail with Zoom, Rotation and Drift.",
+        "Change color along the trail with Hue shift; choose the blend with Combine."
+      ],
+      "tips": [
+        "If Persistence is too high the image saturates to white; lower it a bit.",
+        "The trail button clears the accumulated trail."
+      ]
+    },
+    "karistir": {
+      "what": "Combines two images: mix, add, multiply, screen, difference or B over (by alpha). An image on the third input is a mask: B shows where it is light, A where it is dark.",
+      "how": [
+        "Add Mix; connect the first image to A and the second to B.",
+        "Pick the blend with Mode.",
+        "Set B's influence with Amount.",
+        "Optionally connect a Gradient, Text or Shape to Mask."
+      ],
+      "tips": ["Layer light effects (Glow, Particles) with Screen or Add."]
+    },
+    "piksel": {
+      "what": "Splits the image into big pixels, LED dots or rows and posterizes with color levels. For retro and LED-screen looks.",
+      "how": [
+        "Add Pixelate after an image.",
+        "Pick the cell size with Pixel size.",
+        "Pick square, circle (LED) or rows with Shape.",
+        "Reduce the number of colors with Color levels."
+      ]
+    },
+    "kenar": {
+      "what": "Finds edges in the image and draws them as white lines, original colors or neon. For drawing, cartoon and neon looks.",
+      "how": [
+        "Add Edges after an image.",
+        "Set which edges show with Strength and Threshold.",
+        "Choose white, original or neon with Color.",
+        "Add original puts the source under the edges."
+      ],
+      "tips": ["Camera + Edges (neon) + Feedback gives live light drawing."]
+    },
+    "rgb": {
+      "what": "Shifts the red, green and blue channels and adds glitch blocks, scanlines and film grain. For digital corruption and VHS looks.",
+      "how": [
+        "Add RGB / Glitch after an image.",
+        "Set channel separation with Shift and Direction (From center for outward).",
+        "Turn on random sliding blocks with Glitch.",
+        "Finish the texture with Scanlines and Grain."
+      ],
+      "tips": ["Connecting Glitch to Trigger or Beat makes the corruption hit on the beat."]
+    },
+    "parlama": {
+      "what": "Adds a light halo (bloom) around bright areas. Makes neon, lights and particles more vivid.",
+      "how": [
+        "Add Glow after an image.",
+        "Choose which brightness glows with Threshold.",
+        "Set the halo width with Spread and the intensity with Strength."
+      ],
+      "tips": ["Connecting Strength to the bass hit (Frequency) is a classic music visual."]
+    },
+    "esik": {
+      "what": "Thresholds by brightness or a color channel: makes a mask, black and white or two-color image (luma key). Also used to make a dark background transparent.",
+      "how": [
+        "Add Threshold after an image.",
+        "Pick mask, black and white or two colors with Output.",
+        "Set the cut with Channel and Threshold; soften the edge with Softness.",
+        "Invert flips the selection."
+      ]
+    },
+    "hizbul": {
+      "what": "Motion blur. The Real motion type works like a camera shutter: where every pixel moved since the previous frame is measured in three layers (coarse to fine), and the image is blurred only in that direction and by that much. Fast objects leave long streaks, slow ones short; still areas stay sharp; the streak extends past the object's edge. Zoom, Spin and Directional blur the whole image the same way (a speed effect).",
+      "how": [
+        "Add Motion Blur after a moving image (Shape + LFO, Particles, video, camera).",
+        "Set Type to Real motion (default for new modules).",
+        "Set the streak length with Shutter angle: 180° natural film, 360° longer, 90° crisp.",
+        "If the measured speed feels too low or high, correct it with Sensitivity."
+      ],
+      "tips": [
+        "The look does not depend on frame rate: the same streak on phone, desktop and in export.",
+        "The fixed types (Zoom, Spin, Directional) do not measure motion; they are a speed effect."
+      ]
+    },
+    "raster": {
+      "what": "Halftone like newspaper and poster printing: dots, lines or squares that grow with brightness. In two colors (ink / paper) or the image's own colors.",
+      "how": [
+        "Add Halftone after an image.",
+        "Pick dot, line or square with Shape.",
+        "Set the print grid with Cell size and Angle.",
+        "Pick Ink / Paper colors or turn on Image color."
+      ]
+    },
+    "polar": {
+      "what": "Wraps a flat image into a circle or unwraps a circle into a strip. For tunnels, rings and spinning vortices.",
+      "how": [
+        "Add Polar after an image.",
+        "Pick wrap or unwrap with Direction.",
+        "Set repeats around the circle with Repeat and scale with Zoom.",
+        "Animate with Rotate and Spin speed."
+      ],
+      "tips": ["Pattern (stripes) + Polar + Feedback is a quick tunnel recipe."]
+    },
+    "sinema": {
+      "what": "A film look in one module: vignette, film grain, letterbox bars, color temperature, chromatic aberration, faded blacks, contrast and saturation.",
+      "how": [
+        "Add Cinematic at the end of the chain, before Output.",
+        "Turn on the top and bottom bars with Letterbox.",
+        "Set the texture with Vignette and Film grain and the mood with Temperature.",
+        "Finish the film tone with Faded black and Contrast."
+      ]
+    },
+    "kaydir": {
+      "what": "Moves pixels according to the map on the second input (displacement). Without a map it uses live noise: liquid, heat haze, behind-glass distortions.",
+      "how": [
+        "Add Displace after an image.",
+        "Optionally connect Noise, a Gradient or Optical Flow (vector map) to the second input (Map).",
+        "Choose how the map is read with Map read.",
+        "Set the strength with Amount and Direction; pick what happens past the border with Edges."
+      ],
+      "tips": ["Optical Flow in Vector map view + Displace makes the image flow with motion."]
+    },
+    "gecikme": {
+      "what": "Keeps recent frames in memory and plays with time. Delay: shows the image a few frames late. Echo trail: stacks past frames, fading. Slit scan: takes each row (or column) from a different moment, so moving things stretch and bend. Time map: the brightness of the second input at each pixel decides how many frames back that pixel shows; black = now, white = Time range frames ago. Without a map a top-to-bottom ramp is used.",
+      "how": [
+        "Add Time Tunnel after a moving source (camera, video, Particles).",
+        "Pick the behaviour with Mode.",
+        "For Time map, connect a Gradient, Noise or Shape to the second input (Time map) and set the furthest past with Time range.",
+        "Keeping Buffer resolution at Half stores a longer past with less memory."
+      ],
+      "tips": [
+        "Connect a radial Gradient to the time map: the centre shows now, the edges the past; waving a hand in front of the camera spreads like a ripple.",
+        "A flowing Noise on the map shifts time region by region, as if the image were melting.",
+        "Try Slit scan with the camera: turn your head and your face stretches."
+      ]
+    },
+    "mercek": {
+      "what": "Imitates lens flaws: barrel / pincushion distortion, per-channel chromatic aberration, zoom and edge darkening.",
+      "how": [
+        "Add Lens after an image.",
+        "Add barrel (+) or pincushion (−) with Distortion.",
+        "Add color fringing at the edges with Chromatic aberration.",
+        "Set the focus point with Center X / Y and Vignette."
+      ]
+    },
+    "dither": {
+      "what": "Reduces the image to a few colors and imitates the tones between with ordered (Bayer), noise or line patterns. Retro game, 1-bit screen and print looks.",
+      "how": [
+        "Add Dither after an image.",
+        "Pick Bayer, noise or lines with Pattern.",
+        "Set the look with Levels and Pixel size.",
+        "Pick color, black and white or two colors (Ink / Paper) with Color."
+      ]
+    },
+    "ascii": {
+      "what": "Redraws the image with characters chosen by brightness (ASCII art), in the image's colors or two colors.",
+      "how": [
+        "Add ASCII after an image (camera looks great).",
+        "Pick the character size with Cell size.",
+        "Sharpen the character choice with Contrast.",
+        "Turn on Image colors or pick Text color / Background."
+      ]
+    },
+    "analog": {
+      "what": "Old tube TV and tape look: scanlines, screen curvature, tracking jitter, noise band, color bleed, grain and vignette.",
+      "how": [
+        "Add Analog TV at the end of the chain.",
+        "Build the tube with Scanlines and Screen curvature.",
+        "Add tape damage with Tracking jitter and Noise band.",
+        "Finish the texture with Color bleed and Grain."
+      ]
+    },
+    "huzme": {
+      "what": "Draws light shafts (god rays) streaming from bright areas toward a centre. For light in a foggy room or light shining from behind a logo.",
+      "how": [
+        "Add God Rays after an image.",
+        "Choose which bright areas cast rays with Threshold.",
+        "Set the rays with Strength and Length.",
+        "Set the centre with Source X / Y; connect it to Touch to move it with your finger."
+      ]
+    },
+    "maske": {
+      "what": "A shows where the mask is light, B where it is dark; transparent without B. For showing an image through text or a shape.",
+      "how": [
+        "Add Mask; connect the content to A and the background to B.",
+        "Connect Text, Shape or a Gradient to the Mask input.",
+        "Choose brightness, alpha or strongest channel with Read mask.",
+        "Set the edge with Threshold, Softness and Invert."
+      ]
+    },
+    "kabartma": {
+      "what": "Treats brightness as height and draws a gray emboss or a lit, shiny metal surface. A slight blur first rounds the edges.",
+      "how": [
+        "Add Emboss after an image (Blur first if needed).",
+        "Pick gray emboss or lighting with Style.",
+        "Set the relief strength with Depth.",
+        "Aim the light with Light direction, height and Specular."
+      ]
+    },
+    "aynala": {
+      "what": "Mirrors the image horizontally, vertically or four ways; tiles it plainly or mirrored, with brick offset and scrolling.",
+      "how": [
+        "Add Mirror / Tile after an image.",
+        "Pick the mirror or tile kind with Mode.",
+        "Set the tile count with Repeat and the row offset with Brick offset.",
+        "Scroll the pattern with Shift X / Y (it flows when animated)."
+      ]
+    },
+    "anahtar": {
+      "what": "Picks between three connected images with a smooth transition. Connect Beat, Keyboard or Accumulate to Select to switch scenes.",
+      "how": [
+        "Add Switch and connect three images to its inputs.",
+        "Choose which one shows with Select.",
+        "Set the transition time with Transition softness.",
+        "Cycle automatically with Auto speed, or connect a number module to Select."
+      ],
+      "tips": ["Switch scenes live with Keyboard keys 1-2-3."]
+    },
+    "glsl": {
+      "what": "A module where you write your own GLSL fragment shader. It can process three inputs or generate an image from scratch. Four sliders (u_a…u_d) and a color (u_renk) are wired to the code and can be animated. On a compile error the last working version keeps drawing and the error is shown.",
+      "how": [
+        "Add Custom Shader and read the example in the Code field.",
+        "Read inputs from t0, t1, t2; coordinates from vUv; time from uTime; resolution from uRes; write the result to o.",
+        "Use the settings in code as u_a, u_b, u_c, u_d, u_renk and change them from the panel.",
+        "On an error read the red message under the code; the last working version keeps showing."
+      ],
+      "tips": ["Ready helpers: hash12, rot, lum, asp, hsv2rgb, fbm.", "The Tab key inserts indentation."]
+    },
+    "kose": {
+      "what": "Projection mapping: fits the image's four corners to the corners of a wall, box or set piece (perspective correction). With the module selected the corners can be dragged on the preview; on phones it goes full screen automatically.",
+      "how": [
+        "Connect content to Corner Pin and that to Output; send the output to the projector.",
+        "Select the module: four corner handles appear on the preview.",
+        "Drag each corner to the surface's real corner (the Alignment grid helps).",
+        "Darken the edges slightly with Edge softness."
+      ],
+      "tips": ["Use Grid Warp for curved surfaces.", "Aligning with Test Pattern is easier."]
+    },
+    "izgarab": {
+      "what": "Stretches the image over a 3×3 … 6×6 point grid to fit non-flat surfaces such as curved walls, columns and domes. Edge blending softens the overlapping edge of two projectors.",
+      "how": [
+        "Connect content to Grid Warp and select the module.",
+        "Pick the grid density with Points.",
+        "Drag the points onto the surface on the preview; Smooth warp smooths the curves.",
+        "Where two projectors meet, set that edge's blend width and Blend gamma."
+      ]
+    },
+    "cokmaske": {
+      "what": "Draws a polygon mask with points on the preview: cuts light spilling off the surface and separates areas like windows, doors and columns. Tap the dot at an edge's midpoint to add a point; double-tap a point to delete it.",
+      "how": [
+        "Add Polygon Mask after an image and select the module.",
+        "Drag the points on the preview around the area.",
+        "Tap the small dot at an edge's midpoint to add a corner; double-tap to delete.",
+        "Invert shows the outside; Mask only lets you use the mask in other modules."
+      ]
+    },
+    "bolme": {
+      "what": "Shares a wide image across several projectors: side by side, stacked, grid or free crop. In the overlap, gamma-corrected edge blending hides the seam.",
+      "how": [
+        "Prepare wide content (like 32:9); put one Projector Split + Output per projector.",
+        "Enter the layout and projector counts; pick this output's position with Part.",
+        "Set the shared area with Overlap and Edge blend; Show overlap helps during setup.",
+        "Menu › Send to display › Place each output on its own screen."
+      ]
+    },
+    "optik": {
+      "what": "Measures the direction and speed of motion per pixel (optical flow). Shows the flow as color, feeds it as a vector map to Displace, extracts a motion mask, leaves smoke-like trails with motion or warps the image along the flow.",
+      "how": [
+        "Add Optical Flow after a camera or video.",
+        "Pick the output with View.",
+        "Set which motion counts with Sensitivity and Threshold; reduce jitter with Smoothing.",
+        "In Motion trail shape the trail with Trail persistence and Flow strength."
+      ]
+    },
+    "takip": {
+      "what": "Tracks what moves, a person (separated from the background), a hand (skin tone), a color or an object you choose in camera or video. No AI model is used; the work runs on the GPU. Turn the found position into numbers with Tracking Data.",
+      "how": [
+        "Add Tracking after Camera.",
+        "Pick the kind with What to track; for Person, step out of view first and teach the background.",
+        "For Selected object, draw a box around it on the preview.",
+        "Add Tracking Data, connect it to Tracking and connect its output to a setting."
+      ],
+      "tips": [
+        "For color tracking pick a striking, flat color (e.g. a neon ball).",
+        "If the light changes, re-teach the background in Person mode."
+      ]
+    },
+    "takipv": {
+      "what": "Turns the tracked object's centre, size, presence, top / left / right point or total motion into a 0–1 number (bottom-left is 0,0).",
+      "how": [
+        "Connect the Tracking output to the Tracking Data input.",
+        "Pick the information with Data and the object with Which object.",
+        "Connect its output to a setting (e.g. Particles emitter X)."
+      ],
+      "tips": ["The top point is for the head, the left / right points for the hands."]
+    },
+    "geometri": {
+      "what": "Makes a 3D shape: cube, sphere, torus, cylinder, cone, plane or your own OBJ / glTF model. Copies arrange it as a grid, circle, spiral, random or floor grid. Connects to Render.",
+      "how": [
+        "Add Geometry and connect its output to a Geo input of Render.",
+        "Pick the form with Shape; for a model load .obj / .glb / .gltf with Model file.",
+        "Rotate with Angle X / Y / Z and Spin speed.",
+        "Multiply with Copies, Layout, Spread and Wave."
+      ],
+      "tips": ["Deformer between Geometry and Render bends the form."]
+    },
+    "bukucu": {
+      "what": "Shapes geometry: ripples it with noise, inflates, twists or bends along an axis, or splits it into faces and explodes it. Runs on the GPU; shadows follow the new shape.",
+      "how": [
+        "Add Deformer between Geometry and Render.",
+        "Ripple the surface with Noise and its scale; grow it with Inflate.",
+        "Pick the Axis and turn or bend it with Twist and Bend.",
+        "Scatter faces with Explode and Shrink pieces (animating with the timeline looks great)."
+      ]
+    },
+    "render": {
+      "what": "Draws connected geometry in a 3D scene with camera and lights: shading (lit, toon, chrome, PBR, material), fog, lights and shadows, floor. 3D mapping: set the camera to Projector (calibrated), drag the model's points onto the real object; mapping effects then run light over the object. An image can be connected to the texture input.",
+      "how": [
+        "Connect Geometry modules to Render's Geo inputs and Render to Output.",
+        "Pick the surface with Shading and the view with the camera settings (orbit, distance, angle).",
+        "Turn on the key light, fill, point light and shadow in the Lights and Shadows groups.",
+        "For mapping set Camera to Projector (calibrated), match points with Calibrate, then pick a Mapping effect."
+      ],
+      "tips": ["Connect a video to the texture input and wrap it onto the model with Texture."]
+    },
+    "lfo": {
+      "what": "Makes a value that keeps oscillating between 0 and 1: sine, triangle, saw, square or random. Connected to a setting, that setting breathes.",
+      "how": [
+        "Add LFO.",
+        "Drag its output to a setting's connection point (or press the wave button next to the setting).",
+        "Pick the shape with Wave and oscillations per second with Speed.",
+        "Set the range with the link's low–high values; offset two LFOs with Phase."
+      ],
+      "tips": ["Two LFOs with a 0.25 phase difference on X and Y move an object in a circle."]
+    },
+    "kaydirici": {
+      "what": "Makes a value set by hand. The bar inside the module can be dragged too; for driving several settings from one slider in live performance.",
+      "how": [
+        "Add Slider and connect its output to one or many settings.",
+        "Drag Value in the panel or the bar on the module.",
+        "Each link's low–high values let one slider drive different ranges."
+      ]
+    },
+    "dokunma": {
+      "what": "Gives the finger or mouse position on the preview (0–1) or whether it is pressed. For interactive visuals.",
+      "how": [
+        "Add Touch and pick X, Y or Pressed with Axis.",
+        "Connect its output to a setting (e.g. God Rays source).",
+        "Move your finger or mouse over the preview."
+      ],
+      "tips": ["Two Touch modules (X and Y) let you drive an object with your finger."]
+    },
+    "matematik": {
+      "what": "Combines two numbers: add, subtract, multiply, divide, min, max, 1 − A and difference. If unconnected, the A and B settings are used.",
+      "how": [
+        "Add Math; connect two number modules to A and B.",
+        "Pick the combination with Operation.",
+        "Connect the output to a setting."
+      ],
+      "tips": ["A × B lets audio switch an LFO on and off."]
+    },
+    "zaman": {
+      "what": "Turns elapsed time into a 0–1 ramp: loop, ping-pong or once, with an easing curve and delay. For text progress and animation timing.",
+      "how": [
+        "Add Time and connect its output to a setting.",
+        "Set the ramp length with Duration and the repeat with Mode.",
+        "Pick the acceleration curve with Easing.",
+        "Delay the start with Delay."
+      ],
+      "tips": ["Use the Timeline (keyframes) for more detailed timing."]
+    },
+    "ses": {
+      "what": "Makes an audio level (0–1) reacting to music or the mic. An audio file is added to exported video. Spectrum and Frequency listen to this module's sound.",
+      "how": [
+        "Add Audio; pick mic or file with Source.",
+        "For a file choose Audio file and start it with the Audio button.",
+        "Pick overall, bass, mid or treble with Band; set sensitivity with Gain.",
+        "Connect the output to a setting; for detailed bands connect it to Frequency."
+      ],
+      "tips": ["Browsers start audio only after a tap; if there is no sound, press play once."]
+    },
+    "frekans": {
+      "what": "Turns a chosen frequency range (sub, bass, mid, treble… or custom in Hz) into a 0–1 number: continuous level or a hit pulse. Listens only to the Audio module on its input.",
+      "how": [
+        "Connect the Audio output to the Frequency input.",
+        "Pick the range with Band (enter low / high Hz in Custom).",
+        "Pick Level or Hit with Mode; catch hits with Threshold and Sensitivity.",
+        "Connect the output to a setting like size or brightness."
+      ],
+      "tips": ["For the kick, Bass 60–250 Hz + Hit works best."]
+    },
+    "biriktir": {
+      "what": "Adds up the incoming number over time: loops (wraps 0–1), stops at the limit or ping-pongs. For spins and progress that speed up with sound.",
+      "how": [
+        "Add Accumulate; connect a number (e.g. Audio) to its input (Speed).",
+        "Base speed keeps it moving even in silence.",
+        "Pick loop, clamp or ping-pong with Mode.",
+        "Connect the output to an angle or position."
+      ]
+    },
+    "tetik": {
+      "what": "Fires when the input crosses a threshold: makes an envelope (rise and fade), a step counter or a new random value. For reacting to hits.",
+      "how": [
+        "Connect Audio, Frequency or Beat to its input.",
+        "Set the firing level with Threshold.",
+        "Pick envelope, counter or random with Output; shape the envelope with Attack / Release.",
+        "Press the Trigger button to test by hand."
+      ]
+    },
+    "yumusat": {
+      "what": "Follows a number with lag or springiness: smooths hard jumps or adds a slight bounce.",
+      "how": [
+        "Connect the number to smooth to its input.",
+        "Pick lag or spring with Mode.",
+        "Set the lag time or Stiffness / Damping.",
+        "Connect the output to a setting."
+      ],
+      "tips": ["If Tracking Data jitters, put Smooth in between."]
+    },
+    "ritim": {
+      "what": "A BPM clock: makes a beat envelope, beat / bar phase, counter or square wave. Tap the beat a few times to match the tempo to the music; it can also follow MIDI clock from a DAW.",
+      "how": [
+        "Add Beat; enter Tempo (BPM) or press Tap beat a few times along with the music.",
+        "Pick what it makes with Output and the multiplier with Rate.",
+        "Connect the output to a setting (with the beat envelope a light pulses).",
+        "Set Clock to MIDI clock to take tempo and start / stop from the DAW."
+      ]
+    },
+    "midi": {
+      "what": "Turns a knob, fader or note on a MIDI controller into a 0–1 value. Press Learn and move something on the controller to map it.",
+      "how": [
+        "Add MIDI; accept the browser's MIDI permission with Connect.",
+        "Press Learn and turn a knob or press a key on the controller.",
+        "Reduce jitter with Smoothing.",
+        "Connect the output to a setting."
+      ],
+      "tips": ["Chrome, Edge and Firefox support MIDI; Safari does not."]
+    },
+    "midiout": {
+      "what": "Sends a number (LFO, audio, tracking, timeline…) to another program or device as MIDI: control (CC) or a note fired by a threshold. Can also send time-stamped MIDI clock; play / pause become start / stop.",
+      "how": [
+        "Add MIDI Out; accept the permission with Connect.",
+        "Connect the number to send to Value.",
+        "Pick CC or Note with Message; match Channel and Number with the other side.",
+        "To send tempo turn on Send MIDI clock and enter the BPM."
+      ],
+      "tips": ["Open a virtual MIDI port on the computer to send into a DAW."]
+    },
+    "seri": {
+      "what": "Turns a number arriving line by line over USB from a board like Arduino or ESP32 into a 0–1 value, or sends a number to the board (LED, motor, relay). The board must print a number per line: \"512\" or \"512,300\".",
+      "how": [
+        "Add Serial; pick the port with Connect to board (Chrome / Edge on desktop).",
+        "Make Speed (baud) match Serial.begin on the board.",
+        "For Read, fit the sensor range to 0–1 with Column and Low / High value.",
+        "For Send, connect a number to Sent value; read it on the board with Serial.parseInt()."
+      ]
+    },
+    "osc": {
+      "what": "Sends and receives numbers over OSC with programs on the network (Resolume, QLab, TouchOSC, lighting desks, Max, Pure Data…). Browsers cannot send UDP, so the small ilmek bridge running on the computer relays.",
+      "how": [
+        "Add OSC; download ilmek-kopru.mjs with Download bridge and run node ilmek-kopru.mjs on the computer.",
+        "Receive: match Listen port with the sender's port and catch the address with Learn address.",
+        "Send: write ip:port in Target and connect a number to Sent value.",
+        "Map 0–1 to the other side's range with Low / High value."
+      ],
+      "tips": ["Chrome asks once for access to apps on this device: Allow.", "The bridge runs only on a computer."]
+    },
+    "klavye": {
+      "what": "Gives 1 while a key is held, a toggle, or a fading envelope on press. For triggering effects and scenes in live performance.",
+      "how": [
+        "Add Keyboard; type a key in Key (e.g. 1, a, space).",
+        "Pick held, toggle or hit with Behavior.",
+        "Connect the output to a setting."
+      ]
+    },
+    "kumanda": {
+      "what": "Turns a game controller's stick, trigger or button into a 0–1 number. For VJing from the couch.",
+      "how": [
+        "Connect the controller and press a button (the browser only sees it after a press).",
+        "Add Gamepad; pick stick, trigger or button with Input.",
+        "For buttons pick Behavior; reduce jitter with Smoothing.",
+        "Connect the output to a setting."
+      ]
+    },
+    "rastgele": {
+      "what": "Makes a random 0–1 value: smooth noise, sample-and-hold (new value each step) or random walk.",
+      "how": [
+        "Add Random and pick the Kind.",
+        "Set the rate of change with Speed.",
+        "Pick a different sequence with Seed.",
+        "Connect the output to a setting."
+      ]
+    },
+    "adimla": {
+      "what": "An 8-step value sequence (step sequencer). With Beat or Trigger on its input it advances one step per hit; otherwise Speed steps per second.",
+      "how": [
+        "Add Sequencer and pick Steps.",
+        "Enter the Step 1…8 values.",
+        "Connect Beat to the Clock input or set Speed.",
+        "Connect the output to a setting."
+      ]
+    },
+    "cikis": {
+      "what": "The final image shown in the preview and recorded. There can be several Outputs: each goes to its own window, screen or projector (Output 1, Output 2…).",
+      "how": [
+        "Connect the last module of the chain to Output.",
+        "Pick the background with Transparent color.",
+        "Open this output on a second screen or projector with Send to display.",
+        "Export records this output."
+      ]
+    },
+    "artnet": {
+      "what": "Maps the image to an LED strip, panel, LED wall or DMX lights and sends it to the network with Art-Net. The image is divided into a columns × rows grid and each LED gets its cell's average color. Its output is an LED preview. Needs the ilmek bridge running on a computer.",
+      "how": [
+        "Add Art-Net; download the bridge with Download bridge and run node ilmek-kopru.mjs.",
+        "Connect the image; enter Columns / Rows by LED count (single strip: rows 1).",
+        "Set Serpentine, Start at bottom and Color order to match the wiring (WS2812 is often GRB).",
+        "Enter the controller's address in Target IP and the first universe in Universe; start with low Brightness."
+      ],
+      "tips": ["In RGB one universe carries 170 LEDs; more spill into the next universes."]
+    }
+  },
+  "helpui": {
+    "btn": "Help",
+    "more": "Detailed help and usage",
+    "what": "What does it do?",
+    "how": "How to use it",
+    "tips": "Tips",
+    "ports": "Inputs and output",
+    "in": "Input",
+    "out": "Output",
+    "none": "No inputs: it makes an image or a value by itself.",
+    "settings": "Settings",
+    "opts": "Options",
+    "scenes": "Example scenes using this module",
+    "tuts": "Tutorials that teach this module",
+    "scene_hint": "Tap to open the example scene (you can undo to come back).",
+    "param_link": "With the dot or wave button next to a number setting you can link it to a value like an LFO, audio or tracking.",
+    "out_none": "No visible output: it sends data out.",
+    "cond": "only for some options"
   }
 }

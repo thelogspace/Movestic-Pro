@@ -6,6 +6,39 @@ const preset = (i: number) => ({ ...PRESETS[i - 1], hazir: i });
 
 export const LIVE_MORE: Template[] = [
   {
+    key: 'motion_blur_real',
+    cat: 'efekt',
+    g: () =>
+      build(
+        // hızlı yıldız uzun iz, yavaş daire kısa iz bırakır; duran halka keskin kalır
+        [
+          ['sk', 'sekil', 0, 40, { sek: 4, ken: 5, boy: 0.28, py: 0.2, renk: '#ffd36b' }],
+          ['dr', 'sekil', 0, 200, { sek: 0, boy: 0.12, px: 0.55, renk: '#4fc1c9' }],
+          ['hl', 'sekil', 0, 360, { sek: 2, boy: 0.2, px: -0.5, py: -0.35, kal: 0.03, renk: '#ff7a59' }],
+          ['lx', 'lfo', -220, 40, { dalga: 1, hiz: 0.8 }],
+          ['lr', 'lfo', -220, 200, { dalga: 0, hiz: 0.6 }],
+          ['ly', 'lfo', -220, 360, { dalga: 0, hiz: 0.3 }],
+          ['m1', 'karistir', 220, 120, { mod: 3 }],
+          ['m2', 'karistir', 440, 200, { mod: 3 }],
+          ['hb', 'hizbul', 660, 200, { tip: 3, aci: 180 }],
+          ['pr', 'parlama', 880, 200, { esik: 0.35, guc: 0.8 }],
+          ['o', 'cikis', 1100, 200, { bg: '#0b0a12' }],
+        ],
+        [
+          ['sk', 'm1', 0],
+          ['dr', 'm1', 1],
+          ['m1', 'm2', 0],
+          ['hl', 'm2', 1],
+          ['m2', 'hb', 0],
+          ['hb', 'pr', 0],
+          ['pr', 'o', 0],
+          ['lx', 'sk', 'px', -0.7, 0.7],
+          ['lr', 'sk', 'don', -180, 180],
+          ['ly', 'dr', 'py', -0.55, 0.55],
+        ],
+      ),
+  },
+  {
     key: 'glsl_rings',
     cat: 'generatif',
     g: () =>

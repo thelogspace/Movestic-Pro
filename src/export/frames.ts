@@ -102,6 +102,19 @@ export async function stepFrames(
   return done;
 }
 
+/** Test kancası: zamanı sabit adımla bir kare ilerletir ve çizer (dışa aktarmadaki gibi; döngü durur). */
+export function stepOnce(dt: number): void {
+  S.offline = true;
+  S.playing = true;
+  S.time += dt;
+  S.timeW = S.time % 1000;
+  S.dt = dt;
+  S.frame++;
+  computeNeeded();
+  evaluate();
+  drawViewer();
+}
+
 /** Döngülü müzik izinden çizilen süre kadar kesit (yoksa null). Medya saati açıkken çağrılmalı. */
 export function audioSlice(sec: number): { chs: Float32Array[]; rate: number } | null {
   const tr = clockTrack();

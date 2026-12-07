@@ -176,6 +176,7 @@ void main(){vec4 c=texture(t0,vUv);o=c*u_mik;}`,
 
 2. `src/graph/registry.ts` içindeki `ALL` listesine ekle.
 3. Adı, açıklamayı, ayar adlarını ve seçenekleri `src/i18n/tr.json` ve `en.json` içine `nodes.benimefekt` altında yaz. `npm run test` eksik çeviriyi ve seçenek sayısı uyumsuzluğunu yakalar.
+4. Yardımı (“?” düğmesi) iki dilde `help.benimefekt` altına yaz: `what` (ne yapar, ayrıntılı), `how` (en az iki adım: nasıl kullanılır) ve istersen `tips`. Girişler, ayarlar, seçenekler, örnek sahneler ve eğitimler yardım penceresinde tanımdan kendiliğinden listelenir. `tests/help.test.ts` yardımı eksik modülü yakalar.
 
 Kurallar: `k` anahtarlı ayar shader'a `u_k` olarak otomatik gider. Girişler `t0, t1, t2`, bağlı mı bilgisi `h0, h1, h2`. Çıkış premultiplied alpha. Çok geçişli işler için `fs` yerine `run(n, rt)`; sayı modülleri `num(n, rt)` döndürür; GPU kaynakları `dispose` içinde bırakılır.
 

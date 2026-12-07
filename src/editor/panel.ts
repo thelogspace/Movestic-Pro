@@ -13,6 +13,7 @@ import { commit } from '../graph/history';
 import { applyRes } from '../graph/project';
 import { G } from '../core/state';
 import { IC } from './icons';
+import { openHelp } from './help';
 import { catName, groupName, inputName, nodeDesc, nodeName, options, paramHelp, paramName } from './labels';
 import { centerOn, drawWires, ensureVisible, fit, freeSpot, lay, NODE_W } from './node-view';
 import { openPop, type PopItem } from './popover';
@@ -214,7 +215,7 @@ export function renderPanel(): void {
     (d.out && d.out !== 'num'
       ? `<button class="ib" type="button" data-act="view" title="${esc(t('panel.view'))}" aria-label="${esc(t('panel.view'))}" aria-pressed="${S.viewMode === 'sel'}">${IC.eye}</button>`
       : '') +
-    `<button class="ib" type="button" data-act="dup" title="${esc(t('panel.dup'))}" aria-label="${esc(t('panel.dup'))}">${IC.copy}</button><button class="ib" type="button" data-act="del" title="${esc(t('panel.del'))}" aria-label="${esc(t('panel.del'))}">${IC.trash}</button><button class="ib only-m" type="button" data-act="close" aria-label="${esc(t('common.close'))}">${IC.x}</button></div></div><p class="pdesc">${esc(nodeDesc(n.type))}</p>`;
+    `<button class="ib" type="button" data-act="help" title="${esc(t('helpui.btn'))}" aria-label="${esc(t('helpui.btn'))}">${IC.help}</button><button class="ib" type="button" data-act="dup" title="${esc(t('panel.dup'))}" aria-label="${esc(t('panel.dup'))}">${IC.copy}</button><button class="ib" type="button" data-act="del" title="${esc(t('panel.del'))}" aria-label="${esc(t('panel.del'))}">${IC.trash}</button><button class="ib only-m" type="button" data-act="close" aria-label="${esc(t('common.close'))}">${IC.x}</button></div></div><p class="pdesc">${esc(nodeDesc(n.type))} <button class="hlink" type="button" data-act="help">${esc(t('helpui.more'))} →</button></p>`;
   if (rt?.err) h += `<p class="pdesc" style="color:#ff8a8a">${esc(t('panel.error', { msg: rt.err }))}</p>`;
   if (d.ins.length) {
     h +=
@@ -515,7 +516,8 @@ export function initPanel(): void {
       S.viewMode = S.viewMode === 'sel' ? 'out' : 'sel';
       updViewChip();
       renderPanel();
-    } else if (act === 'dup') duplicate(n.id);
+    } else if (act === 'help') openHelp(n.type);
+    else if (act === 'dup') duplicate(n.id);
     else if (act === 'del') deleteSelected(n.id);
     else if (act === 'goto') {
       const m = IDX.byId.get(b.dataset.id ?? '');

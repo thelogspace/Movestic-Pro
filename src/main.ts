@@ -41,6 +41,7 @@ import { initExport } from './export/export-dialog';
 import { initGallery } from './templates/gallery';
 import { initLearn } from './learn/learn';
 import { initAbout } from './about/about';
+import { stepOnce } from './export/frames';
 import { initCues } from './live/cues';
 import { initTimeline } from './live/timeline';
 import { loadFromLink } from './live/share-link';
@@ -155,6 +156,7 @@ function start(): void {
       createFrom,
       loadTemplate,
       TEMPLATES,
+      stepOnce,
     };
   }
   watchHiddenBottom();

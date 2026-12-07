@@ -765,3 +765,195 @@ body.fs #tut {
 .abcred a {
   color: var(--ink);
 }
+
+/* ---------- Modül yardımı ("?") ---------- */
+#help {
+  position: fixed;
+  inset: 0;
+  z-index: 67;
+  background: #000b;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+#help[hidden] {
+  display: none;
+}
+.hpbox {
+  width: min(720px, 100%);
+}
+#help .galh b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+#help .galh .ib {
+  margin-left: auto;
+}
+.hpbody {
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+.hpbody section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.hpbody h4 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--mut);
+}
+.hpbody p {
+  margin: 0;
+}
+.hphead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.hphead h3 {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.1;
+}
+.hphead small {
+  color: var(--mut);
+  font-size: 13px;
+}
+.hphow {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: hp;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.hphow li {
+  counter-increment: hp;
+  display: grid;
+  grid-template-columns: 26px 1fr;
+  gap: 8px;
+  align-items: start;
+}
+.hphow li::before {
+  content: counter(hp);
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--bg3);
+  border: 1px solid var(--line);
+  font-size: 12.5px;
+  font-weight: 800;
+}
+.hptips {
+  border: 1px solid #f4c54255;
+  background: #f4c5420d;
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+.hptips ul {
+  margin: 0;
+  padding-left: 18px;
+}
+.hpports,
+.hplist {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+.hpports li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+}
+.hpports small,
+.hprow small {
+  color: var(--mut);
+  font-size: 12.5px;
+}
+.hplist li {
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+}
+.hplist li:last-child {
+  border-bottom: 0;
+}
+.hprow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.hprow em {
+  font-style: normal;
+  font-weight: 600;
+  font-size: 11.5px;
+  color: var(--mut);
+  margin-left: 8px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--bg3);
+}
+.hplist p {
+  color: var(--mut);
+  font-size: 13.5px;
+  margin-top: 2px;
+}
+.hpopts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.hpopts span {
+  font-size: 12px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+.hpgrp {
+  margin: 10px 0 0;
+  font-size: 14px;
+}
+.hpnote {
+  color: var(--mut);
+  font-size: 13px;
+}
+.hpchips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.hpchips .chip {
+  height: auto;
+  min-height: 40px;
+  text-align: left;
+}
+.hlink {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+@media (max-width: 760px), (max-height: 520px) {
+  #help {
+    padding: 0;
+  }
+}

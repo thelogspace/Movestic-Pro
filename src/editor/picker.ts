@@ -5,6 +5,8 @@ import type { CatKey } from '../core/types';
 import { CATS, T, defOf } from '../graph/defs';
 import { catName, inputName, nodeDesc, nodeName } from './labels';
 import { closePop } from './popover';
+import { IC } from './icons';
+import { openHelp } from './help';
 import { createFrom, type PickCtx } from './actions';
 
 let ctx: PickCtx | null = null;
@@ -87,7 +89,8 @@ function renderPicker(): void {
       last = d.cat;
       h += `<div class="pkcat">${esc(catName(d.cat))}</div>`;
     }
-    h += `<button class="tile" type="button" data-type="${k}" style="--c:${CATS[d.cat].c}"><span class="mono">${esc(d.ab)}</span><b>${esc(nodeName(k))}</b><small>${esc(nodeDesc(k))}</small>${d.isNew ? `<i class="new">${esc(t('picker.new'))}</i>` : ''}</button>`;
+    // "?" ayrı düğme (düğme içinde düğme olmaz): modülü eklemeden önce ne işe yaradığını okumak için
+    h += `<div class="tilew" style="--c:${CATS[d.cat].c}"><button class="tile" type="button" data-type="${k}"><span class="mono">${esc(d.ab)}</span><b>${esc(nodeName(k))}</b><small>${esc(nodeDesc(k))}</small>${d.isNew ? `<i class="new">${esc(t('picker.new'))}</i>` : ''}</button><button class="tilehelp ib sm" type="button" data-help="${k}" title="${esc(t('helpui.btn'))}" aria-label="${esc(`${t('helpui.btn')}: ${nodeName(k)}`)}">${IC.help}</button></div>`;
   }
   $('#pkgrid').innerHTML = h || `<p class="empty">${esc(t('picker.empty', { q }))}</p>`;
 }
@@ -109,6 +112,8 @@ export function initPicker(): void {
   $('#pk').addEventListener('click', (e) => {
     if (e.target === e.currentTarget) return closePicker();
     const tg = e.target as HTMLElement;
+    const hb = tg.closest<HTMLElement>('[data-help]');
+    if (hb?.dataset.help) return openHelp(hb.dataset.help);
     const tile = tg.closest<HTMLElement>('[data-type]');
     if (tile?.dataset.type) return pick(tile.dataset.type);
     const c = tg.closest<HTMLElement>('[data-cat]');

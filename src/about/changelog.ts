@@ -2,7 +2,7 @@
 // package.json'daki sürüm aynı olmalıdır (testle denetlenir). Bütün geçmiş uygulamada gösterilir:
 // Menü › Hakkında › Sürüm notları.
 
-export const APP_VERSION = '2.17.0';
+export const APP_VERSION = '2.18.0';
 
 export interface ChangelogEntry {
   version: string;
@@ -13,6 +13,22 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '2.18.0',
+    date: '2026-12-07',
+    tr: [
+      'Her modülde “?” yardım düğmesi: modülün ne yaptığı, adım adım nasıl kullanıldığı, ipuçları, girişleri ve çıkışı, bütün ayarları (aralık, seçenekler, açıklama), onu kullanan örnek sahneler ve öğreten eğitimler. Ayar panelinin başlığında, açıklamanın altında ve modül ekleme listesinde (eklemeden önce okumak için).',
+      'Hız Bulanıklığı’na “Gerçek hareket”: her pikselin bir önceki kareden bu yana nereye gittiği ölçülür ve yalnız o yönde, o kadar bulandırılır. Hızlı nesne uzun, yavaş nesne kısa iz bırakır; duran yerler keskin kalır; iz nesnenin kenarından taşar. Miktar sinema kamerası gibi deklanşör açısıdır (180° doğal); görünüm kare hızından bağımsızdır.',
+      'Zaman Tüneli’nin “Zaman haritası” modu yardımda açıklandı: ikinci girişin parlaklığı her pikselin kaç kare geçmişten gösterileceğini seçer.',
+      'Yeni örnek sahne: Doğal Hareket Bulanıklığı. Telefonda ayar panelinin başlığı dar ekrana sığar.',
+    ],
+    en: [
+      'A “?” help button on every module: what it does, step-by-step how to use it, tips, its inputs and output, every setting (range, options, description), example scenes using it and tutorials teaching it. In the settings panel header, under the description and in the add-module list (to read before adding).',
+      'Motion Blur gets “Real motion”: where each pixel moved since the previous frame is measured and it is blurred only in that direction, by that much. Fast objects leave long streaks, slow ones short; still areas stay sharp; the streak extends past the object’s edge. The amount is a shutter angle like a film camera (180° natural); the look does not depend on frame rate.',
+      'The Time Tunnel “Time map” mode is explained in help: the second input’s brightness picks how many frames back each pixel shows.',
+      'New example scene: Natural Motion Blur. On phones the settings panel header fits narrow screens.',
+    ],
+  },
   {
     version: '2.17.0',
     date: '2026-12-07',

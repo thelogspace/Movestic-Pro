@@ -156,9 +156,33 @@ body.fs #pins {
   color: var(--mut);
   font-size: 13px;
 }
+.phd > div:not(.pact) {
+  min-width: 0;
+}
+.phd h2 {
+  overflow-wrap: break-word;
+}
 .pact {
+  flex: none;
   margin-left: auto;
   display: flex;
+}
+/* dar telefonda beş düğme (göster, yardım, çoğalt, sil, kapat) başlığa sığsın */
+@media (max-width: 420px) {
+  .pact .ib {
+    width: 34px;
+  }
+  .phd {
+    gap: 8px;
+  }
+}
+@media (max-width: 380px) {
+  .phd > .mono {
+    display: none;
+  }
+  .phd h2 {
+    font-size: 18px;
+  }
 }
 .pdesc {
   color: var(--mut);
