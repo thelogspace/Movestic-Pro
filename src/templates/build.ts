@@ -15,7 +15,10 @@ export interface TAnim {
 /** Geniş perde oranları (32:9, 48:9) yalnızca onları isteyen örneklerde: öbür örnekler 16:9'a döner. */
 export const WIDE = 4;
 
-export function build(nodes: TNode[], wires: TWire[], anim?: TAnim): ProjectFile {
+/** Bileşen: ad, üye kısa anahtarları, yayımlanan ayarlar ["kısaAnahtar", "ayar"], açık mı. */
+export type TComp = [name: string, keys: string[], pub?: [key: string, param: string][], open?: boolean];
+
+export function build(nodes: TNode[], wires: TWire[], anim?: TAnim, comps?: TComp[]): ProjectFile {
   const g: ProjectFile = {
     app: 'ilmek',
     v: 2,
@@ -49,6 +52,14 @@ export function build(nodes: TNode[], wires: TWire[], anim?: TAnim): ProjectFile
     }
     g.anim = { len: anim.len, mode: anim.mode ?? 0, tracks };
   }
+  if (comps?.length)
+    g.comps = comps.map(([name, keys, pub, open], i) => ({
+      id: 'cmp' + (i + 1),
+      name,
+      open: !!open,
+      nodes: keys.map((k) => ids[k] ?? k),
+      pub: (pub ?? []).map(([k, p]) => ({ n: ids[k] ?? k, k: p })),
+    }));
   return g;
 }
 

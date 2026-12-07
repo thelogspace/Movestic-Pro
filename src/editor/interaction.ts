@@ -2,7 +2,7 @@ import { $, isMobile } from '../core/dom';
 import { clamp } from '../core/math';
 import { t } from '../core/i18n';
 import { G, IDX, S, invalidate } from '../core/state';
-import type { GraphNode, PortType } from '../core/types';
+import type { Comp, GraphNode, PortType } from '../core/types';
 import { defOf } from '../graph/defs';
 import { connect, removeWire } from '../graph/model';
 import { commit, undo } from '../graph/history';
@@ -12,11 +12,14 @@ import { closePop } from './popover';
 import { toast } from './toast';
 import { openPicker } from './picker';
 import { renderPanel, select, syncRow } from './panel';
-import { tryConnect } from './actions';
+import { compTryConnect, tryConnect } from './actions';
+import { compById, moveComp, setOpen } from '../graph/comps';
+import { picking, togglePick } from './comp-pick';
 
 type Drag =
   | { kind: 'pan'; sx: number; sy: number; moved: boolean; vx: number; vy: number }
   | { kind: 'node'; sx: number; sy: number; moved: boolean; n: GraphNode; ox: number; oy: number }
+  | { kind: 'comp'; sx: number; sy: number; moved: boolean; c: Comp; from: Map<string, [number, number]> }
   | { kind: 'wtap'; sx: number; sy: number; moved: boolean; w: number }
   | { kind: 'conn'; sx: number; sy: number; moved: boolean; dir: 'out'; src: string; det?: boolean }
   | { kind: 'connIn'; sx: number; sy: number; moved: boolean; dst: string; i: number }
@@ -100,6 +103,30 @@ export function endTap(): void {
 }
 export const tapConnecting = (): boolean => tapConnect !== null;
 
+/** Bırakılan yer: modül ya da bileşen kutusu (kutuda giriş noktası üye modüle gider). */
+type Drop = { id: string; pin: number | null } | { comp: string } | null;
+function dropAt(el: Element | null | undefined): Drop {
+  const nd = el?.closest<HTMLElement>('.nd');
+  if (!nd) return null;
+  const pin = el?.closest<HTMLElement>('.pin');
+  if (nd.dataset.comp)
+    return pin?.dataset.n ? { id: pin.dataset.n, pin: Number(pin.dataset.i) } : { comp: nd.dataset.comp };
+  return nd.dataset.id ? { id: nd.dataset.id, pin: pin ? Number(pin.dataset.i) : null } : null;
+}
+function connectDrop(src: string, t0: Drop, cx: number, cy: number): void {
+  if (!t0) return;
+  if ('comp' in t0) compTryConnect(src, t0.comp, cx, cy);
+  else if (t0.id !== src) tryConnect(src, t0.id, t0.pin, cx, cy);
+}
+function compDrag(base: { sx: number; sy: number; moved: boolean }, c: Comp): Drag {
+  const from = new Map<string, [number, number]>();
+  for (const id of c.nodes) {
+    const n = IDX.byId.get(id);
+    if (n) from.set(id, [n.x, n.y]);
+  }
+  return { ...base, kind: 'comp', c, from };
+}
+
 function hitWire(cx: number, cy: number): number {
   const [x, y] = toWorld(cx, cy);
   const r = 18 / S.view.z;
@@ -159,7 +186,22 @@ function onDown(e: PointerEvent): void {
   if (PT.size > 2) return;
   const nd = tg.closest<HTMLElement>('.nd');
   const id = nd?.dataset.id ?? null;
+  const cbox = nd?.dataset.comp ? compById(nd.dataset.comp) : undefined;
   const base = { sx: e.clientX, sy: e.clientY, moved: false };
+  // açık bileşenin çerçeve başlığı: bütün üyeleri birlikte taşır
+  const cfh = tg.closest<HTMLElement>('.cfh');
+  if (cfh) {
+    const c = compById(cfh.dataset.comp);
+    if (c) D = compDrag(base, c);
+    return;
+  }
+  // bileşen için seçme kipi: modüle dokunmak seçer / bırakır (noktalar da modül sayılır)
+  if (picking()) {
+    const n = id ? IDX.byId.get(id) : undefined;
+    if (n) D = { ...base, kind: 'node', n, ox: n.x, oy: n.y };
+    else D = { ...base, kind: 'pan', vx: S.view.x, vy: S.view.y };
+    return;
+  }
   if (e.button === 1) {
     D = { ...base, kind: 'pan', vx: S.view.x, vy: S.view.y };
     return;
@@ -168,19 +210,23 @@ function onDown(e: PointerEvent): void {
     const src = tapConnect;
     endTap();
     PT.delete(e.pointerId);
-    const pin = tg.closest<HTMLElement>('.pin');
-    if (id && id !== src) tryConnect(src, id, pin ? Number(pin.dataset.i) : null, e.clientX, e.clientY);
-    else if (!id) openPicker({ mode: 'from', src, pos: toWorld(e.clientX, e.clientY) });
+    if (nd) connectDrop(src, dropAt(tg), e.clientX, e.clientY);
+    else openPicker({ mode: 'from', src, pos: toWorld(e.clientX, e.clientY) });
     return;
   }
-  const pout = tg.closest('.pout');
+  const pout = tg.closest<HTMLElement>('.pout');
   const pin = tg.closest<HTMLElement>('.pin');
   const pp = tg.closest<HTMLElement>('.pp');
-  if (pout && id) {
-    D = { ...base, kind: 'conn', dir: 'out', src: id };
-    return startTemp(outType(id));
+  // bileşen kutusundaki noktalar üye modüllere aittir
+  const outId = pout?.dataset.n ?? id;
+  const inId = pin?.dataset.n ?? id;
+  const ppId = pp?.dataset.n ?? id;
+  if (pout && outId) {
+    D = { ...base, kind: 'conn', dir: 'out', src: outId };
+    return startTemp(outType(outId));
   }
-  if (pin && id) {
+  if (pin && inId) {
+    const id = inId;
     const i = Number(pin.dataset.i);
     const w = IDX.inWire.get(id + '|' + i);
     if (w) {
@@ -194,14 +240,19 @@ function onDown(e: PointerEvent): void {
     }
     return;
   }
-  if (pp && id) {
-    const w = IDX.paramWire.get(id + '|' + pp.dataset.k);
+  if (pp && ppId) {
+    const w = IDX.paramWire.get(ppId + '|' + pp.dataset.k);
     if (w) {
       removeWire(w);
       D = { ...base, kind: 'conn', dir: 'out', src: w.a, det: true, moved: true };
       startTemp(outType(w.a));
       updTemp(e.clientX, e.clientY);
     }
+    return;
+  }
+  if (cbox) {
+    if (!isMobile() && S.sel !== cbox.id) select(cbox.id);
+    D = compDrag(base, cbox);
     return;
   }
   if (nd && id) {
@@ -253,6 +304,13 @@ function onMove(e: PointerEvent): void {
     D.n.y = Math.round(D.oy + dy / S.view.z);
     posNode(D.n);
     drawWires();
+  } else if (D.kind === 'comp') {
+    moveComp(D.c, dx / S.view.z, dy / S.view.z, D.from);
+    for (const id of D.c.nodes) {
+      const n = IDX.byId.get(id);
+      if (n) posNode(n);
+    }
+    drawWires();
   } else if (D.kind === 'conn' || D.kind === 'connIn') {
     updTemp(e.clientX, e.clientY);
     hot(e.clientX, e.clientY);
@@ -273,7 +331,7 @@ function onUp(e: PointerEvent): void {
   hot(null);
   const ok = e.type === 'pointerup';
   if (d.kind === 'pan') {
-    if (!d.moved && ok) {
+    if (!d.moved && ok && !picking()) {
       const now = performance.now();
       if (now - lastTap < 340 && Math.hypot(e.clientX - ltx, e.clientY - lty) < 24) {
         lastTap = 0;
@@ -289,7 +347,13 @@ function onUp(e: PointerEvent): void {
   }
   if (d.kind === 'node') {
     if (d.moved) commit();
+    else if (ok && picking()) togglePick(d.n.id);
     else if (ok) select(d.n.id);
+    return;
+  }
+  if (d.kind === 'comp') {
+    if (d.moved) commit();
+    else if (ok) select(d.c.id);
     return;
   }
   if (d.kind === 'wtap') {
@@ -308,13 +372,13 @@ function onUp(e: PointerEvent): void {
   }
   const el = document.elementFromPoint(e.clientX, e.clientY);
   const nd = el?.closest<HTMLElement>('.nd');
-  const pin = el?.closest<HTMLElement>('.pin');
   const inGraph = !!el && $('#graph').contains(el);
+  const drop = dropAt(el);
   if (d.kind === 'conn') {
     if (!d.moved && !d.det) return startTap(d.src);
-    if (nd && nd.dataset.id !== d.src) {
+    if (drop && !('id' in drop && drop.id === d.src)) {
       if (d.det) commit();
-      tryConnect(d.src, nd.dataset.id ?? '', pin ? Number(pin.dataset.i) : null, e.clientX, e.clientY);
+      connectDrop(d.src, drop, e.clientX, e.clientY);
     } else if (d.det) {
       commit();
       toast(t('toast.unlinked'), t('common.undo'), undo);
@@ -323,8 +387,18 @@ function onUp(e: PointerEvent): void {
   }
   // girişten geriye sürükleme
   if (!d.moved) return openPicker({ mode: 'to', dst: d.dst, i: d.i });
-  if (nd && nd.dataset.id !== d.dst) {
-    const s = IDX.byId.get(nd.dataset.id ?? '');
+  // bileşen kutusuna bırakıldı: altındaki çıkış noktası ya da türü uyan ilk çıkış
+  const cb = nd?.dataset.comp ? compById(nd.dataset.comp) : undefined;
+  const srcId = cb
+    ? (el?.closest<HTMLElement>('.pout')?.dataset.n ??
+      cb.nodes.find((m) => {
+        const mn = IDX.byId.get(m);
+        const dn = IDX.byId.get(d.dst);
+        return mn && dn && !cb.nodes.includes(d.dst) && defOf(mn.type).out === defOf(dn.type).ins[d.i]?.t;
+      }))
+    : nd?.dataset.id;
+  if (nd && srcId && srcId !== d.dst) {
+    const s = IDX.byId.get(srcId);
     const dst = IDX.byId.get(d.dst);
     if (!s || !dst) return;
     const need = defOf(dst.type).ins[d.i]?.t as PortType;
@@ -375,6 +449,15 @@ export function initInteraction(): void {
     if ((e.target as HTMLElement).matches('.nb.sl input')) commit();
   });
   $('#nodes').addEventListener('click', (e) => {
+    const cb = (e.target as HTMLElement).closest<HTMLElement>('[data-cact]');
+    const cc = compById(cb?.dataset.comp);
+    if (cb && cc) {
+      e.stopPropagation();
+      setOpen(cc, cb.dataset.cact === 'open');
+      commit();
+      renderPanel();
+      return;
+    }
     const b = (e.target as HTMLElement).closest<HTMLElement>('.chain');
     const id = b?.closest<HTMLElement>('.nd')?.dataset.id;
     if (b && id) {

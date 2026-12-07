@@ -24,4 +24,5 @@ export const KEYS = {
   outFit: 'ilmek.outfit',
   cueTime: 'ilmek.cuetime',
   tlOpen: 'ilmek.tlopen',
+  comps: 'ilmek.comps',
 } as const;

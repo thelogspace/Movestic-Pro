@@ -2,7 +2,8 @@
   "common": {
     "close": "Close",
     "save": "Save",
-    "undo": "Undo"
+    "undo": "Undo",
+    "cancel": "Cancel"
   },
   "html": {
     "time": "Time",
@@ -58,7 +59,9 @@
     "timeline": "Timeline",
     "timeline_sub": "tie settings to time with keyframes",
     "about": "About",
-    "about_sub": "release notes, privacy, KVKK, terms"
+    "about_sub": "release notes, privacy, KVKK, terms",
+    "comp": "Make component",
+    "comp_sub": "Pack modules into one box"
   },
   "tpl": {
     "title": "Ready-made scenes",
@@ -521,6 +524,10 @@
     "motion_blur_real": {
       "name": "Natural Motion Blur",
       "desc": "The fast star leaves a long streak, the slow circle a short one and the still ring stays sharp: Motion Blur measures each pixel’s real movement"
+    },
+    "comp_demo": {
+      "name": "Component VJ Chain",
+      "desc": "Kaleido trail, VHS and beat in three components: tap a box, its settings sit in one panel"
     }
   },
   "viewer": {
@@ -626,7 +633,8 @@
     "free": "Add module",
     "from": "Connect to the output of {name}",
     "new": "New",
-    "to": "Connect to {name} · {input}"
+    "to": "Connect to {name} · {input}",
+    "comps": "Components"
   },
   "project": {
     "title": "Project",
@@ -3310,6 +3318,22 @@
           "Art-Net's thumbnail previews the LEDs. Put the controller's address in <b>Target IP</b>; keep <b>Brightness</b> low, LEDs load the power supply.",
           "That's it. In the examples see <b>OSC from a Controller</b>, <b>OSC from Audio</b>, <b>Flow to an LED Panel</b>, <b>LED Strip to Music</b> and <b>Camera to LED Wall</b>."
         ]
+      },
+      "p_bilesen": {
+        "title": "Components",
+        "desc": "Pack modules into one box, pick its settings, save it to the library and reuse it in other projects",
+        "steps": [
+          "Feedback is selected. Tap <b>Make component</b> in the panel: picking mode opens with this module and the chain feeding it already picked.",
+          "Keep Pattern out: tap <b>Pattern</b> to unpick it. Picked modules show a ✓ in the corner.",
+          "Press <b>Make component</b> in the bar. Kaleidoscope and Feedback become one box; its input and output come from the wires.",
+          "The component is selected. In the panel, tap <b>Slices</b>, <b>Spin speed</b> and <b>Persistence</b> in <b>Pick settings</b>: they show together in the component panel.",
+          "Change <b>Slices</b>. The setting goes to the Kaleidoscope inside; the box preview changes at once.",
+          "Raise <b>Persistence</b>: the trail gets longer. Linking (wave) and ◆ keyframe buttons work here too.",
+          "Tap <b>Open inside</b>: the modules show up inside a frame. Edit them as usual.",
+          "Drag the frame's header to move the group together. The corner button closes it back into one box.",
+          "Press <b>Save to library</b>: the component is kept on this device and can be used in any project.",
+          "Open <b>+ Module</b> and switch to the <b>Components</b> tab: your saved ones and the built-ins (VHS, Neon, Kaleido trail, Smooth beat) are here. Tap one to add it as a closed box."
+        ]
       }
     },
     "auto": "Autoplay",
@@ -4321,5 +4345,76 @@
     "param_link": "With the dot or wave button next to a number setting you can link it to a value like an LFO, audio or tracking.",
     "out_none": "No visible output: it sends data out.",
     "cond": "only for some options"
+  },
+  "comp": {
+    "title": "Component",
+    "unnamed": "Untitled component",
+    "count": "{n} modules",
+    "open": "Open inside",
+    "close": "Close (one box)",
+    "pick_n": "{n} modules picked",
+    "make": "Make component",
+    "make_from": "Make component",
+    "pick_hint": "Tap the modules that go into the component, then press “Make component” in the bar.",
+    "taken": "This module is already in a component.",
+    "default": "Component {n}",
+    "made": "{n} modules packed into one component",
+    "desc": "Packs several modules into one box. You can always open it; the settings you pick stay here.",
+    "name": "Name",
+    "save": "Save to library",
+    "saved": "“{name}” saved to the library",
+    "ungroup": "Ungroup",
+    "ungrouped": "Component ungrouped, modules kept in place",
+    "del": "Delete component",
+    "params": "Component settings",
+    "no_params": "No settings picked yet. Tap the settings you want to see here, below.",
+    "pick_params": "Pick settings",
+    "members": "Modules inside",
+    "pub_full": "A component can show at most 24 settings.",
+    "no_input": "“{name}” has no {type} input",
+    "in_use": "in use",
+    "bad": "Could not add the component (damaged, or uses a module this version lacks).",
+    "inserted": "“{name}” added",
+    "builtin": "Built-in components",
+    "mine": "Saved by me",
+    "lib_empty": "Nothing saved yet. Press “Save to library” in a component's panel.",
+    "lib_del": "Delete from library",
+    "lib_deleted": "“{name}” deleted from the library",
+    "picker_hint": "A component is a group of modules that work together, packed into one box. It arrives closed; open it from the panel.",
+    "bi": {
+      "vhs": {
+        "name": "VHS tape",
+        "desc": "Analog tape damage and color shift in one"
+      },
+      "neon": {
+        "name": "Neon lines",
+        "desc": "Finds edges and makes them glow: turns any image into a neon drawing"
+      },
+      "kaleido": {
+        "name": "Kaleido trail",
+        "desc": "A spinning kaleidoscope that leaves a color-shifting trail"
+      },
+      "beat": {
+        "name": "Smooth beat",
+        "desc": "A smoothed 0–1 number that pulses with the tempo: drive settings to the beat"
+      }
+    }
+  },
+  "helpcomp": {
+    "sub": "Module group",
+    "what": "A component packs several modules that work together into one box. Its inputs and outputs come from the wires automatically, and you can open it to edit at any time. Save it to reuse in other projects.",
+    "how": [
+      "Choose Menu › “Make component”, or press “Make component” in a module's panel (that module and the chain feeding it come pre-picked).",
+      "Tap modules to fix the selection, then press “Make component” in the bar.",
+      "Tap the box and pick settings from “Pick settings” in the panel: the ones you pick show together in the component panel.",
+      "Use the ports on the left and right of the box to wire it; press the corner button to see inside.",
+      "Keep it with “Save to library”; add it to any project from Add module › Components."
+    ],
+    "tips": [
+      "A component is only a group: the modules inside run exactly the same, the picture and sound do not change.",
+      "“Ungroup” keeps the modules in place; “Delete component” deletes them too (you can undo).",
+      "You can wire a number into a published setting from outside: drop the wire on the box and it shows in the list.",
+      "Saved components stay on this device only; a shared project carries its components with it."
+    ]
   }
 }

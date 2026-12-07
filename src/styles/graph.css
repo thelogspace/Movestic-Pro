@@ -1,6 +1,8 @@
 #graph {
   position: relative;
   overflow: hidden;
+  /* odak ya da scrollIntoView düğüm alanını kaydırmasın (görünüm yalnız S.view ile taşınır) */
+  overflow: clip;
   touch-action: none;
   background-color: var(--bg);
   background-image: radial-gradient(circle, #ffffff24 1.1px, transparent 1.7px);
@@ -102,6 +104,137 @@
     0 0 0 3px color-mix(in srgb, var(--c) 40%, transparent),
     0 10px 24px #0009;
   z-index: 3;
+}
+/* kapalı bileşenin üyeleri gizlenir; yerine tek kutu çizilir */
+.nd.inc {
+  display: none;
+}
+/* bileşen kutusu: üst üste duran kartlar gibi (içinde birden çok modül olduğu anlaşılsın) */
+.nd.comp {
+  border-color: color-mix(in srgb, var(--c) 55%, var(--line));
+  box-shadow:
+    4px 4px 0 -1.5px var(--bg2),
+    4px 4px 0 0 color-mix(in srgb, var(--c) 40%, transparent),
+    8px 8px 0 -1.5px var(--bg2),
+    8px 8px 0 0 color-mix(in srgb, var(--c) 25%, transparent),
+    0 10px 24px #0008;
+}
+.nd.comp .nh {
+  padding-right: 34px;
+}
+.nd.comp .nh::before {
+  border-radius: 50%;
+  box-shadow: 3px -3px 0 -1px var(--c);
+}
+.cexp {
+  position: absolute;
+  top: 1px;
+  right: 2px;
+  width: 30px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--mut);
+  cursor: pointer;
+  z-index: 2;
+}
+.cexp:hover,
+.cexp:focus-visible {
+  color: var(--ink);
+  background: var(--bg3);
+}
+.cexp svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* açık bileşen: üyelerin çevresinde çerçeve; yalnız başlık tutulur (içi grafiğe geçer) */
+.cframe {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border: 1.5px dashed color-mix(in srgb, var(--c) 60%, transparent);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--c) 6%, transparent);
+  pointer-events: none;
+}
+.cframe.sel {
+  border-style: solid;
+  border-color: var(--c);
+  background: color-mix(in srgb, var(--c) 10%, transparent);
+}
+.cfh {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 12px 0 4px;
+  font-weight: 750;
+  font-size: 13.5px;
+  color: var(--ink);
+  pointer-events: auto;
+  cursor: grab;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.cfh::before {
+  content: '';
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--c);
+}
+.cfh b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cfh small {
+  color: var(--mut);
+  font-weight: 500;
+  font-size: 12px;
+}
+.cfh .cexp {
+  /* başlığın solunda: geniş grup ekrandan taşsa da kapatma düğmesi görünür kalır */
+  position: static;
+  flex: none;
+  order: -1;
+}
+/* bileşen için modül seçme kipi */
+body.cpick .nd:not(.comp) {
+  cursor: pointer;
+}
+body.cpick .nd.pk {
+  border-color: var(--c);
+  outline: 3px solid color-mix(in srgb, #b48cff 70%, transparent);
+  outline-offset: 3px;
+}
+body.cpick .nd.pk::after {
+  content: '✓';
+  position: absolute;
+  top: -12px;
+  left: -12px;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #b48cff;
+  color: #16131b;
+  font-weight: 900;
+  font-size: 15px;
+  z-index: 4;
+}
+body.cpick .nd.taken {
+  opacity: 0.35;
 }
 .nd.hot {
   border-color: var(--ink);
@@ -343,7 +476,8 @@ body.conn .pin span {
   width: 46px;
   height: 46px;
 }
-#cbar {
+#cbar,
+#cpbar {
   position: absolute;
   left: 50%;
   top: 12px;
@@ -361,7 +495,8 @@ body.conn .pin span {
   max-width: calc(100% - 24px);
   box-shadow: 0 10px 24px #000a;
 }
-#cbar button {
+#cbar button,
+#cpbar button {
   height: 34px;
   border: 0;
   border-radius: 8px;
@@ -370,6 +505,18 @@ body.conn .pin span {
   font-weight: 700;
   padding: 0 12px;
   cursor: pointer;
+}
+#cpbar button.sec {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+#cpbar button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+#cpbar[hidden] {
+  display: none;
 }
 #tips {
   position: absolute;
@@ -718,5 +865,35 @@ body.tlon.cues:not(.sheet):not(.fs) #toast {
   }
   #tl {
     --nw: 92px;
+  }
+}
+
+/* bileşen seçme kipi: telefonda çubuk alttaki düğmelerin yerine geçer (önizleme penceresiyle çakışmaz) */
+body.cpick .fabs {
+  visibility: hidden;
+}
+@media (max-width: 899px) {
+  #cpbar {
+    top: auto;
+    left: 12px;
+    right: 12px;
+    transform: none;
+    width: auto;
+    max-width: none;
+    bottom: calc(16px + max(env(safe-area-inset-bottom), var(--vb, 0px)));
+    padding: 6px 6px 6px 12px;
+  }
+  #cpbar span {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  #cpbar button {
+    height: 44px;
+  }
+  body.tlon #cpbar {
+    bottom: calc(var(--tlh) + 12px + max(env(safe-area-inset-bottom), var(--vb, 0px)));
   }
 }

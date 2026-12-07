@@ -26,6 +26,14 @@ export function graphChanged(): void {
     pushTo(IDX.into, w.b, w);
     pushTo(IDX.outOf, w.a, w);
   }
+  // bileşenler: silinen üyeler çıkar, boş kalan bileşen kalkar
+  if (G.comps.length) {
+    for (const c of G.comps) {
+      c.nodes = c.nodes.filter((id) => IDX.byId.has(id));
+      c.pub = c.pub.filter((p) => c.nodes.includes(p.n));
+    }
+    G.comps = G.comps.filter((c) => c.nodes.length);
+  }
   IDX.order = topoOrder(G.nodes, G.wires);
   for (const n of G.nodes) ui.refreshPorts(n.id);
   ui.drawWires();

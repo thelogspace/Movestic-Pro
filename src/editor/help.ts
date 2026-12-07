@@ -126,6 +126,40 @@ function render(type: string): string {
   );
 }
 
+/** Bileşen yardımı: bileşen bir modül türü olmadığından metni helpcomp.* altında durur. */
+function renderComp(): string {
+  const tuts = TUTORIALS.filter((x) => x.comp);
+  const how = tl('helpcomp.how');
+  const tips = tl('helpcomp.tips');
+  return (
+    `<header class="hphead" style="--c:#b48cff"><span class="mono">Bl</span><div><h3>${esc(t('comp.title'))}</h3><small>${esc(
+      t('helpcomp.sub'),
+    )}</small></div></header>` +
+    `<section><h4>${esc(t('helpui.what'))}</h4><p>${esc(t('helpcomp.what'))}</p></section>` +
+    `<section><h4>${esc(t('helpui.how'))}</h4><ol class="hphow">${how.map((x) => `<li>${esc(x)}</li>`).join('')}</ol></section>` +
+    `<section class="hptips"><h4>${esc(t('helpui.tips'))}</h4><ul>${tips.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></section>` +
+    (tuts.length
+      ? `<section><h4>${esc(t('helpui.tuts'))}</h4><div class="hpchips">${tuts
+          .map(
+            (x) =>
+              `<button type="button" class="chip" data-tut="${esc(x.key)}">${IC.play}${esc(t(`learn.tut.${x.key}.title`))}</button>`,
+          )
+          .join('')}</div></section>`
+      : '')
+  );
+}
+
+export function openCompHelp(): void {
+  const box = ensure();
+  const head = box.querySelector('.galh b');
+  if (head) head.textContent = `${t('helpui.btn')} · ${t('comp.title')}`;
+  const body = $('#help .hpbody');
+  body.innerHTML = renderComp();
+  body.scrollTop = 0;
+  box.hidden = false;
+  box.querySelector<HTMLElement>('[data-act="close"]')?.focus({ preventScroll: true });
+}
+
 function ensure(): HTMLElement {
   if (el) return el;
   const box = document.createElement('div');

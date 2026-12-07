@@ -2,7 +2,8 @@
   "common": {
     "close": "Kapat",
     "save": "Kaydet",
-    "undo": "Geri al"
+    "undo": "Geri al",
+    "cancel": "Vazgeç"
   },
   "html": {
     "time": "Zaman",
@@ -58,7 +59,9 @@
     "timeline": "Zaman çizelgesi",
     "timeline_sub": "ayarları anahtar karelerle zamana bağla",
     "about": "Hakkında",
-    "about_sub": "sürüm notları, gizlilik, KVKK, koşullar"
+    "about_sub": "sürüm notları, gizlilik, KVKK, koşullar",
+    "comp": "Bileşen yap",
+    "comp_sub": "Modülleri tek kutuda topla"
   },
   "tpl": {
     "title": "Hazır sahneler",
@@ -521,6 +524,10 @@
     "motion_blur_real": {
       "name": "Doğal Hareket Bulanıklığı",
       "desc": "Hızlı yıldız uzun iz, yavaş daire kısa iz bırakır, duran halka keskin kalır: Hız Bulanıklığı her pikselin gerçek hareketini ölçer"
+    },
+    "comp_demo": {
+      "name": "Bileşenli VJ Zinciri",
+      "desc": "Kaleydo izi, VHS ve ritim üç bileşende: kutulara dokun, ayarları tek panelde"
     }
   },
   "viewer": {
@@ -626,7 +633,8 @@
     "free": "Modül ekle",
     "from": "{name} çıkışına bağla",
     "new": "Yeni",
-    "to": "{name} · {input} girişine bağla"
+    "to": "{name} · {input} girişine bağla",
+    "comps": "Bileşenler"
   },
   "project": {
     "title": "Proje",
@@ -3310,6 +3318,22 @@
           "Art-Net'in küçük görseli LED'lerin önizlemesidir. <b>Hedef IP</b>'ye denetleyicinin adresini yaz; <b>Parlaklık</b>'ı düşük tut, LED'ler güç kaynağını zorlar.",
           "Hepsi bu. Hazır sahnelerde <b>Kumandadan OSC</b>, <b>Sesten OSC</b>, <b>LED Panele Akış</b>, <b>Müzikle LED Şerit</b> ve <b>Kameradan LED Duvar</b>'a bak."
         ]
+      },
+      "p_bilesen": {
+        "title": "Bileşen",
+        "desc": "Modülleri tek kutuda topla, ayarlarını seç, kütüphaneye kaydet ve başka projede kullan",
+        "steps": [
+          "Geri Besleme seçili. Paneldeki <b>Bileşen yap</b> düğmesine dokun: seçme kipi açılır, bu modül ve onu besleyen zincir hazır seçili gelir.",
+          "Desen bileşene girmesin: <b>Desen</b>'e dokunarak seçimden çıkar. Seçili modüllerin köşesinde ✓ işareti var.",
+          "Çubuktaki <b>Bileşen yap</b>'a bas. Kaleydoskop ve Geri Besleme tek kutuda toplanır; girişi ve çıkışı kablolardan kendiliğinden çıkar.",
+          "Bileşen seçili. Panelde <b>Ayar seç</b> listesinden <b>Dilim</b>, <b>Dönme hızı</b> ve <b>Kalıcılık</b>'a dokun: seçtiğin ayarlar bileşen panelinde birlikte durur.",
+          "<b>Dilim</b>'i değiştir. Ayar bileşenin içindeki Kaleydoskop'a gider; kutunun önizlemesi hemen değişir.",
+          "<b>Kalıcılık</b>'ı artır: iz uzar. Bağlama (dalga) ve ◆ anahtar kare düğmeleri burada da çalışır.",
+          "<b>İçini aç</b>'a dokun: modüller görünür ve bir çerçeveyle sarılır. İçeride her şeyi her zamanki gibi düzenlersin.",
+          "Çerçevenin başlığından sürükleyerek grubu birlikte taşırsın. Köşedeki düğmeyle yeniden tek kutuya kapat.",
+          "<b>Kütüphaneye kaydet</b>'e bas: bileşen bu cihazda saklanır ve her projede kullanılabilir.",
+          "<b>+ Modül</b>'ü aç ve <b>Bileşenler</b> sekmesine geç: kaydettiklerin ve hazır bileşenler (VHS, Neon, Kaleydo izi, Yumuşak ritim) burada. Dokununca kapalı bir kutu olarak eklenir."
+        ]
       }
     },
     "auto": "Otomatik oynat",
@@ -4322,5 +4346,76 @@
     "param_link": "Sayı bağlanabilir ayarların yanındaki nokta ya da dalga düğmesi ile bu ayarı LFO, ses, takip gibi bir değere bağlayabilirsin.",
     "out_none": "Görünür çıkışı yok: veriyi dışarı gönderir.",
     "cond": "bazı seçeneklerde"
+  },
+  "comp": {
+    "title": "Bileşen",
+    "unnamed": "Adsız bileşen",
+    "count": "{n} modül",
+    "open": "İçini aç",
+    "close": "Kapat (tek kutu)",
+    "pick_n": "{n} modül seçili",
+    "make": "Bileşen yap",
+    "make_from": "Bileşen yap",
+    "pick_hint": "Bileşene girecek modüllere dokun, sonra çubuktaki “Bileşen yap”a bas.",
+    "taken": "Bu modül zaten bir bileşende.",
+    "default": "Bileşen {n}",
+    "made": "{n} modül tek bileşende toplandı",
+    "desc": "Birkaç modülü tek kutuda toplar. İçi her zaman açılabilir; seçtiğin ayarlar burada durur.",
+    "name": "Ad",
+    "save": "Kütüphaneye kaydet",
+    "saved": "“{name}” kütüphaneye kaydedildi",
+    "ungroup": "Grubu çöz",
+    "ungrouped": "Bileşen çözüldü, modüller yerinde",
+    "del": "Bileşeni sil",
+    "params": "Bileşen ayarları",
+    "no_params": "Henüz ayar seçilmedi. Aşağıdan, burada görmek istediğin ayarlara dokun.",
+    "pick_params": "Ayar seç",
+    "members": "İçindeki modüller",
+    "pub_full": "Bileşende en çok 24 ayar gösterilebilir.",
+    "no_input": "“{name}” bileşeninin {type} girişi yok",
+    "in_use": "dolu",
+    "bad": "Bileşen eklenemedi (bozuk ya da bu sürümde olmayan modül).",
+    "inserted": "“{name}” eklendi",
+    "builtin": "Hazır bileşenler",
+    "mine": "Kaydettiklerim",
+    "lib_empty": "Henüz kayıt yok. Bir bileşenin panelinden “Kütüphaneye kaydet”e bas.",
+    "lib_del": "Kütüphaneden sil",
+    "lib_deleted": "“{name}” kütüphaneden silindi",
+    "picker_hint": "Bileşen, birlikte çalışan modüllerin tek kutuda toplanmış hâlidir. Eklenince kapalı gelir; içini panelden açabilirsin.",
+    "bi": {
+      "vhs": {
+        "name": "VHS bant",
+        "desc": "Analog bant bozulması ve renk kayması bir arada"
+      },
+      "neon": {
+        "name": "Neon çizgi",
+        "desc": "Kenarları bulur ve parlatır: her görüntüyü neon çizime çevirir"
+      },
+      "kaleido": {
+        "name": "Kaleydo izi",
+        "desc": "Dönen kaleydoskop, arkasında renk değiştiren iz bırakır"
+      },
+      "beat": {
+        "name": "Yumuşak ritim",
+        "desc": "Tempoya göre atan, yumuşatılmış 0–1 sayı: ayarları ritimle oynat"
+      }
+    }
+  },
+  "helpcomp": {
+    "sub": "Modül grubu",
+    "what": "Bileşen, birlikte çalışan birkaç modülü tek bir kutuda toplar. Kutunun girişleri ve çıkışları içerideki kablolardan kendiliğinden çıkar; içini istediğin an açıp düzenleyebilirsin. Kaydettiğin bileşeni başka projelerde de kullanırsın.",
+    "how": [
+      "Menü › “Bileşen yap”ı seç ya da bir modülün panelindeki “Bileşen yap” düğmesine bas (o modül ve onu besleyen zincir seçili gelir).",
+      "Gruba girecek modüllere dokunarak seçimi düzelt, çubuktaki “Bileşen yap”a bas.",
+      "Kutuya dokunup panelden “Ayar seç” listesinden ayar seç: seçtiklerin bileşen panelinde birlikte görünür.",
+      "Kablo bağlamak için kutunun sol ve sağındaki uçları kullan; içini görmek için kutunun köşesindeki düğmeye bas.",
+      "“Kütüphaneye kaydet” ile sakla; Modül ekle › Bileşenler sekmesinden istediğin projeye yeniden ekle."
+    ],
+    "tips": [
+      "Bileşen yalnız bir gruptur: içerideki modüller aynen çalışır, görüntü ve ses değişmez.",
+      "“Grubu çöz” modülleri yerinde bırakır; “Bileşeni sil” içindekilerle birlikte siler (geri alınabilir).",
+      "Yayımlanan bir sayı ayarına dışarıdan kablo bağlayabilirsin: kabloyu kutuya bırakınca listede çıkar.",
+      "Kaydedilen bileşenler yalnız bu cihazda durur; projeyi paylaşırsan bileşenler projeyle birlikte gider."
+    ]
   }
 }

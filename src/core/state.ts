@@ -1,4 +1,4 @@
-import type { GraphNode, Runtime, Wire } from './types';
+import type { Comp, GraphNode, Runtime, Wire } from './types';
 import type { Cues } from '../live/cue-data';
 import { emptyAnim, type Anim } from '../live/anim';
 import { COARSE } from './dom';
@@ -72,9 +72,19 @@ export const advancing = (): boolean => S.playing || S.dt > 0;
 /** Grafik: modüller, bağlantılar ve sahne hafızası (8 yuva; boş yuva null). */
 /** sid: projenin geçmişteki kimliği (proje dosyasıyla taşınır); name: proje adı (boşsa "Adsız"). */
 /** anim: zaman çizelgesi (anahtar kareli sayısal ayarlar). */
-export const G: { nodes: GraphNode[]; wires: Wire[]; cues: Cues; anim: Anim; sid: string; name: string } = {
+/** comps: bileşenler (modül grupları). */
+export const G: {
+  nodes: GraphNode[];
+  wires: Wire[];
+  comps: Comp[];
+  cues: Cues;
+  anim: Anim;
+  sid: string;
+  name: string;
+} = {
   nodes: [],
   wires: [],
+  comps: [],
   cues: [],
   anim: emptyAnim(),
   sid: '',

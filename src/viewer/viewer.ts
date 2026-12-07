@@ -1,4 +1,5 @@
 import { $, isMobile } from '../core/dom';
+import { compById, mainOut } from '../graph/comps';
 import { mmss, stamp } from '../core/format';
 import { t } from '../core/i18n';
 import { clamp } from '../core/math';
@@ -32,8 +33,10 @@ export function requestThumb(cb: (c: HTMLCanvasElement) => void): void {
 /** Önizlenecek modül: seçili (Seçili modunda) ya da Çıkış. */
 export function viewTarget(): string | null {
   if (S.viewMode === 'sel' && S.sel) {
-    const n = IDX.byId.get(S.sel);
-    if (n && defOf(n.type).out !== 'num') return S.sel;
+    const c = compById(S.sel);
+    const m = c && mainOut(c);
+    const n = IDX.byId.get(m ?? S.sel);
+    if (n && defOf(n.type).out !== 'num') return n.id;
   }
   // birden çok Çıkış varsa seçili olan önizlenir (çoklu projektör)
   if (S.sel && IDX.byId.get(S.sel)?.type === 'cikis') return S.sel;

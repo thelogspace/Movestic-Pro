@@ -44,7 +44,7 @@ const TR: LegalDoc[] = [
       {
         h: 'Tarayıcınızda kalan bilgiler',
         p: [
-          'Açık projeniz, dil ve dışa aktarma tercihleriniz, ipuçlarının görülüp görülmediği ve eğitim ilerlemeniz tarayıcınızın yerel depolamasında (localStorage) saklanır.',
+          'Açık projeniz, kütüphaneye kaydettiğiniz bileşenler, dil ve dışa aktarma tercihleriniz, ipuçlarının görülüp görülmediği ve eğitim ilerlemeniz tarayıcınızın yerel depolamasında (localStorage) saklanır.',
           'Proje geçmişiniz (kaydettiğiniz ve kaydetmediğiniz son projeler, küçük görselleriyle) ve projelere yüklediğiniz dosyalar (görsel, video, ses, 3B model, LUT) tarayıcınızın kendi veritabanında (IndexedDB) tutulur.',
           'Uygulamanın kendi dosyaları çevrimdışı çalışabilmesi için tarayıcı önbelleğine alınır.',
           'Bu bilgilerin hiçbiri cihazınızdan çıkmaz. Başla › Geçmiş ekranından projeleri tek tek silebilir ya da tarayıcınızın site verilerini temizleyerek hepsini kaldırabilirsiniz.',
@@ -213,7 +213,7 @@ const EN: LegalDoc[] = [
       {
         h: 'What stays in your browser',
         p: [
-          'Your open project, language and export preferences, whether you have seen the tips, and your tutorial progress are stored in your browser’s local storage (localStorage).',
+          'Your open project, the components you save to the library, language and export preferences, whether you have seen the tips, and your tutorial progress are stored in your browser’s local storage (localStorage).',
           'Your project history (recent saved and unsaved projects with thumbnails) and the files you load into projects (images, videos, audio, 3D models, LUTs) are kept in your browser’s own database (IndexedDB).',
           'The app’s own files are cached by the browser so that it can work offline.',
           'None of this leaves your device. You can delete projects one by one under Start › History, or remove everything by clearing the site data in your browser.',

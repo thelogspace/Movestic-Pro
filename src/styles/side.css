@@ -357,6 +357,7 @@ input[type='range']::-moz-range-thumb {
 select,
 textarea,
 input[type='number'],
+#cname,
 #pkq {
   font: inherit;
   font-size: 16px;
@@ -953,4 +954,42 @@ body.fs #ptsed {
     Consolas,
     monospace;
   text-align: right;
+}
+
+/* bileşen paneli */
+.cpub {
+  border-left: 2px solid #b48cff55;
+  padding-left: 8px;
+  margin: 6px 0 10px;
+}
+.cpub h4 {
+  margin: 4px 0 2px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--mut);
+}
+.cpub h4 small {
+  font-weight: 400;
+  opacity: 0.7;
+}
+.cpl {
+  margin: 8px 0;
+}
+.cpl b {
+  display: block;
+  font-size: 12px;
+  color: var(--mut);
+  margin-bottom: 4px;
+}
+.cpp .hpchips .chip[aria-pressed='true'] {
+  background: #b48cff33;
+  border-color: #b48cff;
+  color: var(--ink);
+}
+.cptools {
+  flex-wrap: wrap;
+}
+#cname {
+  width: 100%;
+  min-width: 0;
 }

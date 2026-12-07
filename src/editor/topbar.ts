@@ -29,6 +29,8 @@ import { galleryOpen } from '../templates/gallery';
 import { learnOpen, openLearn } from '../learn/learn';
 import { openAbout } from '../about/about';
 import { startTutorial } from '../learn/tutor';
+import { endPick, picking, startPick } from './comp-pick';
+import { compById, compOf, upstream } from '../graph/comps';
 
 export function updUndo(): void {
   $<HTMLButtonElement>('#bUndo').disabled = !canUndo();
@@ -111,6 +113,11 @@ export function initTopbar(): void {
       { label: t('menu.out'), sub: t('menu.out_sub'), act: () => void outMenu(r.right - 260, r.bottom + 6) },
       { label: t('menu.cues'), sub: t('menu.cues_sub'), act: () => toggleCues() },
       { label: t('menu.timeline'), sub: t('menu.timeline_sub'), act: () => toggleTimeline() },
+      {
+        label: t('menu.comp'),
+        sub: t('menu.comp_sub'),
+        act: () => startPick(S.sel && !compById(S.sel) && !compOf(S.sel) ? upstream(S.sel) : []),
+      },
       { label: t('menu.share'), sub: t('menu.share_sub'), act: () => void shareLink() },
       { label: t('menu.settings'), sub: t('menu.settings_sub'), act: openProjectSettings },
       { label: t('menu.new'), sub: t('menu.new_sub'), act: () => loadTemplate(TEMPLATES.length - 1) },
@@ -176,6 +183,7 @@ export function initTopbar(): void {
       if (pickerOpen()) closePicker();
       else if (popOpen()) closePop();
       else if (tapConnecting()) endTap();
+      else if (picking()) endPick();
       else if (document.body.classList.contains('fs')) toggleFullscreen();
       return;
     }

@@ -7,10 +7,14 @@ import { catName, inputName, nodeDesc, nodeName } from './labels';
 import { closePop } from './popover';
 import { IC } from './icons';
 import { openHelp } from './help';
-import { createFrom, type PickCtx } from './actions';
+import { createFrom, insertComp, type PickCtx } from './actions';
+import { COMP_C } from './node-view';
+import { BUILTIN_COMPS } from '../library/comp-builtin';
+import { libComps, removeLibComp } from '../library/comp-lib';
+import { toast } from './toast';
 
 let ctx: PickCtx | null = null;
-let cat: 'all' | CatKey = 'all';
+let cat: 'all' | 'comp' | CatKey = 'all';
 
 export function openPicker(c?: PickCtx): void {
   closePop();
@@ -68,10 +72,15 @@ function renderPicker(): void {
   const tabs: [string, string][] = [
     ['all', t('picker.all')],
     ...(Object.keys(CATS) as CatKey[]).map((k): [string, string] => [k, catName(k)]),
+    ['comp', t('picker.comps')],
   ];
   $('#pktabs').innerHTML = tabs
     .map(([k, n]) => `<button type="button" data-cat="${k}" aria-pressed="${cat === k}">${esc(n)}</button>`)
     .join('');
+  if (cat === 'comp') {
+    $('#pkgrid').innerHTML = compsHTML(q, lang);
+    return;
+  }
   const order = Object.keys(CATS);
   const list = Object.keys(T)
     .filter((k) => {
@@ -95,6 +104,39 @@ function renderPicker(): void {
   $('#pkgrid').innerHTML = h || `<p class="empty">${esc(t('picker.empty', { q }))}</p>`;
 }
 
+/** "Bileşenler" sekmesi: hazır bileşenler ve bu cihazda kaydedilenler (silinebilir). */
+function compsHTML(q: string, lang: string): string {
+  const hit = (s: string) => !q || s.toLocaleLowerCase(lang).includes(q);
+  const tile = (attr: string, name: string, desc: string, del = '') =>
+    `<div class="tilew" style="--c:${COMP_C}"><button class="tile" type="button" ${attr}><span class="mono">Bl</span><b>${esc(name)}</b><small>${esc(desc)}</small></button>${del}</div>`;
+  let h = `<p class="pkhint">${esc(t('comp.picker_hint'))}</p><div class="pkcat">${esc(t('comp.builtin'))}</div>`;
+  for (const b of BUILTIN_COMPS) {
+    const name = t(`comp.bi.${b.key}.name`);
+    const desc = t(`comp.bi.${b.key}.desc`);
+    if (hit(name + ' ' + desc)) h += tile(`data-bcomp="${b.key}"`, name, desc);
+  }
+  h += `<div class="pkcat">${esc(t('comp.mine'))}</div>`;
+  const mine = libComps().filter((x) => hit(x.s.name));
+  if (!mine.length) h += `<p class="empty">${esc(t('comp.lib_empty'))}</p>`;
+  for (const x of mine)
+    h += tile(
+      `data-ucomp="${esc(x.id)}"`,
+      x.s.name || t('comp.unnamed'),
+      t('comp.count', { n: x.s.nodes.length }),
+      `<button class="tilehelp ib sm" type="button" data-ucdel="${esc(x.id)}" title="${esc(t('comp.lib_del'))}" aria-label="${esc(`${t('comp.lib_del')}: ${x.s.name}`)}">${IC.trash}</button>`,
+    );
+  return h;
+}
+
+function pickComp(el: HTMLElement): void {
+  const c = ctx ?? { mode: 'free' as const };
+  const b = BUILTIN_COMPS.find((x) => x.key === el.dataset.bcomp);
+  const u = libComps().find((x) => x.id === el.dataset.ucomp);
+  const snap = b ? { ...b.s, name: t(`comp.bi.${b.key}.name`) } : u?.s;
+  closePicker();
+  if (snap) insertComp(snap, c);
+}
+
 function pick(type: string): void {
   const c = ctx ?? { mode: 'free' as const };
   closePicker();
@@ -107,11 +149,21 @@ export function initPicker(): void {
     if (e.key === 'Enter') {
       const tile = $('#pkgrid').querySelector<HTMLElement>('.tile');
       if (tile?.dataset.type) pick(tile.dataset.type);
+      else if (tile) pickComp(tile);
     }
   });
   $('#pk').addEventListener('click', (e) => {
     if (e.target === e.currentTarget) return closePicker();
     const tg = e.target as HTMLElement;
+    const del = tg.closest<HTMLElement>('[data-ucdel]');
+    if (del) {
+      const x = libComps().find((y) => y.id === del.dataset.ucdel);
+      removeLibComp(del.dataset.ucdel ?? '');
+      if (x) toast(t('comp.lib_deleted', { name: x.s.name || t('comp.unnamed') }));
+      return renderPicker();
+    }
+    const ct = tg.closest<HTMLElement>('[data-bcomp],[data-ucomp]');
+    if (ct) return pickComp(ct);
     const hb = tg.closest<HTMLElement>('[data-help]');
     if (hb?.dataset.help) return openHelp(hb.dataset.help);
     const tile = tg.closest<HTMLElement>('[data-type]');

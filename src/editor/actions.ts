@@ -4,13 +4,24 @@ import type { GraphNode } from '../core/types';
 import { defOf } from '../graph/defs';
 import { addNode, connect, deleteNode, graphChanged } from '../graph/model';
 import { commit, undo } from '../graph/history';
-import { GR, NODE_W, freeSpot, lay, posNode, viewCenter } from './node-view';
-import { nodeName, paramName, portName } from './labels';
+import { GR, NODE_W, compLay, compName, freeSpot, lay, posNode, viewCenter } from './node-view';
+import { inputName, nodeName, paramName, portName } from './labels';
+import { compById, compPorts, deleteComp, instantiate, mainOut, snapshot, type CompSnap } from '../graph/comps';
 import { openPop, type PopItem } from './popover';
 import { toast } from './toast';
 import { renderPanel, select } from './panel';
 
 export function duplicate(id: string): void {
+  const c = compById(id);
+  if (c) {
+    const L = compLay(c);
+    const m = instantiate(snapshot(c), L.x + 40, L.y + L.h + 50);
+    if (m) {
+      select(m.id);
+      commit();
+    }
+    return;
+  }
   const n = IDX.byId.get(id);
   if (!n) return;
   const [x, y] = freeSpot(n.x + 30, n.y + 40, n.type);
@@ -20,6 +31,14 @@ export function duplicate(id: string): void {
 }
 
 export function deleteSelected(id: string): void {
+  const c = compById(id);
+  if (c) {
+    deleteComp(id);
+    select(null);
+    commit();
+    toast(t('toast.deleted', { name: compName(c) }), t('common.undo'), undo);
+    return;
+  }
   const n = deleteNode(id);
   if (!n) return;
   select(S.sel);
@@ -53,7 +72,7 @@ export function tryConnect(a: string, b: string, pin: number | null, cx: number,
       if (p.t === 'num' && (!p.when || p.when(dn.p)))
         opts.push({
           label: paramName(dn.type, p.k),
-          sub: IDX.paramWire.has(b + '|' + p.k) ? t('connect.taken') : '',
+          sub: IDX.paramWire.has(b + '|' + p.k) ? t('comp.in_use') : '',
           act: () => done(connect(a, b, p.k)),
         });
     if (!opts.length) return toast(t('connect.no_params', { name: nodeName(dn.type) }));
@@ -64,6 +83,75 @@ export function tryConnect(a: string, b: string, pin: number | null, cx: number,
   if (!c.length) return toast(t('connect.no_input', { name: nodeName(dn.type), type: portName(so) }));
   const i = pin != null && c.includes(pin) ? pin : (c.find((i) => !IDX.inWire.has(b + '|' + i)) ?? c[0] ?? 0);
   done(connect(a, b, i));
+}
+
+/** Kablo bir bileşen kutusuna bırakıldı: türü uyan giriş (birden çoksa menü); sayı için yayımlanan ayarlar da. */
+export function compTryConnect(a: string, cid: string, cx: number, cy: number): void {
+  const c = compById(cid);
+  const s = IDX.byId.get(a);
+  if (!c || !s || c.nodes.includes(a)) return;
+  const so = defOf(s.type).out;
+  if (!so) return;
+  const done = (ok: boolean) => {
+    if (ok) {
+      commit();
+      if (S.sel === c.id || S.sel === a) renderPanel();
+    }
+  };
+  const opts: PopItem[] = [];
+  const free: (() => void)[] = [];
+  for (const p of compPorts(c).ins) {
+    if (p.t !== so) continue;
+    const n = IDX.byId.get(p.n);
+    if (!n) continue;
+    const taken = IDX.inWire.has(p.n + '|' + p.i);
+    const act = () => done(connect(a, p.n, p.i));
+    if (!taken) free.push(act);
+    opts.push({
+      label: inputName(n.type, p.i) || nodeName(n.type),
+      sub: nodeName(n.type) + (taken ? ' · ' + t('comp.in_use') : ''),
+      act,
+    });
+  }
+  if (so === 'num')
+    for (const p of c.pub) {
+      const n = IDX.byId.get(p.n);
+      const q = n && defOf(n.type).ps.find((x) => x.k === p.k);
+      if (!n || q?.t !== 'num') continue;
+      opts.push({
+        label: paramName(n.type, p.k),
+        sub: nodeName(n.type) + (IDX.paramWire.has(p.n + '|' + p.k) ? ' · ' + t('comp.in_use') : ''),
+        act: () => done(connect(a, p.n, p.k)),
+      });
+    }
+  if (!opts.length) return toast(t('comp.no_input', { name: compName(c), type: portName(so) }));
+  if (opts.length === 1) return opts[0]?.act?.();
+  if (so !== 'num' && free.length === 1) return free[0]?.();
+  openPop(cx, cy, t('connect.which', { a: nodeName(s.type), b: compName(c) }), opts);
+}
+
+/** Kütüphaneden ya da hazırlardan bileşen ekler; seçici bir kaynaktan / hedefe açıldıysa bağlar. */
+export function insertComp(snap: CompSnap, c: PickCtx): void {
+  const src = 'src' in c ? IDX.byId.get(c.src) : undefined;
+  const dst = c.mode === 'to' ? IDX.byId.get(c.dst) : undefined;
+  let pos = c.pos;
+  if (!pos && src) pos = [src.x + lay(src.type).w + 60, src.y];
+  if (!pos && dst) pos = [dst.x - 300, dst.y];
+  const [x0, y0] = pos ?? viewCenter();
+  // kapalı kutu ilk üyenin yerinde çizilir: boş bir yer aranır
+  const [x, y] = freeSpot(x0, y0, snap.nodes[0]?.type ?? '');
+  const m = instantiate(snap, x, y);
+  if (!m) return toast(t('comp.bad'));
+  if (src) {
+    const L = compLay(m);
+    compTryConnect(src.id, m.id, GR.left + S.view.x + L.x * S.view.z, GR.top + S.view.y + L.y * S.view.z);
+  } else if (dst && c.mode === 'to') {
+    const o = mainOut(m);
+    if (o) connect(o, dst.id, c.i);
+  }
+  commit();
+  select(m.id);
+  toast(t('comp.inserted', { name: compName(m) }), t('common.undo'), undo);
 }
 
 export type PickCtx =

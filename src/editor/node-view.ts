@@ -2,8 +2,9 @@ import { $, esc, isMobile, sideSheet, sideSheetW } from '../core/dom';
 import { clamp } from '../core/math';
 import { G, IDX, RT, S, VISIBLE, invalidate, newRuntime } from '../core/state';
 import { t } from '../core/i18n';
-import type { GraphNode } from '../core/types';
+import type { Comp, GraphNode } from '../core/types';
 import { CATS, defOf } from '../graph/defs';
+import { collapsedComp, compPorts, mainOut, type CompIn, type CompOut, type CompParam } from '../graph/comps';
 import { IC } from './icons';
 import { inputName, nodeName, paramName } from './labels';
 
@@ -50,7 +51,86 @@ export const linkedKeys = (n: GraphNode): string[] =>
     .ps.filter((p) => IDX.paramWire.has(n.id + '|' + p.k))
     .map((p) => p.k);
 
+/* ---------- bileşen kutusu ---------- */
+/** Bileşenlerin ortak rengi (kategori renklerinden ayrı). */
+export const COMP_C = '#b48cff';
+
+export interface CompLayout {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  bh: number;
+  ins: CompIn[];
+  outs: CompOut[];
+  params: CompParam[];
+  iy: number[];
+  oy: number[];
+  main: string | null;
+  num: boolean;
+}
+/** Bir çizim turunda hesaplanan kutu yerleşimleri (kablolar her uç için sorar). */
+const CL = new Map<Comp, CompLayout>();
+export const clearCompLayouts = (): void => CL.clear();
+
+/** Kapalı bileşen kutusu: üyelerin sol üst köşesinde, girişler solda, çıkışlar sağda. */
+export function compLay(c: Comp): CompLayout {
+  const hit = CL.get(c);
+  if (hit) return hit;
+  let x = 1e9;
+  let y = 1e9;
+  for (const id of c.nodes) {
+    const n = IDX.byId.get(id);
+    if (!n) continue;
+    x = Math.min(x, n.x);
+    y = Math.min(y, n.y);
+  }
+  if (x > 1e8) x = y = 0;
+  const { ins, outs, params } = compPorts(c);
+  const main = mainOut(c);
+  const mn = main ? IDX.byId.get(main) : undefined;
+  const num = !!mn && defOf(mn.type).out === 'num';
+  const th = num ? 54 : Math.round(Math.min(108, ((NODE_W - 12) * S.H) / S.W));
+  const bh = Math.max(th, ins.length * 24, outs.length * 24);
+  const L: CompLayout = {
+    x,
+    y,
+    w: NODE_W,
+    h: 42 + bh,
+    bh,
+    ins,
+    outs,
+    params,
+    iy: ins.map((_, i) => 36 + (bh * (i + 1)) / (ins.length + 1)),
+    oy: outs.map((_, i) => 36 + (bh * (i + 1)) / (outs.length + 1)),
+    main,
+    num,
+  };
+  CL.set(c, L);
+  return L;
+}
+
+function compPortPos(c: Comp, id: string, kind: 'out' | 'in' | 'pp', x?: number | string): [number, number] {
+  const L = compLay(c);
+  const mid = 36 + L.bh / 2;
+  if (kind === 'out') {
+    const j = L.outs.findIndex((o) => o.n === id);
+    return [L.x + L.w, L.y + (L.oy[j] ?? mid)];
+  }
+  if (kind === 'in') {
+    const j = L.ins.findIndex((p) => p.n === id && p.i === Number(x));
+    return [L.x, L.y + (L.iy[j] ?? mid)];
+  }
+  const j = Math.max(
+    0,
+    L.params.findIndex((p) => p.n === id && p.k === String(x)),
+  );
+  return [L.x + (L.w * (j + 1)) / (L.params.length + 1), L.y + L.h];
+}
+
 export function portPos(n: GraphNode, kind: 'out' | 'in' | 'pp', x?: number | string): [number, number] {
+  const cc = collapsedComp(n.id);
+  if (cc) return compPortPos(cc, n.id, kind, x);
   const L = lay(n.type);
   if (kind === 'out') return [n.x + L.w, n.y + L.my];
   if (kind === 'in') return [n.x, n.y + (L.iy[Number(x)] ?? L.my)];
@@ -172,12 +252,17 @@ function midMark(tp: string, x: number, y: number): string {
 }
 
 export function drawWires(): void {
+  clearCompLayouts();
+  syncComps();
   let s = '';
   IDX.mids = [];
   G.wires.forEach((w, idx) => {
     const a = IDX.byId.get(w.a);
     const b = IDX.byId.get(w.b);
     if (!a || !b) return;
+    // kapalı bileşenin kendi içindeki kablolar çizilmez
+    const ca = collapsedComp(w.a);
+    if (ca && ca === collapsedComp(w.b)) return;
     const tp = defOf(a.type).out ?? 'img';
     const p0 = portPos(a, 'out');
     let p1: number[];
@@ -197,7 +282,7 @@ export function drawWires(): void {
     }
     const m = bez(p0, p1, p2, p3);
     IDX.mids.push([m[0], m[1], idx]);
-    const on = S.sel && (w.a === S.sel || w.b === S.sel) ? ' flow' : '';
+    const on = S.sel && (w.a === S.sel || w.b === S.sel || selComp(w.a) || selComp(w.b)) ? ' flow' : '';
     s += `<path class="w ${tp}${on}" d="M${p0} C${p1} ${p2} ${p3}"/>${midMark(tp, m[0], m[1])}`;
   });
   $('#wg').innerHTML = s;
@@ -319,9 +404,154 @@ export function computeVisible(): void {
   const y1 = y0 + GR.height / v.z;
   VISIBLE.clear();
   for (const n of G.nodes) {
+    if (collapsedComp(n.id)) continue;
     const L = lay(n.type);
     if (n.x + L.w > x0 && n.x < x1 && n.y + L.h > y0 && n.y < y1) VISIBLE.add(n.id);
   }
+  // kapalı bileşen: kutu görünüyorsa ana çıkışı (küçük önizleme) hesaplanır, kaynakları da onunla gelir
+  for (const c of G.comps) {
+    if (c.open) continue;
+    const L = compLay(c);
+    if (L.main && L.x + L.w > x0 && L.x < x1 && L.y + L.h > y0 && L.y < y1) VISIBLE.add(L.main);
+  }
+}
+
+/* ---------- bileşen kutuları ve çerçeveleri ---------- */
+interface CompEl {
+  box: HTMLElement | null;
+  frame: HTMLElement | null;
+  ctx: CanvasRenderingContext2D | null;
+  sig: string;
+}
+const CEL = new Map<string, CompEl>();
+/** kapalı kutuya küçük önizleme çizen üye (çizim yeri kutunun tuvaline taşınır) */
+const STOLEN = new Set<string>();
+const selComp = (nodeId: string): boolean => !!S.sel && S.sel.startsWith('cmp') && compOfSel(nodeId);
+const compOfSel = (nodeId: string): boolean => !!G.comps.find((c) => c.id === S.sel && c.nodes.includes(nodeId));
+
+export const compName = (c: Comp): string => c.name || t('comp.unnamed');
+
+function boxHTML(c: Comp, L: CompLayout): string {
+  const cv = L.num
+    ? '<canvas width="304" height="108"></canvas>'
+    : `<canvas width="${S.TW}" height="${S.TH}"></canvas>`;
+  const pins = L.ins
+    .map((p, j) => {
+      const n = IDX.byId.get(p.n);
+      const nm = n ? `${inputName(n.type, p.i) || nodeName(n.type)}` : '';
+      return `<div class="pin t-${p.t}" data-n="${esc(p.n)}" data-i="${p.i}" style="top:${(L.iy[j] ?? 0) - 9}px"><span>${esc(nm)}</span></div>`;
+    })
+    .join('');
+  const outs = L.outs
+    .map((o, j) => `<div class="pout t-${o.t}" data-n="${esc(o.n)}" style="top:${(L.oy[j] ?? 0) - 9}px"></div>`)
+    .join('');
+  const pps = L.params
+    .map((p, j) => {
+      const n = IDX.byId.get(p.n);
+      return `<div class="pp" data-n="${esc(p.n)}" data-k="${esc(p.k)}" style="left:${(L.w * (j + 1)) / (L.params.length + 1) - 9.5}px"><span>${esc(n ? paramName(n.type, p.k) : p.k)}</span></div>`;
+    })
+    .join('');
+  return `<div class="nh"><b>${esc(compName(c))}</b><small>${esc(t('comp.count', { n: c.nodes.length }))}</small></div><button class="cexp" type="button" data-cact="open" data-comp="${c.id}" title="${esc(t('comp.open'))}" aria-label="${esc(t('comp.open'))}">${IC.full}</button><div class="nb" style="height:${L.bh}px">${cv}</div>${pins}${outs}${pps}`;
+}
+
+function frameHTML(c: Comp): string {
+  return `<div class="cfh" data-comp="${c.id}"><b>${esc(compName(c))}</b><small>${esc(t('comp.count', { n: c.nodes.length }))}</small><button class="cexp" type="button" data-cact="close" data-comp="${c.id}" title="${esc(t('comp.close'))}" aria-label="${esc(t('comp.close'))}">${IC.fit}</button></div>`;
+}
+
+/** Bileşen kutularını ve çerçevelerini grafikle eşitler (her kablo çiziminde). */
+function syncComps(): void {
+  const live = new Set(G.comps.map((c) => c.id));
+  for (const [id, e] of CEL)
+    if (!live.has(id)) {
+      e.box?.remove();
+      e.frame?.remove();
+      CEL.delete(id);
+    }
+  const hidden = new Set<string>();
+  const mains = new Set<string>();
+  const host = $('#nodes');
+  for (const c of G.comps) {
+    let e = CEL.get(c.id);
+    if (!e) {
+      e = { box: null, frame: null, ctx: null, sig: '' };
+      CEL.set(c.id, e);
+    }
+    const L = compLay(c);
+    if (!c.open) {
+      c.nodes.forEach((id) => hidden.add(id));
+      e.frame?.remove();
+      e.frame = null;
+      const sig = JSON.stringify([compName(c), c.nodes.length, L.ins, L.outs, L.params, L.bh, L.num, S.TW, S.TH]);
+      if (!e.box || e.sig !== sig || !e.box.isConnected) {
+        e.box?.remove();
+        const el = document.createElement('div');
+        el.className = 'nd comp';
+        el.dataset.comp = c.id;
+        el.style.setProperty('--c', COMP_C);
+        el.innerHTML = boxHTML(c, L);
+        host.appendChild(el);
+        e.box = el;
+        e.ctx = el.querySelector('canvas')?.getContext('2d') ?? null;
+        e.sig = sig;
+      }
+      const el = e.box;
+      el.style.height = L.h + 'px';
+      el.style.transform = `translate(${L.x}px,${L.y}px)`;
+      el.classList.toggle('sel', S.sel === c.id);
+      el.querySelectorAll<HTMLElement>('.pin').forEach((p) =>
+        p.classList.toggle('on', IDX.inWire.has(p.dataset.n + '|' + p.dataset.i)),
+      );
+      const mem = new Set(c.nodes);
+      el.querySelectorAll<HTMLElement>('.pout').forEach((p) =>
+        p.classList.toggle(
+          'on',
+          (IDX.outOf.get(p.dataset.n ?? '') ?? []).some((w) => !mem.has(w.b)),
+        ),
+      );
+      if (L.main) {
+        const rt = RT.get(L.main);
+        if (rt && e.ctx) {
+          rt.ctx = e.ctx;
+          mains.add(L.main);
+        }
+      }
+    } else {
+      e.box?.remove();
+      e.box = null;
+      e.sig = '';
+      if (!e.frame || !e.frame.isConnected) {
+        e.frame = document.createElement('div');
+        e.frame.className = 'cframe';
+        e.frame.dataset.comp = c.id;
+        e.frame.style.setProperty('--c', COMP_C);
+        host.prepend(e.frame);
+      }
+      const fh = frameHTML(c);
+      if (e.frame.innerHTML !== fh) e.frame.innerHTML = fh;
+      let x1 = -1e9;
+      let y1 = -1e9;
+      for (const id of c.nodes) {
+        const n = IDX.byId.get(id);
+        if (!n) continue;
+        const M = lay(n.type);
+        x1 = Math.max(x1, n.x + M.w);
+        y1 = Math.max(y1, n.y + M.h);
+      }
+      e.frame.style.transform = `translate(${L.x - 16}px,${L.y - 44}px)`;
+      e.frame.style.width = x1 - L.x + 32 + 'px';
+      e.frame.style.height = y1 - L.y + 62 + 'px';
+      e.frame.classList.toggle('sel', S.sel === c.id);
+    }
+  }
+  // üyeler: kapalı bileşendekiler gizlenir; çizim yeri ödünç alınan tuval geri verilir
+  for (const id of STOLEN)
+    if (!mains.has(id)) {
+      const rt = RT.get(id);
+      if (rt) rt.ctx = rt.el?.querySelector('canvas')?.getContext('2d') ?? null;
+    }
+  STOLEN.clear();
+  mains.forEach((id) => STOLEN.add(id));
+  for (const [id, rt] of RT) rt.el?.classList.toggle('inc', hidden.has(id));
 }
 
 export function initNodeView(): void {

@@ -77,6 +77,19 @@ export interface GraphNode {
   p: Params;
 }
 
+/**
+ * Bileşen: birkaç modülün tek kutuda toplanmış hâli. Üyeler grafikte normal modül olarak kalır (hesaplama,
+ * geri alma, zaman çizelgesi değişmez); kapalıyken tek kutu çizilir, girişler ve çıkışlar sınırı geçen
+ * bağlantılardan çıkar. pub: bileşenin panelinde toplanan (yayımlanan) üye ayarları.
+ */
+export interface Comp {
+  id: string;
+  name: string;
+  open: boolean;
+  nodes: string[];
+  pub: { n: string; k: string }[];
+}
+
 export interface Wire {
   a: string;
   b: string;

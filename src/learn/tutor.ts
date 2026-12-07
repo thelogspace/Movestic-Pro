@@ -22,6 +22,9 @@ import { centerOn } from '../editor/node-view';
 import { IC } from '../editor/icons';
 import { exportOpen, openExport } from '../export/export-dialog';
 import { TUTORIALS, type Step, type TutApi, type Tutorial } from './tutorials';
+import { picking, pickedIds, togglePick } from '../editor/comp-pick';
+import { compById, compOf, togglePub } from '../graph/comps';
+import { libComps } from '../library/comp-lib';
 
 /**
  * Eğitim motoru. Uygulamayı kilitlemez: kart ve parlayan çerçeve üstte durur, tıklamalar alttaki
@@ -205,6 +208,31 @@ const API: TutApi = {
     invalidate();
     ui.renderPanel();
   },
+  comps: () => G.comps.length,
+  picking,
+  picked: (type) => {
+    const n = first(type);
+    return !!n && pickedIds().includes(n.id);
+  },
+  pickToggle(type) {
+    const n = first(type);
+    if (n) togglePick(n.id);
+  },
+  compOpen: () => G.comps.some((c) => c.open),
+  selectComp() {
+    const c = G.comps.at(-1);
+    if (c && S.sel !== c.id) ui.select(c.id);
+  },
+  pubbed: (type, k) => G.comps.some((c) => c.pub.some((p) => p.k === k && isSpec(p.n, type))),
+  pub(type, k) {
+    const n = first(type);
+    const c = n && compOf(n.id);
+    if (!n || !c || c.pub.some((p) => p.n === n.id && p.k === k)) return;
+    togglePub(c, n.id, k);
+    commit();
+    ui.renderPanel();
+  },
+  libComps: () => libComps().length,
 };
 function T(type: string) {
   try {
@@ -280,7 +308,7 @@ function target(s: Step | undefined): Element | null {
 /** Hedef görünür alanın dışındaysa oraya getirir (modülse düğüm alanını kaydırır, değilse kaydırma kutusunu). */
 function reveal(el: Element): void {
   const r = el.getBoundingClientRect();
-  const nd = el.closest<HTMLElement>('.nd');
+  const nd = el.closest<HTMLElement>('.nd, .cframe');
   if (nd) {
     const g = $('#graph').getBoundingClientRect();
     const open = document.body.classList.contains('sheet');
@@ -288,7 +316,8 @@ function reveal(el: Element): void {
     const sheet = open && !side ? innerHeight * 0.5 : innerHeight;
     const right = side ? innerWidth - sideSheetW() : g.right;
     if (r.left < g.left || r.right > right || r.top < g.top || r.bottom > Math.min(g.bottom, sheet)) {
-      const n = IDX.byId.get(nd.dataset.id ?? '');
+      // bileşen kutusu ya da çerçevesi: ilk üyesine göre ortalanır
+      const n = IDX.byId.get(nd.dataset.id ?? compById(nd.dataset.comp)?.nodes[0] ?? '');
       if (n) centerOn(n);
     }
     return;

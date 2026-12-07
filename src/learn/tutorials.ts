@@ -56,6 +56,19 @@ export interface TutApi {
   keys(type: string, k: string): number;
   time(t?: number): number;
   addKey(type: string, k: string, v: number): void;
+  /** Bileşenler: sayı, seçme kipi, seçme kipinde modül seçili mi / seç-bırak, açık bileşen var mı. */
+  comps(): number;
+  picking(): boolean;
+  picked(type: string): boolean;
+  pickToggle(type: string): void;
+  compOpen(): boolean;
+  /** son bileşeni seçer */
+  selectComp(): void;
+  /** türün k ayarı bileşen panelinde mi; yayımla */
+  pubbed(type: string, k: string): boolean;
+  pub(type: string, k: string): void;
+  /** kütüphanedeki bileşen sayısı */
+  libComps(): number;
 }
 
 export interface Step {
@@ -77,6 +90,8 @@ export interface Tutorial {
   /** Kullandığı modül türleri (testte kayıt defteriyle karşılaştırılır). */
   uses: string[];
   steps: (a: TutApi) => Step[];
+  /** Bileşenleri öğretir (bileşen yardımında listelenir). */
+  comp?: boolean;
 }
 
 /* ---------- adım kalıpları ---------- */
@@ -1141,7 +1156,112 @@ const PROJECT: Tutorial[] = [
   },
 ];
 
-export const TUTORIALS: Tutorial[] = [...BASIC, ...PROJECT];
+/** Bileşen: modülleri tek kutuda topla, ayarlarını seç, kütüphaneye kaydet. */
+const COMP_TUT: Tutorial = {
+  key: 'p_bilesen',
+  level: 'proje',
+  comp: true,
+  uses: ['desen', 'kaleydo', 'geribesleme', 'cikis'],
+  steps: (a): Step[] => {
+    let v0: unknown;
+    let s0: unknown;
+    let l0 = 0;
+    return [
+      {
+        at: () => (a.selected() === 'geribesleme' ? a.q('#panel [data-act="mkcomp"]') : a.el('geribesleme')),
+        enter: () => {
+          a.fresh(
+            [
+              ['ds', 'desen', 20, 60, { tip: 2, sik: 7, kal: 0.35, spd: 0.4, c1: '#ff4fd8', c2: '#120626' }],
+              ['kl', 'kaleydo', 250, 60, { dil: 6, hiz: 0.15 }],
+              ['fb', 'geribesleme', 480, 60, { son: 0.9, zoom: 1.012, don: 0.6, ton: 2 }],
+              ['o', 'cikis', 710, 60, {}],
+            ],
+            [
+              ['ds', 'kl', 0],
+              ['kl', 'fb', 0],
+              ['fb', 'o', 0],
+            ],
+          );
+          a.select('geribesleme');
+        },
+        done: () => a.picking() || a.comps() > 0,
+        show: () => {
+          a.select('geribesleme');
+          a.click('#panel [data-act="mkcomp"]');
+        },
+      },
+      {
+        at: () => a.el('desen'),
+        done: () => !a.picking() || !a.picked('desen'),
+        show: () => a.pickToggle('desen'),
+      },
+      {
+        at: () => a.q('#cpbar [data-cp="ok"]'),
+        done: () => a.comps() > 0,
+        show: () => a.click('#cpbar [data-cp="ok"]'),
+      },
+      {
+        at: () => a.q('#panel details.cpp'),
+        enter: () => a.selectComp(),
+        done: () => a.pubbed('kaleydo', 'dil') && a.pubbed('kaleydo', 'hiz') && a.pubbed('geribesleme', 'son'),
+        show: () => {
+          a.pub('kaleydo', 'dil');
+          a.pub('kaleydo', 'hiz');
+          a.pub('geribesleme', 'son');
+        },
+      },
+      {
+        at: () => a.q('#panel .cpub .row[data-k="dil"]'),
+        enter: () => {
+          a.selectComp();
+          v0 = a.p('kaleydo', 'dil');
+        },
+        done: () => a.p('kaleydo', 'dil') !== v0,
+        show: () => a.setP('kaleydo', 'dil', 12),
+      },
+      {
+        at: () => a.q('#panel .cpub .row[data-k="son"]'),
+        enter: () => {
+          s0 = a.p('geribesleme', 'son');
+        },
+        done: () => a.p('geribesleme', 'son') !== s0,
+        show: () => a.setP('geribesleme', 'son', 0.97),
+      },
+      {
+        at: () => a.q('#panel [data-act="copen"]'),
+        enter: () => a.selectComp(),
+        done: () => a.compOpen(),
+        show: () => a.click('#panel [data-act="copen"]'),
+      },
+      {
+        at: () => a.vis('.cframe .cfh'),
+        done: () => !a.compOpen(),
+        show: () => a.click('.cframe .cexp'),
+      },
+      {
+        at: () => a.q('#panel [data-act="csave"]'),
+        enter: () => {
+          a.selectComp();
+          l0 = a.libComps();
+        },
+        done: () => a.libComps() > l0,
+        show: () => a.click('#panel [data-act="csave"]'),
+      },
+      {
+        at: () => (a.pickerOpen() ? a.q('#pktabs [data-cat="comp"]') : a.vis('#fab')),
+        enter: () => a.select(null),
+        done: () => !!a.vis('#pkgrid [data-bcomp]'),
+        show: () => {
+          if (!a.pickerOpen()) a.picker();
+          a.click('#pktabs [data-cat="comp"]');
+        },
+      },
+    ];
+  },
+};
+
+export const TUTORIALS: Tutorial[] = [...BASIC, ...PROJECT, COMP_TUT];
 
 /** Öğren ekranındaki hazır sahneler (galeride küçük görseli olanlardan). */
 export const FEATURED = ['map_cube_edges', 'kinetic', 'fireworks', 'cloud_image'] as const;

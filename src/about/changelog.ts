@@ -2,7 +2,7 @@
 // package.json'daki sürüm aynı olmalıdır (testle denetlenir). Bütün geçmiş uygulamada gösterilir:
 // Menü › Hakkında › Sürüm notları.
 
-export const APP_VERSION = '2.19.0';
+export const APP_VERSION = '2.20.0';
 
 export interface ChangelogEntry {
   version: string;
@@ -13,6 +13,22 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '2.20.0',
+    date: '2026-12-07',
+    tr: [
+      'Bileşenler: birlikte çalışan modülleri tek kutuda topla. Menü › “Bileşen yap” ya da modül panelindeki “Bileşen yap”: seçili modül ve onu besleyen zincir hazır seçili gelir, dokunarak düzeltip çubuktan onaylarsın. Kutunun girişleri, çıkışları ve dışarıdan gelen ayar kabloları içerideki bağlantılardan kendiliğinden çıkar; kutuda ana çıkışın canlı önizlemesi görünür.',
+      'Bileşen paneli: ad, “Ayar seç” listesinden seçilen ayarlar tek yerde (kaydırıcı, bağlama, anahtar kare aynen çalışır), içini aç / kapat, grubu çöz, çoğalt, sil (geri alınabilir). Açık bileşen bir çerçeveyle sarılır, çerçeve başlığından hepsi birlikte taşınır. Kabloyu kutuya bırakınca türü uyan giriş ya da yayımlanan sayı ayarları listelenir.',
+      'Bileşen kütüphanesi: “Kütüphaneye kaydet” ile bu cihazda saklanır, Modül ekle › Bileşenler sekmesinden her projeye eklenir. Dört hazır bileşen: VHS bant, Neon çizgi, Kaleydo izi, Yumuşak ritim. Bileşenler projeyle, paylaşım bağlantısıyla ve geri al geçmişiyle birlikte saklanır.',
+      'Yeni örnek sahne “Bileşenli VJ Zinciri”, yeni eğitim “Bileşen” (33. eğitim) ve bileşen yardımı. Telefonda seçme çubuğu alttaki düğmelerin yerine geçer; düğüm alanı odakla kendiliğinden kaymaz.',
+    ],
+    en: [
+      'Components: pack modules that work together into one box. Menu › “Make component”, or “Make component” in a module’s panel: the selected module and the chain feeding it come pre-picked; tap to adjust and confirm in the bar. The box’s inputs, outputs and incoming setting wires come from the connections automatically; the box shows a live preview of its main output.',
+      'Component panel: name, the settings picked in “Pick settings” in one place (sliders, linking and keyframes work as usual), open / close inside, ungroup, duplicate, delete (undoable). An open component is wrapped in a frame; drag its header to move everything together. Dropping a wire on the box lists the matching inputs or published number settings.',
+      'Component library: “Save to library” keeps it on this device; add it to any project from Add module › Components. Four built-ins: VHS tape, Neon lines, Kaleido trail, Smooth beat. Components are saved with the project, share links and undo history.',
+      'New example scene “Component VJ Chain”, new tutorial “Components” (33rd tutorial) and component help. On phones the picking bar replaces the bottom buttons; the node area no longer scrolls by itself on focus.',
+    ],
+  },
   {
     version: '2.19.0',
     date: '2026-12-07',

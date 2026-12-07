@@ -4,18 +4,21 @@ import { t, tl } from '../core/i18n';
 import { ASPECT_NAMES, IDX, LIVE_QUALITIES, QUALITY_NAMES, RT, S, invalidate } from '../core/state';
 import { caps } from '../core/gl/context';
 import { clamp } from '../core/math';
-import type { GraphNode, NumParam, ParamDef } from '../core/types';
+import type { Comp, GraphNode, NumParam, ParamDef } from '../core/types';
 import { CATS, defOf } from '../graph/defs';
 import { P, tlTime } from '../graph/evaluate';
 import { CURVE_N, curveStr, curveVals } from '../graph/params';
 import { connect, removeWire, reaches, addNode } from '../graph/model';
-import { commit } from '../graph/history';
+import { commit, undo } from '../graph/history';
 import { applyRes } from '../graph/project';
 import { G } from '../core/state';
 import { IC } from './icons';
-import { openHelp } from './help';
+import { openCompHelp, openHelp } from './help';
+import { MAX_COMP_NAME, compById, compOf, collapsedComp, setOpen, togglePub, ungroup, upstream } from '../graph/comps';
+import { startPick } from './comp-pick';
+import { saveCompToLib } from '../library/comp-lib';
 import { catName, groupName, inputName, nodeDesc, nodeName, options, paramHelp, paramName } from './labels';
-import { centerOn, drawWires, ensureVisible, fit, freeSpot, lay, NODE_W } from './node-view';
+import { COMP_C, centerOn, compName, drawWires, ensureVisible, fit, freeSpot, lay, NODE_W } from './node-view';
 import { openPop, type PopItem } from './popover';
 import { toast } from './toast';
 import { openPicker } from './picker';
@@ -29,6 +32,25 @@ import { keepFile } from '../library/asset-sync';
 import { fmtT, keyFromSlider, keyState, seekTo, toggleKey, toggleTimeline } from '../live/timeline';
 
 const panel = () => $('#panel');
+/** Satırın ait olduğu modül: bileşen panelinde satırlar [data-nid] içinde, modül panelinde seçili modül. */
+function nodeFor(tg: Element | null): GraphNode | undefined {
+  const w = tg?.closest<HTMLElement>('[data-nid]');
+  if (w) return IDX.byId.get(w.dataset.nid ?? '');
+  return S.sel ? IDX.byId.get(S.sel) : undefined;
+}
+/** Kapalı bileşenin içindeki modüle gitmek bileşeni açar. */
+function gotoNode(id: string): void {
+  const m = IDX.byId.get(id);
+  if (!m) return;
+  const c = collapsedComp(m.id);
+  if (c) {
+    setOpen(c, true);
+    commit();
+    drawWires();
+  }
+  select(m.id);
+  centerOn(m);
+}
 const pdef = (n: GraphNode, k: string): ParamDef | undefined => defOf(n.type).ps.find((p) => p.k === k);
 /** kapalı gruplar (oturum boyunca): tip|grup */
 const CLOSED = new Map<string, boolean>();
@@ -43,7 +65,7 @@ function watchSheet(): void {
 
 export function select(id: string | null, quiet = false): void {
   const prev = S.sel;
-  S.sel = id && IDX.byId.has(id) ? id : null;
+  S.sel = id && (IDX.byId.has(id) || compById(id)) ? id : null;
   for (const [i, rt] of RT) rt.el?.classList.toggle('sel', i === S.sel);
   if (prev !== S.sel) drawWires(); // seçili modülün kabloları akış yönünde hareket eder
   if (prev !== S.sel || quiet || !panel().innerHTML) renderPanel();
@@ -118,7 +140,7 @@ function rowHTML(n: GraphNode, p: ParamDef): string {
   if (p.t === 'grp') return '';
   const rt = RT.get(n.id);
   const v = n.p[p.k];
-  const id = 'p_' + p.k;
+  const id = 'p_' + n.id + '_' + p.k;
   const name = esc(paramName(n.type, p.k));
   const help = paramHelp(n.type, p.k);
   const tip = help ? ` title="${esc(help)}"` : '';
@@ -197,12 +219,72 @@ function projectHTML(): string {
  <h3>${esc(t('project.keys'))}</h3><p class="keys">${t('project.keys_text')}</p>`;
 }
 
+/** Paneldeki ayar seçme listesine girebilen ayarlar (sayı, seçim, aç-kapa, renk). */
+const pubbable = (p: ParamDef): boolean => p.t === 'num' || p.t === 'sel' || p.t === 'bool' || p.t === 'col';
+
+function compHTML(c: Comp): string {
+  const ib = (act: string, ic: string, label: string, extra = '') =>
+    `<button class="ib" type="button" data-act="${act}" title="${esc(label)}" aria-label="${esc(label)}"${extra}>${ic}</button>`;
+  let h =
+    `<button class="grab" type="button" data-act="tall" aria-label="${esc(t('panel.grow'))}"></button><div class="phd" style="--c:${COMP_C}"><span class="mono">Bl</span><div><h2>${esc(compName(c))}</h2><small>${esc(t('comp.title'))} · ${esc(t('comp.count', { n: c.nodes.length }))}</small></div><div class="pact">` +
+    ib('view', IC.eye, t('panel.view'), ` aria-pressed="${S.viewMode === 'sel'}"`) +
+    ib('help', IC.help, t('helpui.btn')) +
+    ib('dup', IC.copy, t('panel.dup')) +
+    ib('del', IC.trash, t('comp.del')) +
+    `<button class="ib only-m" type="button" data-act="close" aria-label="${esc(t('common.close'))}">${IC.x}</button></div></div>` +
+    `<p class="pdesc">${esc(t('comp.desc'))} <button class="hlink" type="button" data-act="help">${esc(t('helpui.more'))} →</button></p>`;
+  h += `<div class="row wide"><label for="cname">${esc(t('comp.name'))}</label><input id="cname" data-cname type="text" maxlength="${MAX_COMP_NAME}" value="${esc(c.name)}" autocomplete="off"></div>`;
+  h += `<div class="ptools cptools"><button class="chip" type="button" data-act="copen">${c.open ? IC.fit : IC.full} ${esc(t(c.open ? 'comp.close' : 'comp.open'))}</button><button class="chip" type="button" data-act="csave">${IC.save} ${esc(t('comp.save'))}</button><button class="chip" type="button" data-act="cungroup">${IC.x} ${esc(t('comp.ungroup'))}</button></div>`;
+  // yayımlanan ayarlar: üyenin satırı burada, aynı denetimlerle (kaydırıcı, bağlama, anahtar kare)
+  h += `<h3>${esc(t('comp.params'))}</h3>`;
+  if (!c.pub.length) h += `<p class="pdesc">${esc(t('comp.no_params'))}</p>`;
+  for (const id of c.nodes) {
+    const n = IDX.byId.get(id);
+    if (!n) continue;
+    const ps = c.pub.filter((x) => x.n === id).map((x) => pdef(n, x.k));
+    if (!ps.length) continue;
+    h += `<div class="cpub" data-nid="${esc(id)}"><h4>${esc(nodeName(n.type))} <small>${esc(id)}</small></h4>${ps
+      .map((p) => (p ? rowHTML(n, p) : ''))
+      .join('')}</div>`;
+  }
+  // ayar seçme listesi: her üyenin ayarları, dokununca panele eklenir / çıkar
+  h += `<details class="pg cpp"${c.pub.length ? '' : ' open'}><summary>${esc(t('comp.pick_params'))}</summary>`;
+  for (const id of c.nodes) {
+    const n = IDX.byId.get(id);
+    if (!n) continue;
+    const ps = defOf(n.type).ps.filter(pubbable);
+    if (!ps.length) continue;
+    h += `<div class="cpl"><b>${esc(nodeName(n.type))}</b><div class="hpchips">${ps
+      .map((p) => {
+        const on = c.pub.some((x) => x.n === id && x.k === p.k);
+        return `<button class="chip" type="button" data-act="pub" data-n="${esc(id)}" data-k="${esc(p.k)}" aria-pressed="${on}">${esc(paramName(n.type, p.k))}</button>`;
+      })
+      .join('')}</div></div>`;
+  }
+  h += `</details>`;
+  h += `<h3>${esc(t('comp.members'))}</h3><div class="hpchips">${c.nodes
+    .map((id) => {
+      const n = IDX.byId.get(id);
+      return n
+        ? `<button class="chip" type="button" data-act="goto" data-id="${esc(id)}">${esc(nodeName(n.type))} <small>${esc(id)}</small></button>`
+        : '';
+    })
+    .join('')}</div>`;
+  return h;
+}
+
 export function renderPanel(): void {
   syncCalib(); // "Kalibre et" açılıp kapanınca tutamaçlar
   const el = panel();
   const n = S.sel ? IDX.byId.get(S.sel) : undefined;
-  const keepScroll = el.dataset.for === (n?.id ?? '') ? el.scrollTop : 0;
-  el.dataset.for = n?.id ?? '';
+  const keepScroll = el.dataset.for === (S.sel ?? '') ? el.scrollTop : 0;
+  el.dataset.for = S.sel ?? '';
+  const comp = compById(S.sel);
+  if (comp) {
+    el.innerHTML = compHTML(comp);
+    el.scrollTop = keepScroll;
+    return;
+  }
   if (!n) {
     el.innerHTML = projectHTML();
     el.scrollTop = keepScroll;
@@ -241,7 +323,12 @@ export function renderPanel(): void {
     h += `<div class="tlmini"><button class="ib sm" type="button" data-act="tlopen" title="${esc(t('tl.title'))}" aria-label="${esc(t('tl.title'))}">${IC.timeline}</button><input type="range" min="0" max="${G.anim.len}" step="0.01" value="${tlTime()}" aria-label="${esc(t('tl.title'))}"><output>${fmtT(tlTime())}</output></div>`;
   const grouped = d.ps.some((p) => p.t === 'grp');
   h += (grouped ? '' : `<h3>${esc(t('panel.settings'))}</h3>`) + paramsHTML(n);
-  h += `<div class="ptools"><button class="chip" type="button" data-act="defaults">${IC.reset} ${esc(t('panel.defaults'))}</button></div>`;
+  const inComp = compOf(n.id);
+  h += `<div class="ptools"><button class="chip" type="button" data-act="defaults">${IC.reset} ${esc(t('panel.defaults'))}</button>${
+    inComp
+      ? `<button class="chip" type="button" data-act="gocomp" data-id="${esc(inComp.id)}"><span class="pt" style="background:${COMP_C}"></span>${esc(compName(inComp))}</button>`
+      : `<button class="chip" type="button" data-act="mkcomp">${IC.plus} ${esc(t('comp.make_from'))}</button>`
+  }</div>`;
   if (d.out)
     h += `<button class="wide" type="button" data-act="chain">${IC.plus} ${esc(t('panel.add_after'))}</button>`;
   el.innerHTML = h;
@@ -250,8 +337,9 @@ export function renderPanel(): void {
 
 /** Kaydırıcıyla değişen değeri paneldeki satıra yansıtır. */
 export function syncRow(n: GraphNode, k: string): void {
-  if (S.sel !== n.id) return;
-  const r = panel().querySelector(`.row[data-k="${k}"]`);
+  const scope = S.sel === n.id ? panel() : panel().querySelector(`[data-nid="${n.id}"]`);
+  if (!scope) return;
+  const r = scope.querySelector(`.row[data-k="${k}"]`);
   if (!r) return;
   const i = r.querySelector<HTMLInputElement>('input[type=range]');
   const o = r.querySelector('output');
@@ -267,6 +355,15 @@ function syncNodeSlider(n: GraphNode): void {
 
 /** Seçili modülün canlı değerleri (bağlı ayarlar, sayı çıkışı). Birkaç karede bir çağrılır. */
 export function livePanel(): void {
+  if (compById(S.sel)) {
+    panel()
+      .querySelectorAll<HTMLElement>('[data-nid]')
+      .forEach((w) => {
+        const m = IDX.byId.get(w.dataset.nid ?? '');
+        if (m) liveRows(w, m);
+      });
+    return;
+  }
   const n = S.sel ? IDX.byId.get(S.sel) : undefined;
   if (!n) return;
   const rt = RT.get(n.id);
@@ -282,29 +379,29 @@ export function livePanel(): void {
     const o = mini.querySelector('output');
     if (o) o.textContent = fmtT(tlTime());
   }
+  liveRows(panel(), n);
+}
+
+function liveRows(scope: ParentNode, n: GraphNode): void {
   // anahtar kareli ayarlar: kaydırıcı, değer ve ◆ zaman çizelgesiyle birlikte değişir
-  panel()
-    .querySelectorAll<HTMLElement>('.row.an')
-    .forEach((r) => {
-      const k = r.dataset.k ?? '';
-      const p = pdef(n, k);
-      if (p?.t !== 'num') return;
-      const v = P(n, k);
-      const inp = r.querySelector<HTMLInputElement>('input[type=range]');
-      if (inp && document.activeElement !== inp) inp.value = String(v);
-      const o = r.querySelector('output');
-      if (o) o.textContent = fmt(v, p.step);
-      const kb = r.querySelector('.kb');
-      if (kb) kb.className = `ib sm kb k${keyState(n, k)}`;
-    });
-  panel()
-    .querySelectorAll<HTMLElement>('.row.lk')
-    .forEach((r) => {
-      const o = r.querySelector('output');
-      const k = r.dataset.k ?? '';
-      const p = pdef(n, k);
-      if (o) o.textContent = fmt(P(n, k), p?.t === 'num' ? p.step : undefined);
-    });
+  scope.querySelectorAll<HTMLElement>('.row.an').forEach((r) => {
+    const k = r.dataset.k ?? '';
+    const p = pdef(n, k);
+    if (p?.t !== 'num') return;
+    const v = P(n, k);
+    const inp = r.querySelector<HTMLInputElement>('input[type=range]');
+    if (inp && document.activeElement !== inp) inp.value = String(v);
+    const o = r.querySelector('output');
+    if (o) o.textContent = fmt(v, p.step);
+    const kb = r.querySelector('.kb');
+    if (kb) kb.className = `ib sm kb k${keyState(n, k)}`;
+  });
+  scope.querySelectorAll<HTMLElement>('.row.lk').forEach((r) => {
+    const o = r.querySelector('output');
+    const k = r.dataset.k ?? '';
+    const p = pdef(n, k);
+    if (o) o.textContent = fmt(P(n, k), p?.t === 'num' ? p.step : undefined);
+  });
 }
 
 /** Bir ayarı sayı modülüne bağlama menüsü. */
@@ -392,7 +489,17 @@ export function initPanel(): void {
   el.addEventListener('input', (e) => {
     const tg = e.target as HTMLInputElement;
     if (tg.closest('.tlmini')) return seekTo(+tg.value);
-    const n = S.sel ? IDX.byId.get(S.sel) : undefined;
+    if (tg.dataset.cname !== undefined) {
+      const c = compById(S.sel);
+      if (c) {
+        c.name = tg.value.slice(0, MAX_COMP_NAME);
+        drawWires();
+        const h2 = panel().querySelector('.phd h2');
+        if (h2) h2.textContent = compName(c);
+      }
+      return;
+    }
+    const n = nodeFor(tg);
     const row = tg.closest<HTMLElement>('.row');
     if (!n || !row) return;
     const k = row.dataset.k ?? '';
@@ -416,7 +523,8 @@ export function initPanel(): void {
   el.addEventListener('change', (e) => {
     const tg = e.target as HTMLInputElement;
     if (tg.closest('[data-res]')) return;
-    const n = S.sel ? IDX.byId.get(S.sel) : undefined;
+    if (tg.dataset.cname !== undefined) return void commit();
+    const n = nodeFor(tg);
     const row = tg.closest<HTMLElement>('.row');
     if (!n || !row) return;
     const k = row.dataset.k ?? '';
@@ -458,7 +566,7 @@ export function initPanel(): void {
   });
   el.addEventListener('pointerdown', (e) => {
     const svg = (e.target as Element).closest<SVGSVGElement>('svg.crvs');
-    const n = S.sel ? IDX.byId.get(S.sel) : undefined;
+    const n = nodeFor(svg);
     const k = svg?.closest<HTMLElement>('.row')?.dataset.k ?? '';
     const p = n && pdef(n, k);
     if (svg && n && p?.t === 'curve') curveDrag(e, svg, n, k, p.v);
@@ -467,7 +575,7 @@ export function initPanel(): void {
     'toggle',
     (e) => {
       const d = e.target as HTMLDetailsElement;
-      const n = S.sel ? IDX.byId.get(S.sel) : undefined;
+      const n = nodeFor(d);
       if (n && d.dataset.g) CLOSED.set(n.type + '|' + d.dataset.g, !d.open);
     },
     true,
@@ -489,7 +597,7 @@ export function initPanel(): void {
       setLanguage(lb.dataset.v ?? 'en');
       return;
     }
-    const n = S.sel ? IDX.byId.get(S.sel) : undefined;
+    const n = nodeFor(target);
     const sb = target.closest<HTMLElement>('.seg button[data-v]');
     if (sb && n) {
       const row = sb.closest<HTMLElement>('.row');
@@ -509,6 +617,9 @@ export function initPanel(): void {
     const act = b.dataset.act;
     if (act === 'tall') return void document.body.classList.toggle('tall');
     if (act === 'close') return void document.body.classList.remove('sheet', 'tall');
+    if (act === 'goto' && b.dataset.id) return gotoNode(b.dataset.id);
+    const comp = compById(S.sel);
+    if (comp && !b.closest('[data-nid]')) return compAct(comp, b, act ?? '');
     if (!n) return;
     const rt = RT.get(n.id);
     const k = b.closest<HTMLElement>('.row')?.dataset.k ?? '';
@@ -519,13 +630,9 @@ export function initPanel(): void {
     } else if (act === 'help') openHelp(n.type);
     else if (act === 'dup') duplicate(n.id);
     else if (act === 'del') deleteSelected(n.id);
-    else if (act === 'goto') {
-      const m = IDX.byId.get(b.dataset.id ?? '');
-      if (m) {
-        select(m.id);
-        centerOn(m);
-      }
-    } else if (act === 'unin') {
+    else if (act === 'mkcomp') startPick(upstream(n.id));
+    else if (act === 'gocomp') select(b.dataset.id ?? null);
+    else if (act === 'unin') {
       const w = IDX.inWire.get(n.id + '|' + b.dataset.i);
       if (w) {
         removeWire(w);
@@ -566,6 +673,37 @@ export function initPanel(): void {
       toast(t('toast.defaults'));
     }
   });
+}
+
+function compAct(c: Comp, b: HTMLElement, act: string): void {
+  if (act === 'view') {
+    S.viewMode = S.viewMode === 'sel' ? 'out' : 'sel';
+    updViewChip();
+    renderPanel();
+  } else if (act === 'help') openCompHelp();
+  else if (act === 'dup') duplicate(c.id);
+  else if (act === 'del') deleteSelected(c.id);
+  else if (act === 'copen') {
+    setOpen(c, !c.open);
+    commit();
+    drawWires();
+    renderPanel();
+  } else if (act === 'csave') {
+    if (saveCompToLib(c)) toast(t('comp.saved', { name: compName(c) }));
+  } else if (act === 'cungroup') {
+    ungroup(c.id);
+    select(null);
+    commit();
+    toast(t('comp.ungrouped'), t('common.undo'), undo);
+  } else if (act === 'pub') {
+    const nk = b.dataset.n ?? '';
+    const kk = b.dataset.k ?? '';
+    const had = c.pub.some((x) => x.n === nk && x.k === kk);
+    if (!togglePub(c, nk, kk) && !had) return toast(t('comp.pub_full'));
+    commit();
+    renderPanel();
+    drawWires();
+  }
 }
 
 let langHook: (code: string) => void = () => {};

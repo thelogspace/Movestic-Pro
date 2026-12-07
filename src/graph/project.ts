@@ -3,13 +3,14 @@ import { ui } from '../core/bus';
 import { clamp } from '../core/math';
 import { killTarget } from '../core/gl/target';
 import { caps } from '../core/gl/context';
-import type { GraphNode, NodeDef, Params, Wire } from '../core/types';
+import type { Comp, GraphNode, NodeDef, Params, Wire } from '../core/types';
 import { T, defOf } from './defs';
 import { curveStr, curveVals, hasValue } from './params';
 import { disposeRuntime, graphChanged } from './model';
 import { normalizeCues, type Cues } from '../live/cue-data';
 import { ASSET_ID } from '../library/assets';
 import { emptyAnim, normalizeAnim, type Anim } from '../live/anim';
+import { normalizeComps } from './comps';
 
 export const PROJECT_VERSION = 2;
 const MAX_TEXT = 2000;
@@ -21,6 +22,8 @@ export interface ProjectFile {
   res: { q: number; a: number };
   nodes: GraphNode[];
   wires: Wire[];
+  /** bileşenler (modül grupları; varsa yazılır) */
+  comps?: Comp[];
   /** sahne hafızası (en az bir yuva doluysa yazılır) */
   cues?: Cues;
   /** zaman çizelgesi (anahtar kare varsa ya da süre/kip değiştiyse yazılır) */
@@ -42,6 +45,9 @@ export function serialize(): ProjectFile {
     res: { q: S.res.q, a: S.res.a },
     nodes: G.nodes.map((n) => ({ id: n.id, type: n.type, x: n.x, y: n.y, p: { ...n.p } })),
     wires: G.wires.map((w) => ({ ...w })),
+    ...(G.comps.length
+      ? { comps: G.comps.map((c) => ({ ...c, nodes: [...c.nodes], pub: c.pub.map((p) => ({ ...p })) })) }
+      : {}),
     ...(G.cues.some(Boolean) ? { cues: JSON.parse(JSON.stringify(G.cues)) as Cues } : {}),
     ...animOut(),
     sid: G.sid,
@@ -137,6 +143,8 @@ export function normalize(input: unknown, defs: Record<string, NodeDef> = T, fal
     }
   }
   const types = new Map(out.nodes.map((n) => [n.id, n.type]));
+  const comps = normalizeComps(g?.comps, types, defs);
+  if (comps.length) out.comps = comps;
   const anim = normalizeAnim(g?.anim, (id, k) => numParamOf(types.get(id), k, defs));
   if (anim) out.anim = anim;
   const cues = normalizeCues(g?.cues, out.nodes, (t) => defs[t]);
@@ -191,6 +199,7 @@ export function restore(input: unknown, fresh = false): void {
   const resChanged = g.res.q !== S.res.q || g.res.a !== S.res.a;
   G.nodes = g.nodes;
   G.wires = g.wires;
+  G.comps = g.comps ?? [];
   G.cues = g.cues ?? [];
   G.anim = g.anim ?? emptyAnim();
   G.sid = g.sid ?? newSid();
