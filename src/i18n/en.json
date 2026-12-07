@@ -532,6 +532,14 @@
     "remote_neon": {
       "name": "Neon from a Phone Camera",
       "desc": "The phone camera arrives over Wi-Fi and its edges turn into neon lines. Press “Pair a phone” in Remote Video."
+    },
+    "dmx_console": {
+      "name": "Lighting Desk Scene",
+      "desc": "The first three channels of a lighting desk (Art-Net universe 0) drive the glow, the text size and the colour shift"
+    },
+    "milyon": {
+      "name": "Million Particle Galaxy",
+      "desc": "A spiral galaxy of 1 million particles with WebGPU, light trails and glow"
     }
   },
   "viewer": {
@@ -594,7 +602,8 @@
     "bridge_lan_hint": "Bridge connected. To let phones and tablets connect too, restart the bridge with node ilmek-kopru.mjs --lan; this button then shows the pairing QR.",
     "bridge_paired": "Bridge paired: {h}. OSC and Art-Net reach the network through that computer.",
     "bridge_cert": "Can't reach the bridge on the network. Is it running with --lan, and are both devices on the same Wi-Fi? Open the page to accept the certificate on this device.",
-    "bridge_forgot": "Network bridge forgotten."
+    "bridge_forgot": "Network bridge forgotten.",
+    "bridge_old": "sACN needs the new bridge: download it again with Download bridge, close the old one and run the new one."
   },
   "connect": {
     "expects": "This input expects {type}",
@@ -2711,6 +2720,71 @@
       },
       "act_start": "Pair a phone",
       "act_stop": "Disconnect"
+    },
+    "dmxal": {
+      "name": "DMX In",
+      "desc": "Turns one DMX channel from a lighting console, sent over Art-Net or sACN, into a 0–1 number; wire its output to any setting. Needs the small bridge running on a computer (\"Bridge\" button).",
+      "p": {
+        "proto": "Protocol",
+        "evren": "Universe (Art-Net)",
+        "evrens": "Universe (sACN)",
+        "kanal": "Channel",
+        "ince": "Fine (16-bit)",
+        "yum": "Smoothing",
+        "kopru": "Bridge"
+      },
+      "o": {
+        "proto": ["Art-Net", "sACN (E1.31)"]
+      },
+      "act": {
+        "kopru": "Download bridge"
+      },
+      "act_live": "Data coming in ✓",
+      "act_wait": "Bridge connected · waiting for data",
+      "h": {
+        "proto": "Must match the console's output. sACN arrives by multicast; the bridge joins the universe's group by itself.",
+        "evren": "Art-Net universes start at 0 (Net·Subnet·Universe as one number: Net×256 + Subnet×16 + Universe).",
+        "evrens": "sACN universes start at 1.",
+        "kanal": "1–512. The fixture's start address + channel number − 1.",
+        "ince": "Reads the channel as high byte and the next channel as low byte (16-bit channels such as pan / tilt fine).",
+        "yum": "Smooths values that step on the console."
+      }
+    },
+    "gpuparca": {
+      "name": "Million Particles",
+      "desc": "256 thousand to 4 million particles on the graphics card with WebGPU: flowing curl, galaxy, pulsing sphere or roaming attractors. Drawn as added light; wire its output into any effect.",
+      "p": {
+        "sayi": "Particle count",
+        "bicim": "Shape",
+        "hiz": "Speed",
+        "turb": "Curl",
+        "olcek": "Curl scale",
+        "boy": "Point size (px)",
+        "parlak": "Brightness",
+        "renk1": "Slow colour",
+        "renk2": "Fast colour",
+        "don": "Camera spin",
+        "uzak": "Camera distance",
+        "iz": "Trail",
+        "sifirla": "Reset"
+      },
+      "o": {
+        "sayi": ["256 thousand", "512 thousand", "1 million", "2 million", "4 million"],
+        "bicim": ["Flowing curl", "Galaxy", "Pulsing sphere", "Attractors"]
+      },
+      "act": {
+        "sifirla": "Start over"
+      },
+      "no_gpu": "This browser has no WebGPU or the graphics card refused it. Use a current Chrome / Edge (desktop, Android) or Safari 26+; on Linux turn WebGPU on in chrome://flags.",
+      "h": {
+        "sayi": "At most 1 million on phones and tablets. 4 million needs a strong graphics card.",
+        "bicim": "What the particles follow: a flow field, a disc with spiral arms, a breathing sphere surface or three roaming attractors.",
+        "turb": "Strength of the flowing curl field (affects every shape a little).",
+        "renk1": "Colour of slow particles; faster ones turn to Fast colour.",
+        "parlak": "Light added by each particle. Keep it low with many particles: overlapping ones add up.",
+        "iz": "Earlier frames fade slowly: particles leave light streaks.",
+        "uzak": "How far the camera is from the particle cloud."
+      }
     }
   },
   "export": {
@@ -2859,7 +2933,8 @@
       "dokun": "touch / drag",
       "seri": "Arduino (USB)",
       "ag": "OSC / Art-Net bridge",
-      "telefon": "phone (Wi-Fi)"
+      "telefon": "phone (Wi-Fi)",
+      "webgpu": "WebGPU (current Chrome / Edge / Safari)"
     }
   },
   "learn": {
@@ -3386,6 +3461,22 @@
           "Scan this QR code with the phone's camera app. ilmek opens on the phone; choose what to send (back camera, front camera or the phone's ilmek output).",
           "A second QR code appears on the phone. Press <b>Scan with camera</b> and show it to this device's camera, or copy the code and paste it below. Once connected the picture flows from the module.",
           "If you have no phone at hand, close the window; the module's button opens it again any time. Both devices must be on the same Wi-Fi; the picture goes straight from device to device."
+        ]
+      },
+      "p_dmx": {
+        "title": "Control from a lighting desk (sACN / Art-Net)",
+        "desc": "Drive settings in the picture with the desk's faders",
+        "steps": [
+          "A scene is ready. We'll read channels from a lighting desk: add <b>DMX In</b> with the + button (Number category).",
+          "The desk sends UDP over the network; the browser can't listen to it directly, the <b>bridge</b> on the computer does. If it isn't running, press <b>Download bridge</b> and type <b>node ilmek-kopru.mjs</b> in a terminal. When data arrives from the desk the button turns into <b>Data coming in ✓</b>.",
+          "<b>Protocol</b> must match the desk's output. Let's pick <b>sACN</b> here (Art-Net desks stay on Art-Net).",
+          "<b>Channel</b>: the DMX address of the fader on the desk. Make it 5.",
+          "Wire DMX In's output to Glow's <b>Strength</b>: raising the fader raises the glow.",
+          "One more channel: add a second <b>DMX In</b>.",
+          "On the second DMX In set <b>Protocol</b> to sACN as well.",
+          "Let this fader grow the text: wire its output to Text's <b>Size</b>.",
+          "For 16-bit channels like pan / tilt turn on <b>Fine</b>: the channel and the next one are read together. <b>Smoothing</b> evens out values that step on the desk.",
+          "That's it: every fader on the desk now drives a setting in the picture. See <b>Lighting Desk Scene</b> in the examples."
         ]
       }
     },
@@ -4395,6 +4486,34 @@
         "While connected the phone screen is kept awake; plug the phone in to save battery.",
         "Add several Remote Video modules to connect several phones at once.",
         "On the phone, Menu › “Send video” lets you scan or paste the code yourself."
+      ]
+    },
+    "dmxal": {
+      "what": "Turns DMX channels from a lighting console (grandMA, ETC, Chamsys, QLC+, Avolites…) or a DMX-to-network node, sent over Art-Net or sACN, into numbers: a fader on the desk drives a setting in the picture. Browsers can't listen to UDP, so the ilmek bridge running on a computer does it.",
+      "how": [
+        "Add DMX In; download the bridge with Download bridge and run node ilmek-kopru.mjs (from a phone: --lan).",
+        "Match Protocol to the console's output (Art-Net or sACN), set Universe and Channel.",
+        "Wire the output to the setting you want to drive; set the low–high range on the link.",
+        "Add one DMX In per channel; turn on Fine for 16-bit channels."
+      ],
+      "tips": [
+        "Patch an empty universe or 'generic dimmer' fixtures for ilmek on the desk: each fader becomes a channel.",
+        "If the button never says 'Data coming in ✓': are the desk and the computer on the same network, is the universe right (Art-Net starts at 0, sACN at 1), does the firewall allow port 6454 / 5568?",
+        "With sACN, when two desks send the same universe the higher priority wins."
+      ]
+    },
+    "gpuparca": {
+      "what": "Simulates millions of particles on the graphics card with a WebGPU compute shader and draws them by adding up their light. The result is an ordinary picture every frame: wire it into Glow, Colour Map, Feedback and other effects.",
+      "how": [
+        "Add Million Particles and wire it to Output.",
+        "Pick a Shape (flowing curl, galaxy, pulsing sphere, attractors).",
+        "Set the particle count to suit your card; lower Brightness with many particles.",
+        "Use Trail for light streaks; drive Curl or Speed with an LFO or music."
+      ],
+      "tips": [
+        "In a browser without WebGPU the module says what to do; other modules keep running on WebGL.",
+        "Add Glow and dense regions start to shine.",
+        "When exporting, every frame is computed with the same step."
       ]
     }
   },

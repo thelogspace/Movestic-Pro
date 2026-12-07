@@ -10,7 +10,7 @@
  * 3. Eğitim sayısı uygulama büyüdükçe artar: her 60 modül için 10 eğitim (10 → 20 → 30, en çok 30).
  * 4. Her eğitim yalnızca var olan modülleri kullanır ve iki dilde de adım sayısı kadar metni vardır (testle).
  */
-export const TUTORIAL_REVIEW = { version: '2.16.0', modules: 88 } as const;
+export const TUTORIAL_REVIEW = { version: '2.26.0', modules: 91 } as const;
 
 export type Ver = [major: number, minor: number, patch: number];
 

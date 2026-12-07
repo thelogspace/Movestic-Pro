@@ -532,6 +532,14 @@
     "remote_neon": {
       "name": "Telefon Kamerasıyla Neon",
       "desc": "Telefonun kamerası Wi-Fi üzerinden gelir, kenarları neon çizgiye döner. Uzak Görüntü'de “Telefonla eşle”ye bas."
+    },
+    "dmx_console": {
+      "name": "Işık Masasıyla Sahne",
+      "desc": "Işık masasının ilk üç kanalı (Art-Net evren 0) parlamayı, yazı boyunu ve renk kaydırmayı sürer"
+    },
+    "milyon": {
+      "name": "Milyon Parçacık Galaksi",
+      "desc": "WebGPU ile 1 milyon parçacıktan sarmal kollu galaksi, ışık izi ve parlama"
     }
   },
   "viewer": {
@@ -594,7 +602,8 @@
     "bridge_lan_hint": "Köprü bağlı. Telefon ve tabletler de bağlansın istersen köprüyü node ilmek-kopru.mjs --lan ile yeniden başlat; bu düğme o zaman eşleme QR'ını gösterir.",
     "bridge_paired": "Köprü eşlendi: {h}. OSC ve Art-Net bu bilgisayar üzerinden ağa çıkar.",
     "bridge_cert": "Ağdaki köprüye bağlanılamıyor. Köprü --lan ile çalışıyor mu, iki cihaz aynı Wi-Fi'de mi? Sertifikayı bu cihazda onaylamak için sayfayı aç.",
-    "bridge_forgot": "Ağdaki köprü unutuldu."
+    "bridge_forgot": "Ağdaki köprü unutuldu.",
+    "bridge_old": "sACN için köprünün yeni sürümü gerekir: Köprüyü indir ile yeniden indir, eskisini kapatıp yenisini çalıştır."
   },
   "connect": {
     "expects": "Bu giriş {type} bekliyor",
@@ -2711,6 +2720,71 @@
       },
       "act_start": "Telefonla eşle",
       "act_stop": "Bağlantıyı kes"
+    },
+    "dmxal": {
+      "name": "DMX Al",
+      "desc": "Işık masasından Art-Net ya da sACN ile gelen bir DMX kanalını 0–1 sayıya çevirir; çıkışını herhangi bir ayara bağla. Bilgisayarda çalışan küçük köprü gerekir (\"Köprü\" düğmesi).",
+      "p": {
+        "proto": "Protokol",
+        "evren": "Evren (Art-Net)",
+        "evrens": "Evren (sACN)",
+        "kanal": "Kanal",
+        "ince": "İnce (16 bit)",
+        "yum": "Yumuşatma",
+        "kopru": "Köprü"
+      },
+      "o": {
+        "proto": ["Art-Net", "sACN (E1.31)"]
+      },
+      "act": {
+        "kopru": "Köprüyü indir"
+      },
+      "act_live": "Veri geliyor ✓",
+      "act_wait": "Köprü bağlı · veri bekleniyor",
+      "h": {
+        "proto": "Masanın çıkışıyla aynı olmalı. sACN çoklu yayınla gelir; köprü evrenin grubuna kendisi katılır.",
+        "evren": "Art-Net evrenleri 0'dan başlar (Net·Alt ağ·Evren = tek sayı: Net×256 + Alt ağ×16 + Evren).",
+        "evrens": "sACN evrenleri 1'den başlar.",
+        "kanal": "1–512. Fikstürün başlangıç adresi + kaçıncı kanal − 1.",
+        "ince": "Kanal üst bayt, bir sonraki kanal alt bayt olarak okunur (pan / tilt ince gibi 16 bit kanallar).",
+        "yum": "Masada adım adım değişen değeri yumuşatır."
+      }
+    },
+    "gpuparca": {
+      "name": "Milyon Parçacık",
+      "desc": "WebGPU ile ekran kartında 256 bin – 4 milyon parçacık: akan girdap, galaksi, nabız atan küre ya da gezen çekim noktaları. Işık toplanarak çizilir; çıkışı her efekte bağlanır.",
+      "p": {
+        "sayi": "Parçacık sayısı",
+        "bicim": "Biçim",
+        "hiz": "Hız",
+        "turb": "Girdap",
+        "olcek": "Girdap ölçeği",
+        "boy": "Nokta boyu (px)",
+        "parlak": "Parlaklık",
+        "renk1": "Yavaş renk",
+        "renk2": "Hızlı renk",
+        "don": "Kamera dönüşü",
+        "uzak": "Kamera uzaklığı",
+        "iz": "İz",
+        "sifirla": "Sıfırla"
+      },
+      "o": {
+        "sayi": ["256 bin", "512 bin", "1 milyon", "2 milyon", "4 milyon"],
+        "bicim": ["Akan girdap", "Galaksi", "Nabız atan küre", "Çekim noktaları"]
+      },
+      "act": {
+        "sifirla": "Baştan başlat"
+      },
+      "no_gpu": "Bu tarayıcıda WebGPU yok ya da ekran kartı vermedi. Güncel Chrome / Edge (masaüstü, Android) ya da Safari 26+ kullan; Linux'ta chrome://flags'ten WebGPU'yu aç.",
+      "h": {
+        "sayi": "Telefon ve tablette en çok 1 milyon. 4 milyon güçlü bir ekran kartı ister.",
+        "bicim": "Parçacıkların neye uyduğu: akış alanı, sarmal kollu disk, nefes alan küre yüzeyi ya da üç gezen çekim noktası.",
+        "turb": "Akan girdap alanının gücü (her biçimde biraz etkiler).",
+        "renk1": "Yavaş parçacıkların rengi; hızlananlar Hızlı renk'e döner.",
+        "parlak": "Her parçacığın kattığı ışık. Çok parçacıkta düşük tut: üst üste binenler toplanır.",
+        "iz": "Önceki kareler yavaşça söner: parçacıklar ışık çizgisi bırakır.",
+        "uzak": "Kamera parçacık bulutundan ne kadar uzakta."
+      }
     }
   },
   "export": {
@@ -2859,7 +2933,8 @@
       "dokun": "dokun / sürükle",
       "seri": "Arduino (USB)",
       "ag": "OSC / Art-Net köprüsü",
-      "telefon": "telefon (Wi-Fi)"
+      "telefon": "telefon (Wi-Fi)",
+      "webgpu": "WebGPU (güncel Chrome / Edge / Safari)"
     }
   },
   "learn": {
@@ -3386,6 +3461,22 @@
           "Bu QR kodu telefonun kamera uygulamasıyla okut. Telefonda ilmek açılır; ne göndereceğini seç (arka kamera, ön kamera ya da telefondaki ilmek çıkışı).",
           "Telefonda ikinci bir QR kod çıkar. <b>Kamerayla oku</b>'ya basıp onu bu cihazın kamerasına göster ya da kodu kopyalayıp aşağıya yapıştır. Bağlanınca görüntü modülden akar.",
           "Şimdi telefonun yoksa pencereyi kapat; modüldeki düğmeyle istediğin an yeniden açarsın. İki cihaz aynı Wi-Fi'de olmalı; görüntü doğrudan cihazdan cihaza gider."
+        ]
+      },
+      "p_dmx": {
+        "title": "Işık masasından kontrol (sACN / Art-Net)",
+        "desc": "Masadaki fader'larla görüntüdeki ayarları sür",
+        "steps": [
+          "Hazır bir sahne var. Işık masasından gelen kanalları okuyacağız: + düğmesiyle <b>DMX Al</b> ekle (Sayı kategorisi).",
+          "Masa ağa UDP ile yollar; tarayıcı bunu doğrudan dinleyemez, bilgisayardaki <b>köprü</b> dinler. Köprü çalışmıyorsa <b>Köprüyü indir</b>'e bas, terminalde <b>node ilmek-kopru.mjs</b> yaz. Masadan veri gelince düğme <b>Veri geliyor ✓</b> olur.",
+          "<b>Protokol</b> masanın çıkışıyla aynı olmalı. Bu sahnede <b>sACN</b> seçelim (Art-Net masalarında Art-Net kalır).",
+          "<b>Kanal</b>: masadaki fader'ın DMX adresi. 5 yap.",
+          "DMX Al'ın çıkışını Parlama'nın <b>Güç</b> ayarına bağla: fader'ı kaldırınca parlama artar.",
+          "Bir kanal daha: ikinci bir <b>DMX Al</b> ekle.",
+          "İkinci DMX Al'da da <b>Protokol</b>'ü sACN yap.",
+          "Bu fader yazıyı büyütsün: çıkışını Yazı'nın <b>Boyut</b> ayarına bağla.",
+          "Pan / tilt gibi 16 bit kanallarda <b>İnce</b>'yi aç: kanal ve bir sonraki kanal birlikte okunur. Masada adım adım değişen değeri <b>Yumuşatma</b> düzeltir.",
+          "Hepsi bu: masadaki her fader artık görüntüde bir ayarı sürüyor. Hazır sahnelerde <b>Işık Masasıyla Sahne</b>'ye bak."
         ]
       }
     },
@@ -4396,6 +4487,34 @@
         "Telefonda ekran kapanmasın diye bağlıyken uyku engellenir; pil için telefonu şarja tak.",
         "Birden çok Uzak Görüntü ekleyip birden çok telefonu aynı anda bağlayabilirsin.",
         "Telefonda menüden “Görüntü gönder” ile kodu kendin okutup ya da yapıştırıp da bağlanabilirsin."
+      ]
+    },
+    "dmxal": {
+      "what": "Işık masasından (grandMA, ETC, Chamsys, QLC+, Avolites…) ya da bir DMX→ağ düğümünden Art-Net veya sACN ile gelen DMX kanallarını sayıya çevirir: masadaki bir fader görüntüdeki bir ayarı sürer. Tarayıcı UDP dinleyemediği için bilgisayarda çalışan ilmek köprüsü aracılık eder.",
+      "how": [
+        "DMX Al ekle; Köprüyü indir ile köprüyü indir ve node ilmek-kopru.mjs ile çalıştır (telefondan: --lan).",
+        "Protokol'ü masanın çıkışıyla eşle (Art-Net ya da sACN), Evren'i ve Kanal'ı yaz.",
+        "Çıkışı sürmek istediğin ayara bağla; alt–üst aralığını bağlantıda ayarla.",
+        "Her kanal için bir DMX Al ekle; 16 bit kanallarda İnce'yi aç."
+      ],
+      "tips": [
+        "Masada ilmek için boş bir evren ya da 'jenerik dimmer' fikstürleri yamala: her fader bir kanal olur.",
+        "Düğme 'Veri geliyor ✓' olmuyorsa: masa ve bilgisayar aynı ağda mı, evren numarası (Art-Net 0'dan, sACN 1'den başlar) doğru mu, güvenlik duvarı 6454 / 5568 kapısına izin veriyor mu?",
+        "sACN'de aynı evreni iki masa yollarsa yüksek öncelikli olan kazanır."
+      ]
+    },
+    "gpuparca": {
+      "what": "WebGPU compute gölgelendiricisiyle milyonlarca parçacığı ekran kartında hesaplar ve ışığı toplayarak çizer. Sonuç her karede normal bir görüntü olarak çıkar: Parlama, Renk Haritası, Geri Besleme gibi efektlere bağlanır.",
+      "how": [
+        "Milyon Parçacık ekle ve Çıkış'a bağla.",
+        "Biçim'i seç (akan girdap, galaksi, nabız atan küre, çekim noktaları).",
+        "Parçacık sayısını kartına göre ayarla; çok parçacıkta Parlaklık'ı düşür.",
+        "İz ile ışık çizgileri bırakmasını sağla; Girdap ya da Hız'ı LFO veya müzikle sür."
+      ],
+      "tips": [
+        "WebGPU olmayan tarayıcıda modül ne yapılacağını söyler; diğer modüller WebGL ile çalışmaya devam eder.",
+        "Parlama ekleyince yoğun bölgeler ışıl ışıl olur.",
+        "Dışa aktarmada her kare aynı adımla hesaplanır."
       ]
     }
   },

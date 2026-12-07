@@ -4,7 +4,7 @@
  *
  * Tarayıcılar UDP gönderemez. Bu betik aynı bilgisayarda çalışır, ilmek'ten WebSocket ile gelen paketleri
  * UDP'ye aktarır (OSC: ışık masaları, Resolume, QLab, TouchOSC…; Art-Net: DMX düğümleri, LED denetleyicileri)
- * ve dinlemesi istenen UDP kapılarına gelen paketleri ilmek'e geri yollar.
+ * ve dinlemesi istenen UDP kapılarına (gerekirse sACN çoklu yayın gruplarına) gelen paketleri ilmek'e geri yollar.
  *
  * Çalıştırma (Node.js 18 ya da üstü, başka bir şey kurmak gerekmez):
  *   node ilmek-kopru.mjs
@@ -52,20 +52,50 @@ const udp = dgram.createSocket({ type: 'udp4', reuseAddr: true });
 udp.on('error', (e) => console.error('UDP hata:', e.message));
 udp.bind(0, () => udp.setBroadcast(true));
 
-/** Dinlenen kapılar: kapı → soket */
+/** Dinlenen kapılar: kapı → { soket, çoklu yayın grupları } */
 const listeners = new Map();
 const clients = new Set();
 
-function listen(port) {
-  if (listeners.has(port) || !(port > 0 && port < 65536)) return;
-  const s = dgram.createSocket({ type: 'udp4', reuseAddr: true });
-  s.on('error', (e) => console.error(`UDP ${port} dinlenemedi:`, e.message));
-  s.on('message', (msg, rinfo) => {
-    const text = JSON.stringify({ from: `${rinfo.address}:${rinfo.port}`, port, b: msg.toString('base64') });
-    for (const c of clients) sendText(c, text);
-  });
-  s.bind(port, () => console.log(`UDP ${port} dinleniyor`));
-  listeners.set(port, s);
+/** Kapıyı dinler; grup verilirse (sACN: 239.255.x.y) o çoklu yayın grubuna da katılır. */
+function listen(port, group) {
+  if (!(port > 0 && port < 65536)) return;
+  const okGroup = typeof group === 'string' && /^239\.255\.\d{1,3}\.\d{1,3}$/.test(group);
+  let e = listeners.get(port);
+  if (!e) {
+    const s = dgram.createSocket({ type: 'udp4', reuseAddr: true });
+    e = { s, groups: new Set(), bound: false };
+    listeners.set(port, e);
+    s.on('error', (err) => console.error(`UDP ${port} dinlenemedi:`, err.message));
+    s.on('message', (msg, rinfo) => {
+      const text = JSON.stringify({ from: `${rinfo.address}:${rinfo.port}`, port, b: msg.toString('base64') });
+      for (const c of clients) sendText(c, text);
+    });
+    const ent = e;
+    s.bind(port, () => {
+      ent.bound = true;
+      console.log(`UDP ${port} dinleniyor`);
+      for (const g of ent.groups) join(ent.s, g);
+    });
+  }
+  if (okGroup && !e.groups.has(group)) {
+    e.groups.add(group);
+    if (e.bound) join(e.s, group);
+  }
+}
+
+/** Çoklu yayın grubuna bütün IPv4 arayüzlerinden katılır (hangi ağ kartından geleceği bilinmez). */
+function join(s, group) {
+  const ifs = [];
+  for (const list of Object.values(os.networkInterfaces()))
+    for (const a of list ?? []) if (a.family === 'IPv4' && !a.internal) ifs.push(a.address);
+  for (const ip of ifs.length ? ifs : [undefined]) {
+    try {
+      s.addMembership(group, ip);
+    } catch {
+      /* bu arayüzde katılamadı */
+    }
+  }
+  console.log(`sACN grubu: ${group}`);
 }
 
 /* ---------- WebSocket (RFC 6455, yalnız gereken kadarı) ---------- */
@@ -92,7 +122,7 @@ function onMessage(text) {
   } catch {
     return;
   }
-  if (typeof m.listen === 'number') listen(m.listen);
+  if (typeof m.listen === 'number') listen(m.listen, m.group);
   if (typeof m.to === 'string' && typeof m.b === 'string') {
     const i = m.to.lastIndexOf(':');
     const host = m.to.slice(0, i);
@@ -147,7 +177,7 @@ function attach(sock, lan) {
   sock.on('close', () => clients.delete(sock));
   sock.on('error', () => clients.delete(sock));
   // yerel bağlantıya telefon eşleme adresleri de söylenir (QR için); yerel ağdakine söylenmez
-  sendText(sock, JSON.stringify({ hello: 'ilmek-kopru', v: 2, lan: lan ? [] : lanLinks() }));
+  sendText(sock, JSON.stringify({ hello: 'ilmek-kopru', v: 3, lan: lan ? [] : lanLinks() }));
 }
 
 /** WebSocket el sıkışması (RFC 6455). Kaynak ilmek'in adreslerinden biri olmalı; yerel ağ kapısında anahtar da. */

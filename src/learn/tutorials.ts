@@ -1181,6 +1181,57 @@ const PROJECT: Tutorial[] = [
       look('#vw'),
     ],
   },
+  {
+    key: 'p_dmx',
+    level: 'proje',
+    uses: ['gradyan', 'yazi', 'karistir', 'parlama', 'dmxal', 'cikis'],
+    steps: (a) => [
+      withScene(
+        () =>
+          a.fresh(
+            [
+              ['g', 'gradyan', 20, 40, { tip: 1, c1: '#3b1a6b', c2: '#05040a', spd: 0.1 }],
+              ['y', 'yazi', 20, 200, { yazi: 'DMX', boy: 0.3 }],
+              ['k', 'karistir', 290, 100, {}],
+              ['p', 'parlama', 560, 100, { esik: 0.3 }],
+              ['o', 'cikis', 830, 100, {}],
+            ],
+            [
+              ['g', 'k', 0],
+              ['y', 'k', 1],
+              ['k', 'p', 0],
+              ['p', 'o', 0],
+            ],
+          ),
+        {
+          at: () => a.vis('#fab'),
+          enter: () => a.select(null),
+          done: () => a.has('dmxal'),
+          show: () => a.place('dmxal', 290, 330),
+        },
+      ),
+      {
+        at: () => (a.selected() === 'dmxal' ? a.q('#panel .row[data-k="kopru"]') : a.el('dmxal')),
+        enter: () => a.select('dmxal'),
+      },
+      setStep(a, 'dmxal', 'proto', 1),
+      setStep(a, 'dmxal', 'kanal', 5),
+      linkStep(a, 'dmxal', 'parlama', 'guc', 0, 4),
+      {
+        at: () => a.vis('#fab'),
+        enter: () => a.select(null),
+        done: () => a.count('dmxal') >= 2,
+        show: () => a.place('dmxal', 290, 500),
+      },
+      setStep(a, 'dmxal#2', 'proto', 1),
+      linkStep(a, 'dmxal#2', 'yazi', 'boy', 0.1, 0.6),
+      {
+        at: () => (a.selected() === 'dmxal#2' ? a.q('#panel .row[data-k="ince"]') : a.el('dmxal#2')),
+        enter: () => a.select('dmxal#2'),
+      },
+      look('#vw'),
+    ],
+  },
 ];
 
 /** Bileşen: modülleri tek kutuda topla, ayarlarını seç, kütüphaneye kaydet. */

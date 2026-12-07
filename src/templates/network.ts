@@ -138,4 +138,33 @@ export const NETWORK_TPL: Template[] = [
         ],
       ),
   },
+  {
+    key: 'dmx_console',
+    cat: 'canli',
+    tags: ['ag'],
+    g: () =>
+      build(
+        [
+          ['d1', 'dmxal', 0, 260, { kanal: 1, yum: 0.2 }],
+          ['d2', 'dmxal', 0, 430, { kanal: 2, yum: 0.2 }],
+          ['d3', 'dmxal', 0, 600, { kanal: 3, yum: 0.1 }],
+          ['gr', 'gradyan', 0, 40, { tip: 1, c1: '#3b1a6b', c2: '#05040a', spd: 0.1 }],
+          ['yz', 'yazi', 220, 40, { yazi: 'DMX', boy: 0.34 }],
+          ['kr', 'karistir', 440, 40, {}],
+          ['rh', 'renkharita', 660, 40, { pal: 1 }],
+          ['pr', 'parlama', 880, 40, { esik: 0.3, guc: 1.2 }],
+          ['o', 'cikis', 1100, 40, {}],
+        ],
+        [
+          ['gr', 'kr', 0],
+          ['yz', 'kr', 1],
+          ['kr', 'rh', 0],
+          ['rh', 'pr', 0],
+          ['pr', 'o', 0],
+          ['d1', 'pr', 'guc', 0.9, 4],
+          ['d2', 'yz', 'boy', 0.26, 0.6],
+          ['d3', 'rh', 'kay', 0, 1],
+        ],
+      ),
+  },
 ];

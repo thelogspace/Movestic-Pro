@@ -66,7 +66,7 @@ export function build(nodes: TNode[], wires: TWire[], anim?: TAnim, comps?: TCom
 /** Galeri kategorileri ve gereksinim etiketleri. */
 export type TplCat =
   'yazi' | 'parcacik' | 'bulut' | 'generatif' | 'efekt' | 'ses' | 'canli' | 'd3' | 'mapping' | 'takip';
-export type TplTag = 'ses' | 'kamera' | 'dosya' | 'midi' | 'klavye' | 'dokun' | 'seri' | 'ag' | 'telefon';
+export type TplTag = 'ses' | 'kamera' | 'dosya' | 'midi' | 'klavye' | 'dokun' | 'seri' | 'ag' | 'telefon' | 'webgpu';
 export const TPL_CATS: readonly TplCat[] = [
   'mapping',
   'yazi',

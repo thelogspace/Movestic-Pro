@@ -4,6 +4,7 @@
  *
  * Kullanım (yalnızca geliştirme): npm run build:e2e && node scripts/thumbs.mjs
  * Yalnız bazıları: ILMEK_ONLY=anahtar1,anahtar2 node scripts/thumbs.mjs (diğer görseller korunur)
+ * WebGPU örnekleri (Milyon Parçacık) için: ILMEK_GPU=1 ILMEK_ONLY=milyon node scripts/thumbs.mjs
  * Gerekenler: Chrome ve puppeteer-core (projenin bağımlılığı değildir; ILMEK_PUPPETEER ile yolu verilebilir).
  */
 import { createRequire } from 'node:module';
@@ -84,12 +85,14 @@ async function feedImage() {
 const browser = await puppeteer.launch({
   executablePath: CHROME,
   headless: 'new',
+  // ILMEK_GPU=1: gerçek ekran kartı (WebGPU modülleri için); yoksa yazılımsal çizim (her makinede aynı sonuç)
   args: [
     '--ignore-gpu-blocklist',
     '--allow-file-access-from-files',
     '--autoplay-policy=no-user-gesture-required',
-    '--use-angle=swiftshader',
-    '--enable-unsafe-swiftshader',
+    ...(process.env.ILMEK_GPU
+      ? ['--enable-gpu', '--use-angle=d3d11', '--enable-unsafe-webgpu']
+      : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']),
   ],
 });
 const page = await browser.newPage();

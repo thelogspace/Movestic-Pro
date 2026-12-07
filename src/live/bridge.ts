@@ -55,7 +55,10 @@ const st = {
   ws: null as WebSocket | null,
   ok: false,
   next: 0,
-  listens: new Set<number>(),
+  /** dinlenen kapılar: "kapı" ya da "kapı|grup" (sACN çoklu yayın) */
+  listens: new Set<string>(),
+  /** köprü sürümü (selamdan; 3: çoklu yayın) */
+  ver: 0,
   subs: new Set<Listener>(),
   sent: 0,
   fails: 0,
@@ -138,7 +141,7 @@ export function bridgeEnsure(): void {
   ws.onopen = () => {
     st.ok = true;
     st.fails = 0;
-    for (const p of st.listens) ws.send(JSON.stringify({ listen: p }));
+    for (const p of st.listens) ws.send(listenMsg(p));
     ui.toast(t('toast.bridge_on'), null, null, 2500);
     ui.renderPanel();
   };
@@ -162,6 +165,7 @@ export function bridgeEnsure(): void {
     try {
       const m = JSON.parse(e.data) as { from?: string; port?: number; b?: string; hello?: string; lan?: unknown };
       if (m.hello === 'ilmek-kopru') {
+        st.ver = Number((m as { v?: unknown }).v) || 1;
         st.lan = Array.isArray(m.lan)
           ? m.lan.filter((u): u is string => typeof u === 'string' && /^https:\/\//.test(u))
           : [];
@@ -184,13 +188,22 @@ export function bridgeSend(host: string, port: number, data: Uint8Array): void {
   st.sent++;
 }
 
-/** Köprüden bu UDP kapısını dinlemesini ister; gelen paketler aboneye gider. */
-export function bridgeListen(port: number): void {
+const listenMsg = (key: string): string => {
+  const [port, group] = key.split('|');
+  return JSON.stringify(group ? { listen: Number(port), group } : { listen: Number(port) });
+};
+
+/** Köprüden bu UDP kapısını (ve verilirse çoklu yayın grubunu) dinlemesini ister; gelen paketler aboneye gider. */
+export function bridgeListen(port: number, group?: string): void {
   bridgeEnsure();
-  if (st.listens.has(port)) return;
-  st.listens.add(port);
-  if (st.ok && st.ws) st.ws.send(JSON.stringify({ listen: port }));
+  const key = group ? `${port}|${group}` : String(port);
+  if (st.listens.has(key)) return;
+  st.listens.add(key);
+  if (st.ok && st.ws) st.ws.send(listenMsg(key));
 }
+
+/** Bağlı köprünün sürümü (bağlı değilse 0). */
+export const bridgeVersion = (): number => (st.ok ? st.ver : 0);
 
 export function bridgeSubscribe(f: Listener): () => void {
   st.subs.add(f);

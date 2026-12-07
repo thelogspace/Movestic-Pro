@@ -20,6 +20,7 @@ import { spectrum } from '../nodes/source/spectrum';
 import { reaction } from '../nodes/source/reaction';
 import { textNode } from '../nodes/text/text-node';
 import { particles } from '../nodes/particles/particles-node';
+import { gpuParticles } from '../nodes/particles/gpu-particles';
 import { pointCloud } from '../nodes/point-cloud/cloud-node';
 import { colorAdjust } from '../nodes/effects/color-adjust';
 import { colorMap } from '../nodes/effects/color-map';
@@ -55,6 +56,7 @@ import { midiIn } from '../nodes/numbers/midi-in';
 import { midiOut } from '../nodes/numbers/midi-out';
 import { serialNode } from '../nodes/numbers/serial-node';
 import { oscNode } from '../nodes/numbers/osc-node';
+import { dmxInNode } from '../nodes/numbers/dmx-in';
 import { keyboard } from '../nodes/numbers/keyboard';
 import { gamepad } from '../nodes/numbers/gamepad';
 import { random } from '../nodes/numbers/random';
@@ -108,6 +110,7 @@ const ALL: NodeDef[] = [
   reaction,
   textNode,
   particles,
+  gpuParticles,
   pointCloud,
   colorAdjust,
   colorMap,
@@ -176,6 +179,7 @@ const ALL: NodeDef[] = [
   midiOut,
   serialNode,
   oscNode,
+  dmxInNode,
   keyboard,
   gamepad,
   random,

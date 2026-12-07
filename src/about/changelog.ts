@@ -2,7 +2,7 @@
 // package.json'daki sürüm aynı olmalıdır (testle denetlenir). Bütün geçmiş uygulamada gösterilir:
 // Menü › Hakkında › Sürüm notları.
 
-export const APP_VERSION = '2.25.0';
+export const APP_VERSION = '2.26.0';
 
 export interface ChangelogEntry {
   version: string;
@@ -13,6 +13,22 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '2.26.0',
+    date: '2026-12-08',
+    tr: [
+      'DMX Al (yeni modül): ışık masasından (grandMA, ETC, Chamsys, QLC+, Avolites…) Art-Net ya da sACN (E1.31) ile gelen bir DMX kanalını 0–1 sayıya çevirir; çıkışı herhangi bir ayara bağlanır. Evren ve kanal seçilir, 16 bit (ince) kanallar ve yumuşatma var; sACN’de aynı evreni iki masa yollarsa yüksek öncelikli kazanır. Paket çözücüler belirtimlerden yazılmış kendi kodumuz.',
+      'Köprü sACN çoklu yayın gruplarına kendisi katılır (köprüyü yeniden indirmek gerekir; eski köprüde ilmek uyarır). Köprü düğmesi masadan veri gelince “Veri geliyor ✓” olur.',
+      'Yeni örnek sahne “Işık Masasıyla Sahne” ve yeni eğitim “Işık masasından kontrol (sACN / Art-Net)” (35. eğitim). Eğitimler 2.26 için gözden geçirildi.',
+      'Milyon Parçacık (yeni modül, WebGPU): ekran kartında 256 bin – 4 milyon parçacık; akan girdap, galaksi, nabız atan küre ya da gezen çekim noktaları, ışık izi ve hıza göre renk. Çıkışı her efekte bağlanır. WebGPU olmayan tarayıcıda ne yapılacağını söyler. Yeni örnek: “Milyon Parçacık Galaksi”.',
+    ],
+    en: [
+      'DMX In (new module): turns one DMX channel from a lighting desk (grandMA, ETC, Chamsys, QLC+, Avolites…) sent over Art-Net or sACN (E1.31) into a 0–1 number; wire its output to any setting. Pick universe and channel; 16-bit (fine) channels and smoothing included; with sACN the higher priority wins when two desks send the same universe. The packet decoders are our own code written from the specifications.',
+      'The bridge joins sACN multicast groups by itself (download the bridge again; ilmek warns with an old one). The Bridge button turns into “Data coming in ✓” once the desk sends data.',
+      'New example “Lighting Desk Scene” and new tutorial “Control from a lighting desk (sACN / Art-Net)” (35th tutorial). Tutorials were reviewed for 2.26.',
+      'Million Particles (new module, WebGPU): 256 thousand to 4 million particles on the graphics card; flowing curl, galaxy, pulsing sphere or roaming attractors, light trails and speed colour. Wire its output into any effect. In a browser without WebGPU it says what to do. New example: “Million Particle Galaxy”.',
+    ],
+  },
   {
     version: '2.25.0',
     date: '2026-12-08',

@@ -268,6 +268,31 @@ export const TEMPLATES: Template[] = [
       ),
   },
   {
+    key: 'milyon',
+    cat: 'parcacik',
+    tags: ['webgpu'],
+    g: () =>
+      build(
+        [
+          [
+            'gp',
+            'gpuparca',
+            230,
+            40,
+            { sayi: 2, bicim: 1, hiz: 0.8, parlak: 0.22, renk1: '#ff9a5c', renk2: '#5fb8ff', iz: 0.55, uzak: 4 },
+          ],
+          ['lf', 'lfo', 0, 40, { dalga: 0, hiz: 0.12 }],
+          ['pr', 'parlama', 450, 40, { esik: 0.35, guc: 1.1, rad: 16 }],
+          ['o', 'cikis', 670, 40, { bg: '#020208' }],
+        ],
+        [
+          ['lf', 'gp', 'turb', 0.3, 1.4],
+          ['gp', 'pr', 0],
+          ['pr', 'o', 0],
+        ],
+      ),
+  },
+  {
     key: 'cloud_wave',
     cat: 'bulut',
     g: () =>
