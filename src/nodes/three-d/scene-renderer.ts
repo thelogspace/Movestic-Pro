@@ -94,7 +94,7 @@ export function renderScene(tg: Target, geos: Geo[], cam: Cam, st: Look): void {
     for (const it of g.inst) {
       um4(pg, 'uM', it.m);
       u3v(pg, 'uCol', it.c);
-      gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_SHORT, 0);
+      gl.drawElements(gl.TRIANGLES, m.n, m.type, 0);
     }
   }
   gl.disable(gl.DEPTH_TEST);

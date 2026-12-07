@@ -296,6 +296,34 @@
     "band_react": {
       "name": "Frequency Reactive",
       "desc": "Bass hits grow the shape, highs rotate it; the spectrum ring listens to the same audio"
+    },
+    "glsl_rings": {
+      "name": "Shader Rings",
+      "desc": "Rippling colored rings from custom GLSL code; edit the code to write your own pattern"
+    },
+    "projection_wall": {
+      "name": "Wall Projection",
+      "desc": "Cell pattern and a custom shader fitted to a slanted surface with Corner Pin"
+    },
+    "flock_glow": {
+      "name": "Glowing Flock",
+      "desc": "Particles that steer together like a flock of birds"
+    },
+    "ink_torus": {
+      "name": "Ink Torus",
+      "desc": "Shaded particles born on a spinning torus, flowing away in fluid ribbons"
+    },
+    "shadow_smoke": {
+      "name": "Shadowed Smoke",
+      "desc": "Dense rising smoke that casts shadows into itself"
+    },
+    "motion_smoke": {
+      "name": "Motion Smoke",
+      "desc": "Move in front of the camera and colored smoke trails flow behind you (optical flow)"
+    },
+    "flow_liquid": {
+      "name": "Liquid Motion",
+      "desc": "The camera image flows and warps in the direction of its own motion (optical flow)"
     }
   },
   "viewer": {
@@ -1037,7 +1065,7 @@
     },
     "geometri": {
       "name": "Geometry",
-      "desc": "Cube, sphere, torus… Optionally copy into a grid, circle or spiral. Connect to a Render module.",
+      "desc": "Cube, sphere, torus or your own .obj model. Optionally copy into a grid, circle or spiral. Connect to a Render module.",
       "p": {
         "sek": "Shape",
         "rx": "Angle X",
@@ -1048,12 +1076,19 @@
         "kopya": "Copies",
         "diz": "Layout",
         "yay": "Spread",
-        "dalga": "Wave"
+        "dalga": "Wave",
+        "model": "Model file"
       },
       "o": {
-        "sek": ["Cube", "Sphere", "Torus", "Cylinder", "Cone", "Plane"],
+        "sek": ["Cube", "Sphere", "Torus", "Cylinder", "Cone", "Plane", "Model (OBJ)"],
         "diz": ["Grid", "Circle", "Spiral", "Random"]
-      }
+      },
+      "h": {
+        "model": "Choose a Wavefront .obj file (exported by Blender, Maya, 3ds Max and most 3D apps). The model is centered and resized; materials are ignored, color comes from the module. The file is not saved with the project: pick the model again after reopening."
+      },
+      "too_big": "Model file is too large (80 MB max).",
+      "bad_obj": "Could not read this file: not a valid .obj model.",
+      "tris": "{n} triangles"
     },
     "render": {
       "name": "Render",
@@ -1970,6 +2005,27 @@
           "Start"
         ],
         "mod": ["While held", "Toggle", "Hit"]
+      }
+    },
+    "optik": {
+      "name": "Optical Flow",
+      "desc": "Measures the direction and speed of motion (camera, video). Show the flow as color, feed it to Displace as a vector map, or leave smoky trails that follow the motion.",
+      "in": ["Image"],
+      "p": {
+        "gor": "View",
+        "hass": "Sensitivity",
+        "esik": "Threshold",
+        "yum": "Smoothing",
+        "son": "Trail persistence",
+        "iz": "Flow strength"
+      },
+      "o": {
+        "gor": ["Flow color", "Vector map", "Motion mask", "Motion trails", "Warp by flow"]
+      },
+      "h": {
+        "gor": "Flow color: hue shows direction, brightness shows speed. Vector map: red/green = moving right/up; connect it to Displace's map input. Motion mask: only moving areas are white.",
+        "esik": "Small jitter below this speed (camera noise) is ignored.",
+        "yum": "Smooths the flow between frames: higher is fluid but reacts later."
       }
     }
   },

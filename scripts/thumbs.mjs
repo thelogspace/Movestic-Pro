@@ -3,10 +3,11 @@
  * Uygulamanın kendi çıktısıdır (her örnek birkaç saniye çalıştırılıp önizlemesi küçültülür).
  *
  * Kullanım (yalnızca geliştirme): npm run build:e2e && node scripts/thumbs.mjs
+ * Yalnız bazıları: ILMEK_ONLY=anahtar1,anahtar2 node scripts/thumbs.mjs (diğer görseller korunur)
  * Gerekenler: Chrome ve puppeteer-core (projenin bağımlılığı değildir; ILMEK_PUPPETEER ile yolu verilebilir).
  */
 import { createRequire } from 'node:module';
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -103,8 +104,13 @@ await sleep(800);
 const list = await page.evaluate(() =>
   window.__ilmek.TEMPLATES.map((t) => ({ key: t.key, tags: t.tags ?? [] })).filter((t) => t.key !== 'empty'),
 );
+const ONLY = process.env.ILMEK_ONLY ? new Set(process.env.ILMEK_ONLY.split(',')) : null;
 const out = {};
+if (ONLY)
+  for (const m of readFileSync(OUT, 'utf8').matchAll(/^\s+(\w+):\s*'(data:[^']+)'/gm))
+    if (m[1] && m[2]) out[m[1]] = m[2];
 for (const { key, tags } of list) {
+  if (ONLY && !ONLY.has(key)) continue;
   if (tags.includes('kamera')) continue; // kamera yok: galeride kategori simgesi
   const types = await page.evaluate((k) => {
     const A = window.__ilmek;

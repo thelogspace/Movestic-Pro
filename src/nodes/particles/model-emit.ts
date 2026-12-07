@@ -2,7 +2,7 @@ import type { Geo } from '../../core/types';
 import { gl } from '../../core/gl/context';
 import { setSampling } from '../../core/gl/target';
 import { seeded } from '../../core/math';
-import { meshData, type MeshData } from '../three-d/meshes';
+import { isCustom, meshData, type MeshData } from '../three-d/meshes';
 
 /**
  * 3B modelden yayma: bağlı Geometri'nin yüzeyinden alana göre ağırlıklı örnek noktalar.
@@ -61,12 +61,24 @@ export function surfaceSamples(md: MeshData, count: number, rnd: () => number): 
 }
 
 const LOCAL = new Map<number, Float32Array>();
+/** İçe aktarılan modellerin örnekleri ağ nesnesine bağlı tutulur: model değişince eskisi kendiliğinden bırakılır. */
+const LOCAL_CUSTOM = new WeakMap<MeshData, Float32Array>();
+function samplesOf(shape: number): Float32Array {
+  if (isCustom(shape)) {
+    const md = meshData(shape);
+    let s = LOCAL_CUSTOM.get(md);
+    if (!s) LOCAL_CUSTOM.set(md, (s = surfaceSamples(md, MODEL_N, seeded(777))));
+    return s;
+  }
+  let s = LOCAL.get(shape);
+  if (!s) LOCAL.set(shape, (s = surfaceSamples(meshData(shape), MODEL_N, seeded(777 + shape))));
+  return s;
+}
 const DATA = new Float32Array(MODEL_W * MODEL_ROWS * 3 * 4);
 
 /** Örnekleri her kopyanın dönüşümüyle dünya uzayına taşır (kopyalar örnekleri sırayla paylaşır). Saf (DATA'ya yazar). */
 export function fillModel(geo: Geo, out: Float32Array = DATA): Float32Array {
-  let loc = LOCAL.get(geo.shape);
-  if (!loc) LOCAL.set(geo.shape, (loc = surfaceSamples(meshData(geo.shape), MODEL_N, seeded(777 + geo.shape))));
+  const loc = samplesOf(geo.shape);
   const inst = geo.inst;
   const block = MODEL_N * 4;
   for (let i = 0; i < MODEL_N; i++) {

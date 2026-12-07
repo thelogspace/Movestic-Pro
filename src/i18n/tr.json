@@ -296,6 +296,34 @@
     "band_react": {
       "name": "Frekansa Tepki",
       "desc": "Bas vuruşları şekli büyütür, tizler döndürür; spektrum halkası aynı sesi dinler"
+    },
+    "glsl_rings": {
+      "name": "Shader Halkaları",
+      "desc": "Özel GLSL koduyla dalgalanan renkli halkalar; kodu düzenleyip kendi deseni yaz"
+    },
+    "projection_wall": {
+      "name": "Duvara Projeksiyon",
+      "desc": "Hücre deseni ve özel shader, Köşe Sabitle ile eğik bir yüzeye oturtulmuş"
+    },
+    "flock_glow": {
+      "name": "Işıyan Sürü",
+      "desc": "Birbirine uyarak dönen kuş sürüsü gibi parçacıklar"
+    },
+    "ink_torus": {
+      "name": "Mürekkep Simidi",
+      "desc": "Dönen simidin yüzeyinden doğup akışkan şeritlerle akan gölgeli parçacıklar"
+    },
+    "shadow_smoke": {
+      "name": "Gölgeli Duman",
+      "desc": "Kendi içine gölge düşüren, yükselen yoğun duman"
+    },
+    "motion_smoke": {
+      "name": "Hareket Dumanı",
+      "desc": "Kamerada hareket ettikçe arkanda renkli duman gibi akan iz kalır (optik akış)"
+    },
+    "flow_liquid": {
+      "name": "Sıvı Hareket",
+      "desc": "Kamera görüntüsü kendi hareketinin yönünde akıp bükülür (optik akış)"
     }
   },
   "viewer": {
@@ -1037,7 +1065,7 @@
     },
     "geometri": {
       "name": "Geometri",
-      "desc": "Küp, küre, simit… İstersen kopyalayıp ızgara, çember ya da spiral diz. Render modülüne bağla.",
+      "desc": "Küp, küre, simit ya da kendi .obj modelin. İstersen kopyalayıp ızgara, çember ya da spiral diz. Render modülüne bağla.",
       "p": {
         "sek": "Şekil",
         "rx": "Açı X",
@@ -1048,12 +1076,19 @@
         "kopya": "Kopya",
         "diz": "Diziliş",
         "yay": "Yayılma",
-        "dalga": "Dalga"
+        "dalga": "Dalga",
+        "model": "Model dosyası"
       },
       "o": {
-        "sek": ["Küp", "Küre", "Simit", "Silindir", "Koni", "Düzlem"],
+        "sek": ["Küp", "Küre", "Simit", "Silindir", "Koni", "Düzlem", "Model (OBJ)"],
         "diz": ["Izgara", "Çember", "Spiral", "Rastgele"]
-      }
+      },
+      "h": {
+        "model": "Wavefront .obj dosyası seç (Blender, Maya, 3ds Max ve çoğu 3B programdan dışa aktarılır). Model ortalanıp boyutlandırılır; malzemeler yok sayılır, renk modülden gelir. Dosya projeyle kaydedilmez: projeyi yeniden açınca modeli tekrar seç."
+      },
+      "too_big": "Model dosyası çok büyük (en fazla 80 MB).",
+      "bad_obj": "Bu dosya okunamadı: geçerli bir .obj model değil.",
+      "tris": "{n} üçgen"
     },
     "render": {
       "name": "Render",
@@ -1970,6 +2005,27 @@
           "Başlat / Start"
         ],
         "mod": ["Basılıyken", "Aç-kapa", "Vuruş"]
+      }
+    },
+    "optik": {
+      "name": "Optik Akış",
+      "desc": "Hareketin yönünü ve hızını ölçer (kamera, video). Akışı renkle göster, Yer Değiştir'e vektör haritası olarak bağla ya da hareketle duman gibi akan iz bırak.",
+      "in": ["Görüntü"],
+      "p": {
+        "gor": "Görünüm",
+        "hass": "Hassasiyet",
+        "esik": "Eşik",
+        "yum": "Yumuşatma",
+        "son": "İz kalıcılığı",
+        "iz": "Akış gücü"
+      },
+      "o": {
+        "gor": ["Akış rengi", "Vektör haritası", "Hareket maskesi", "Hareketle iz", "Akışla bük"]
+      },
+      "h": {
+        "gor": "Akış rengi: renk yönü, parlaklık hızı gösterir. Vektör haritası: kırmızı/yeşil = sağa/yukarı hareket; Yer Değiştir'in harita girişine bağla. Hareket maskesi: yalnız hareket eden yerler beyaz.",
+        "esik": "Bu hızın altındaki küçük titreşimler (kamera gürültüsü) yok sayılır.",
+        "yum": "Akışı kareler arasında yumuşatır: yüksek değer daha akıcı ama daha geç tepki verir."
       }
     }
   },

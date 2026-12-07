@@ -10,6 +10,8 @@ export interface MeshData {
 
 /** Şekil indeksine göre üçgen ağı: 0 küp, 1 küre, 2 simit, 3 silindir, 4 koni, 5 düzlem. Saf fonksiyon. */
 export function meshData(kind: number): MeshData {
+  const custom = CUSTOM.get(kind);
+  if (custom) return custom;
   const P: number[] = [];
   const N: number[] = [];
   const U: number[] = [];
@@ -149,28 +151,61 @@ export function meshData(kind: number): MeshData {
   return { P, N, U, I };
 }
 
-const CACHE = new Map<number, { vao: WebGLVertexArrayObject; n: number }>();
+/** İçe aktarılan modeller (OBJ): 100'den başlayan şekil kimlikleriyle. */
+export const CUSTOM_BASE = 100;
+const CUSTOM = new Map<number, MeshData>();
+let nextId = CUSTOM_BASE;
+export const isCustom = (kind: number): boolean => kind >= CUSTOM_BASE;
 
-/** GPU'ya yüklenmiş ağ (şekil başına bir kez). */
-export function mesh(kind: number): { vao: WebGLVertexArrayObject; n: number } {
+/** Yeni bir modeli kaydeder, şekil kimliğini döndürür. */
+export function registerMesh(md: MeshData): number {
+  const id = nextId++;
+  CUSTOM.set(id, md);
+  return id;
+}
+
+interface GpuMesh {
+  vao: WebGLVertexArrayObject;
+  n: number;
+  type: number;
+  bufs: WebGLBuffer[];
+}
+const CACHE = new Map<number, GpuMesh>();
+
+/** Kaydı ve GPU belleğini bırakır (model değişince / modül silinince). */
+export function freeMesh(kind: number): void {
+  CUSTOM.delete(kind);
+  const c = CACHE.get(kind);
+  if (!c) return;
+  c.bufs.forEach((b) => gl.deleteBuffer(b));
+  gl.deleteVertexArray(c.vao);
+  CACHE.delete(kind);
+}
+
+/** GPU'ya yüklenmiş ağ (şekil başına bir kez). 65 bin köşeyi aşan modeller 32 bit indis kullanır. */
+export function mesh(kind: number): GpuMesh {
   const c = CACHE.get(kind);
   if (c) return c;
   const m = meshData(kind);
   const vao = gl.createVertexArray();
   if (!vao) throw new Error('GPU memory');
   gl.bindVertexArray(vao);
+  const bufs: WebGLBuffer[] = [];
   [m.P, m.N, m.U].forEach((arr, i) => {
     const b = gl.createBuffer();
+    bufs.push(b);
     gl.bindBuffer(gl.ARRAY_BUFFER, b);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW);
     gl.enableVertexAttribArray(i);
     gl.vertexAttribPointer(i, i === 2 ? 2 : 3, gl.FLOAT, false, 0, 0);
   });
   const ib = gl.createBuffer();
+  bufs.push(ib);
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
-  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(m.I), gl.STATIC_DRAW);
+  const big = m.P.length / 3 > 65535;
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, big ? new Uint32Array(m.I) : new Uint16Array(m.I), gl.STATIC_DRAW);
   gl.bindVertexArray(null);
-  const out = { vao, n: m.I.length };
+  const out = { vao, n: m.I.length, type: big ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, bufs };
   CACHE.set(kind, out);
   return out;
 }

@@ -75,6 +75,7 @@ import { glass } from '../nodes/material/glass';
 import { switchNode } from '../nodes/effects/switch';
 import { customGlsl } from '../nodes/effects/custom-glsl';
 import { cornerPin } from '../nodes/effects/corner-pin';
+import { opticalFlow } from '../nodes/effects/optical-flow';
 import { chromaKey } from '../nodes/effects/chroma-key';
 import { accumulate } from '../nodes/numbers/accumulate';
 import { output } from '../nodes/output/output';
@@ -137,6 +138,7 @@ const ALL: NodeDef[] = [
   switchNode,
   customGlsl,
   cornerPin,
+  opticalFlow,
   geometry,
   render,
   lfo,

@@ -20,10 +20,12 @@ Tarayıcıda çalışan, TouchDesigner tarzı düğüm tabanlı görsel üretim 
 - **Köşe Sabitle (projeksiyon eşleme):** görüntünün dört köşesini önizlemede parmakla ya da fareyle sürükle; arası perspektif doğru (homografi) gerilir. Hizalama ızgarası ve kenar yumuşaklığı.
 - **Sahne hafızası:** Menü → Sahne hafızası: 8 yuva; boş yuvaya dokun kaydet, dolu yuvaya dokun sahne seçilen sürede (anında … 4 sn) yumuşakça gelsin. Klavyede 1–8 çağır, Shift + 1–8 kaydet. Sahneler projeyle saklanır.
 - **Bağlantıyla paylaş:** Menü → Bağlantıyla paylaş: proje tarayıcının kendi sıkıştırmasıyla adresin içine yazılır; sunucu yok, bağlantıyı açan projeyi doğrudan görür (önceki proje geri al ile döner).
+- **3B model içe aktarma:** Geometri → Şekil: Model (OBJ). Wavefront .obj okuyucu kendi kodumuz (çokgen yüzler, negatif indisler, eksik normaller hesaplanır; 1,5 milyon üçgene kadar). Model Render'da çizilir, Parçacık'ın 3B model yayıcısında da kullanılır.
+- **Optik Akış:** kameradaki / videodaki hareketin yönünü ve hızını ölçer (1/4 çözünürlükte Lucas–Kanade, zamanla yumuşatma). Akış rengi, Yer Değiştir'e bağlanan vektör haritası, hareket maskesi, hareketle duman gibi akan iz ya da girişi akışla bükme.
 - **Oyun Kumandası** (Gamepad API: çubuklar, tetikler, düğmeler → 0–1 sayı) ve **ekran yakalama** (Kamera → Kaynak: ekran / pencere / sekme).
 - **Çevrimdışı ve uygulama olarak kurulum:** ilk açılıştan sonra internet olmadan çalışır (kendi service worker'ımız); telefonda "Ana ekrana ekle" ile uygulama gibi açılır.
 - **Bağlantı türleri şekille de ayrılır:** ● görüntü (krem), ■ 3B / nokta (turkuaz), ▶ sayı (pembe; akış yönünü gösterir), ▲ bağlı ayar. Kablo sürüklerken yalnızca uyumlu noktalar büyür; seçili modülün kabloları akış yönünde hareket eder.
-- **Hazır sahne galerisi:** 59 örnek, 8 kategori (Yazı, Parçacık, Nokta bulutu, Generatif, Efekt, Ses ve müzik, Canlı / VJ, 3D), arama, küçük görseller ve gereksinim etiketleri (ses dosyası, kamera, MIDI, klavye…).
+- **Hazır sahne galerisi:** 66 örnek, 8 kategori (Yazı, Parçacık, Nokta bulutu, Generatif, Efekt, Ses ve müzik, Canlı / VJ, 3D), arama, küçük görseller ve gereksinim etiketleri (ses dosyası, kamera, MIDI, klavye…).
 
 ## Ekrana gönder (canlı çıkış)
 

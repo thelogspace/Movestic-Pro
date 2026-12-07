@@ -2,9 +2,21 @@ import type { GraphNode, Geo, NodeDef, Runtime } from '../../core/types';
 import { DEG, TAU, hueRotate, rgb, seeded } from '../../core/math';
 import { trs, type V3 } from '../../core/gl/mat4';
 import { S as STATE, VISIBLE } from '../../core/state';
-import { C, N, S } from '../../graph/params';
+import { C, F, N, S } from '../../graph/params';
 import { P, sel, tgt } from '../../graph/evaluate';
+import { invalidate } from '../../core/state';
+import { ui } from '../../core/bus';
+import { t } from '../../core/i18n';
+import { toast } from '../../editor/toast';
 import { renderScene } from './scene-renderer';
+import { freeMesh, registerMesh } from './meshes';
+import { parseObj } from './obj';
+
+/** Şekil seçeneği "Model (OBJ)". */
+export const SHAPE_MODEL = 6;
+const OBJ_MAX_BYTES = 80 * 1024 * 1024;
+/** Modül başına yüklenen modelin şekil kimliği. */
+const MODEL = new WeakMap<Runtime, number>();
 
 /** Kopyaları dizer; örnek dizisi modül başına yeniden kullanılır (karede bellek ayırmaz). */
 export function buildGeo(n: GraphNode, rt: Runtime): Geo {
@@ -53,7 +65,9 @@ export function buildGeo(n: GraphNode, rt: Runtime): Geo {
     trs(it.m, p, rot, sz);
     it.c = ces ? hueRotate(base, ces * 360 * (count > 1 ? i / count : 0)) : base;
   }
-  geo.shape = sel(n, 'sek');
+  const sek = sel(n, 'sek');
+  // Model seçili ama dosya yoksa küp çizilir (panelde "Dosya seç" görünür)
+  geo.shape = sek === SHAPE_MODEL ? (MODEL.get(rt) ?? 0) : sek;
   geo.R = sz * 0.6 + (count > 1 ? sp * (lay === 3 ? 0.7 : 0.55) : 0);
   return geo;
 }
@@ -65,7 +79,8 @@ export const geometry: NodeDef = {
   ins: [],
   out: 'geo',
   ps: [
-    S('sek', 6),
+    S('sek', 7),
+    F('model', '.obj,model/obj,text/plain', (p) => Number(p.sek) === SHAPE_MODEL),
     N('boy', 0.1, 3, 1),
     N('rx', -180, 180, 0, 1),
     N('ry', -180, 180, 0, 1),
@@ -90,5 +105,31 @@ export const geometry: NodeDef = {
       );
       rt.out = tg.tex;
     }
+  },
+  onFile(n, rt, f) {
+    if (f.size > OBJ_MAX_BYTES) {
+      toast(t('nodes.geometri.too_big'), null, null, 5000);
+      return;
+    }
+    void f.text().then((txt) => {
+      try {
+        const { mesh, tris } = parseObj(txt);
+        const old = MODEL.get(rt);
+        if (old !== undefined) freeMesh(old);
+        MODEL.set(rt, registerMesh(mesh));
+        rt.fname = `${f.name} · ${t('nodes.geometri.tris', { n: tris.toLocaleString() })}`;
+        rt.err = null;
+        n.p.sek = SHAPE_MODEL;
+      } catch {
+        toast(t('nodes.geometri.bad_obj'), null, null, 5000);
+      }
+      invalidate();
+      ui.renderPanel();
+    });
+  },
+  dispose(rt) {
+    const id = MODEL.get(rt);
+    if (id !== undefined) freeMesh(id);
+    MODEL.delete(rt);
   },
 };
