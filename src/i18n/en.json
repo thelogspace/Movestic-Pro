@@ -480,7 +480,8 @@
     "iz": "Trails",
     "alt": "Sub-emitter",
     "gorunurluk": "Visibility and light",
-    "suru": "Flocking"
+    "suru": "Flocking",
+    "mapping": "3D mapping effect"
   },
   "shared": {
     "p": {
@@ -1097,7 +1098,7 @@
     },
     "render": {
       "name": "Render",
-      "desc": "Draws connected geometry into a lit 3D scene. An image can be connected as a texture.",
+      "desc": "Draws connected geometry as a lit 3D scene. 3D mapping: set the camera to 'Projector (calibrated)', drag the model's points onto the real object, then run mapping effects as light lines across the object. An image can be connected to the texture input.",
       "in": ["Geo 1", "Geo 2", "Geo 3", "Texture"],
       "p": {
         "gol": "Shading",
@@ -1116,11 +1117,73 @@
         "kenar": "Rim light",
         "sis": "Fog",
         "arka": "Background",
-        "seffaf": "Transparent background"
+        "seffaf": "Transparent background",
+        "kam": "Camera",
+        "kalibre": "Calibrate",
+        "cx": "Camera X",
+        "cy": "Camera Y",
+        "cz": "Camera Z",
+        "cyaw": "Yaw",
+        "cpit": "Pitch",
+        "crol": "Roll",
+        "cfov": "Field of view",
+        "csx": "Lens shift X",
+        "csy": "Lens shift Y",
+        "pins": "Pinned points",
+        "mfx": "Effect",
+        "mrenk": "Effect color",
+        "mhiz": "Speed",
+        "mkal": "Thickness",
+        "meksen": "Direction",
+        "mdol": "Fill level",
+        "mbol": "Scale",
+        "mkar": "Darken shading",
+        "kap": "Texture mapping"
       },
       "o": {
-        "gol": ["Lit", "Toon", "Normal", "Chrome", "Flat", "Physical (PBR)", "Material"],
-        "mal": ["Chrome", "Gold", "Copper", "Ceramic", "Plastic", "Jade", "Iridescent", "Toon", "Velvet", "Clay"]
+        "gol": [
+          "Lit",
+          "Toon",
+          "Normal",
+          "Chrome",
+          "Flat",
+          "Physical (PBR)",
+          "Material",
+          "Depth map",
+          "Position map",
+          "UV map"
+        ],
+        "mal": ["Chrome", "Gold", "Copper", "Ceramic", "Plastic", "Jade", "Iridescent", "Toon", "Velvet", "Clay"],
+        "kam": ["Orbit", "Projector (calibrated)"],
+        "mfx": [
+          "None",
+          "Scan line",
+          "Fill",
+          "World grid",
+          "Face flash",
+          "Rings",
+          "Flowing noise",
+          "Edge lines",
+          "Rotating light"
+        ],
+        "meksen": ["Bottom to top", "Left to right", "Front to back", "Center outward"],
+        "kap": ["UV (model's own)", "Triplanar", "From screen (projector)"]
+      },
+      "act": {
+        "kalibre": "Calibrate",
+        "kalibre_bitir": "Finish calibration",
+        "kalsifirla": "Reset calibration"
+      },
+      "calib_hint": "Drag the model's points to where they appear on the real object (at least 4–6 points). Double-tap releases a point.",
+      "calib_start": "Drag a point",
+      "calib_err": "{n} points · mean error {px} px",
+      "calib_done": "Done",
+      "h": {
+        "kam": "Projector (calibrated): the virtual camera takes the real projector's place so the image lands exactly on the real object. Set the rotation speed to 0 in Geometry.",
+        "mfx": "Scan, fill, grid and rings travel by the model's real size. Edge lines light the edges of angular objects like a cube. Face flash lights each face on its own.",
+        "mkar": "1: the object itself stays dark and only the effect light is projected (cleanest look on a white object).",
+        "gol": "Depth / position / UV map: outputs the model's data as an image; connect it to other effects as a mask or warp map.",
+        "kap": "From screen: the texture is projected straight from the projector, visible only on the model. Triplanar: wraps the texture seamlessly on models without UVs."
       }
     },
     "lfo": {
@@ -2098,6 +2161,24 @@
       "h": {
         "veri": "In person tracking, the top / leftmost / rightmost points give the head and hand tips.",
         "nesne": "Order number when several objects are tracked (1 = largest)."
+      }
+    },
+    "testdesen": {
+      "name": "Test Pattern",
+      "desc": "Grid, checkerboard, numbered cells, color bars and gray steps for aligning a projector to a surface. Lines are pixel-thin and cells stay square.",
+      "p": {
+        "tip": "Pattern",
+        "hucre": "Horizontal cells",
+        "kal": "Line width (pixels)",
+        "renk": "Line color",
+        "arka": "Background",
+        "cerceve": "Edge frame"
+      },
+      "o": {
+        "tip": ["Alignment grid", "Checkerboard", "Numbered grid", "Color bars", "Gray steps", "Solid color"]
+      },
+      "h": {
+        "tip": "Alignment grid: center cross, circles and diagonals show at once whether the image is skewed or stretched. Numbered grid: shows which cell lands where on the surface."
       }
     }
   },

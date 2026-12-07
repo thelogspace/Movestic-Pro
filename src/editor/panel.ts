@@ -22,6 +22,7 @@ import { deleteSelected, duplicate } from './actions';
 import { updViewChip } from '../viewer/viewer';
 import { syncPins } from '../viewer/corner-handles';
 import { syncTrackSelect } from '../viewer/track-select';
+import { syncCalib } from '../viewer/calib-handles';
 import { keepFile } from '../library/asset-sync';
 
 const panel = () => $('#panel');
@@ -52,6 +53,7 @@ export function select(id: string | null, quiet = false): void {
   updViewChip();
   syncPins();
   syncTrackSelect();
+  syncCalib();
   invalidate();
 }
 
@@ -188,6 +190,7 @@ function projectHTML(): string {
 }
 
 export function renderPanel(): void {
+  syncCalib(); // "Kalibre et" açılıp kapanınca tutamaçlar
   const el = panel();
   const n = S.sel ? IDX.byId.get(S.sel) : undefined;
   const keepScroll = el.dataset.for === (n?.id ?? '') ? el.scrollTop : 0;
@@ -396,6 +399,7 @@ export function initPanel(): void {
     invalidate();
     if (tg.tagName === 'SELECT' || tg.type === 'checkbox') {
       if (rt) defOf(n.type).onParam?.(n, rt, k);
+      commit();
       maybeRerender(n);
     }
   });
@@ -452,6 +456,7 @@ export function initPanel(): void {
       invalidate();
       const rt = RT.get(n.id);
       if (rt) defOf(n.type).onParam?.(n, rt, k);
+      commit();
       maybeRerender(n);
       return;
     }
@@ -499,6 +504,7 @@ export function initPanel(): void {
       if (p?.t === 'num') typeValue(b, n, p);
     } else if (act === 'act' && rt) {
       defOf(n.type).act?.(n, rt, k);
+      commit(); // ayar değiştiren eylemler (ör. sıfırla) geri alınabilsin; değişiklik yoksa kayıt eklenmez
       renderPanel();
       invalidate();
     } else if (act === 'defaults') {

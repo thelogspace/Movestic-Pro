@@ -480,7 +480,8 @@
     "iz": "İzler",
     "alt": "Alt yayıcı",
     "gorunurluk": "Görünürlük ve ışık",
-    "suru": "Sürü"
+    "suru": "Sürü",
+    "mapping": "3B mapping efekti"
   },
   "shared": {
     "p": {
@@ -1097,7 +1098,7 @@
     },
     "render": {
       "name": "Render",
-      "desc": "Bağlanan geometrileri kamera ve ışıkla 3D sahneye çizer. Doku girişine bir görüntü bağlanabilir.",
+      "desc": "Bağlanan geometrileri kamera ve ışıkla 3D sahneye çizer. 3B mapping: kamerayı 'Projektör (kalibre)' yap, modelin noktalarını gerçek nesnenin üstüne sürükle; sonra mapping efektleriyle nesnenin üstünde ışık çizgileri gezdir. Doku girişine bir görüntü bağlanabilir.",
       "in": ["Geo 1", "Geo 2", "Geo 3", "Doku"],
       "p": {
         "gol": "Gölgeleme",
@@ -1116,11 +1117,73 @@
         "kenar": "Kenar ışığı",
         "sis": "Sis",
         "arka": "Arka plan",
-        "seffaf": "Saydam arka plan"
+        "seffaf": "Saydam arka plan",
+        "kam": "Kamera",
+        "kalibre": "Kalibre et",
+        "cx": "Kamera X",
+        "cy": "Kamera Y",
+        "cz": "Kamera Z",
+        "cyaw": "Sapma",
+        "cpit": "Yunuslama",
+        "crol": "Yuvarlanma",
+        "cfov": "Görüş açısı",
+        "csx": "Mercek kaydırma X",
+        "csy": "Mercek kaydırma Y",
+        "pins": "Sabit noktalar",
+        "mfx": "Efekt",
+        "mrenk": "Efekt rengi",
+        "mhiz": "Hız",
+        "mkal": "Kalınlık",
+        "meksen": "Yön",
+        "mdol": "Doluluk",
+        "mbol": "Ölçek",
+        "mkar": "Gölgelemeyi karart",
+        "kap": "Doku kaplama"
       },
       "o": {
-        "gol": ["Işıklı", "Toon", "Normal", "Krom", "Düz", "Fiziksel (PBR)", "Materyal"],
-        "mal": ["Krom", "Altın", "Bakır", "Seramik", "Plastik", "Yeşim", "Yanardöner", "Toon", "Kadife", "Kil"]
+        "gol": [
+          "Işıklı",
+          "Toon",
+          "Normal",
+          "Krom",
+          "Düz",
+          "Fiziksel (PBR)",
+          "Materyal",
+          "Derinlik haritası",
+          "Konum haritası",
+          "UV haritası"
+        ],
+        "mal": ["Krom", "Altın", "Bakır", "Seramik", "Plastik", "Yeşim", "Yanardöner", "Toon", "Kadife", "Kil"],
+        "kam": ["Yörünge", "Projektör (kalibre)"],
+        "mfx": [
+          "Yok",
+          "Tarama çizgisi",
+          "Dolma",
+          "Dünya ızgarası",
+          "Yüz parlaması",
+          "Halkalar",
+          "Akan gürültü",
+          "Kenar çizgileri",
+          "Dönen ışık"
+        ],
+        "meksen": ["Aşağıdan yukarı", "Soldan sağa", "Önden arkaya", "Merkezden dışa"],
+        "kap": ["UV (modelin kendi)", "Üç düzlemli", "Ekrandan (projektörden)"]
+      },
+      "act": {
+        "kalibre": "Kalibre et",
+        "kalibre_bitir": "Kalibrasyonu bitir",
+        "kalsifirla": "Kalibrasyonu sıfırla"
+      },
+      "calib_hint": "Modelin noktalarını gerçek nesnede göründükleri yere sürükle (en az 4–6 nokta). Çift dokunma noktayı serbest bırakır.",
+      "calib_start": "Bir noktayı sürükle",
+      "calib_err": "{n} nokta · ortalama hata {px} px",
+      "calib_done": "Bitti",
+      "h": {
+        "kam": "Projektör (kalibre): sanal kamera gerçek projektörün yerine geçer; görüntü gerçek nesnenin üstüne tam oturur. Geometri modülünde dönüş hızını 0 yap.",
+        "mfx": "Tarama, dolma, ızgara ve halkalar modelin gerçek boyutuna göre gezer. Kenar çizgileri küp gibi köşeli nesnelerin kenarlarını yakar. Yüz parlaması her yüzü ayrı yakıp söndürür.",
+        "mkar": "1: nesnenin kendisi karanlık kalır, yalnız efekt ışığı yansır (beyaz nesneye yansıtırken en temiz görünüm).",
+        "gol": "Derinlik / konum / UV haritası: modelin verisini görüntü olarak verir; başka efektlere maske ya da bükme haritası olarak bağla.",
+        "kap": "Ekrandan: doku projektörden düz yansıtılır gibi, yalnız modelin üstünde görünür. Üç düzlemli: UV'si olmayan modellerde dokuyu dikişsiz sarar."
       }
     },
     "lfo": {
@@ -2098,6 +2161,24 @@
       "h": {
         "veri": "En üst / en sol / en sağ noktalar insan takibinde baş ve ellerin ucunu verir.",
         "nesne": "Birden çok nesne izleniyorsa sıra numarası (1 en büyük)."
+      }
+    },
+    "testdesen": {
+      "name": "Test Deseni",
+      "desc": "Projektörü yüzeye hizalamak için ızgara, dama, numaralı hücreler, renk çubukları ve gri basamaklar. Çizgiler piksel kalınlığında, hücreler kare.",
+      "p": {
+        "tip": "Desen",
+        "hucre": "Yatay hücre sayısı",
+        "kal": "Çizgi kalınlığı (piksel)",
+        "renk": "Çizgi rengi",
+        "arka": "Arka plan",
+        "cerceve": "Kenar çerçevesi"
+      },
+      "o": {
+        "tip": ["Hizalama ızgarası", "Dama", "Numaralı ızgara", "Renk çubukları", "Gri basamaklar", "Düz renk"]
+      },
+      "h": {
+        "tip": "Hizalama ızgarası: merkez haçı, daireler ve köşegenler; görüntünün eğik ya da gerilmiş olduğu hemen görülür. Numaralı ızgara: hangi hücrenin yüzeyin neresine düştüğünü gösterir."
       }
     }
   },

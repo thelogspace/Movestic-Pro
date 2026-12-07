@@ -175,6 +175,7 @@ const CACHE = new Map<number, GpuMesh>();
 /** Kaydı ve GPU belleğini bırakır (model değişince / modül silinince). */
 export function freeMesh(kind: number): void {
   CUSTOM.delete(kind);
+  freeEdge(kind);
   const c = CACHE.get(kind);
   if (!c) return;
   c.bufs.forEach((b) => gl.deleteBuffer(b));
@@ -208,4 +209,121 @@ export function mesh(kind: number): GpuMesh {
   const out = { vao, n: m.I.length, type: big ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, bufs };
   CACHE.set(kind, out);
   return out;
+}
+
+/** Kenar çizgisi efekti için en çok bu kadar üçgen (indissiz kopya bellekte 3 kat yer tutar). */
+export const EDGE_MAX_TRIS = 400000;
+
+/**
+ * İndissiz kopya: her üçgene ağırlık koordinatı (1,0,0 / 0,1,0 / 0,0,1) ve hangi kenarlarının çizileceği
+ * (keskin kenar: komşu yüzle açı > `crease` derece ya da sınır kenarı). Kürede çizgi çıkmaz, küpte 12 kenar çıkar.
+ * Saf fonksiyon.
+ */
+export function edgeData(
+  md: MeshData,
+  crease = 25,
+): { P: number[]; N: number[]; U: number[]; B: number[]; E: number[] } {
+  const { P, N, U, I } = md;
+  const tris = Math.floor(I.length / 3);
+  const key = (i: number) =>
+    `${Math.round((P[i * 3] ?? 0) * 1e4)},${Math.round((P[i * 3 + 1] ?? 0) * 1e4)},${Math.round((P[i * 3 + 2] ?? 0) * 1e4)}`;
+  const pid = new Map<string, number>();
+  const vid = new Int32Array(P.length / 3);
+  for (let i = 0; i < vid.length; i++) {
+    const k = key(i);
+    let id = pid.get(k);
+    if (id === undefined) pid.set(k, (id = pid.size));
+    vid[i] = id;
+  }
+  const fn = new Float32Array(tris * 3);
+  for (let t = 0; t < tris; t++) {
+    const [a, b, c] = [I[t * 3] ?? 0, I[t * 3 + 1] ?? 0, I[t * 3 + 2] ?? 0];
+    const e1 = [0, 1, 2].map((k) => (P[b * 3 + k] ?? 0) - (P[a * 3 + k] ?? 0));
+    const e2 = [0, 1, 2].map((k) => (P[c * 3 + k] ?? 0) - (P[a * 3 + k] ?? 0));
+    const n = [
+      (e1[1] ?? 0) * (e2[2] ?? 0) - (e1[2] ?? 0) * (e2[1] ?? 0),
+      (e1[2] ?? 0) * (e2[0] ?? 0) - (e1[0] ?? 0) * (e2[2] ?? 0),
+      (e1[0] ?? 0) * (e2[1] ?? 0) - (e1[1] ?? 0) * (e2[0] ?? 0),
+    ];
+    const l = Math.hypot(n[0] ?? 0, n[1] ?? 0, n[2] ?? 0) || 1;
+    fn.set([(n[0] ?? 0) / l, (n[1] ?? 0) / l, (n[2] ?? 0) / l], t * 3);
+  }
+  const edges = new Map<string, number[]>();
+  const ek = (a: number, b: number) => (a < b ? `${a}_${b}` : `${b}_${a}`);
+  for (let t = 0; t < tris; t++)
+    for (let k = 0; k < 3; k++) {
+      const a = vid[I[t * 3 + ((k + 1) % 3)] ?? 0] ?? 0;
+      const b = vid[I[t * 3 + ((k + 2) % 3)] ?? 0] ?? 0;
+      const s = ek(a, b);
+      const l = edges.get(s);
+      if (l) l.push(t);
+      else edges.set(s, [t]);
+    }
+  const cosC = Math.cos((crease * Math.PI) / 180);
+  const out = { P: [] as number[], N: [] as number[], U: [] as number[], B: [] as number[], E: [] as number[] };
+  for (let t = 0; t < tris; t++) {
+    // k. köşenin karşısındaki kenar görünür mü
+    const vis = [0, 1, 2].map((k) => {
+      const a = vid[I[t * 3 + ((k + 1) % 3)] ?? 0] ?? 0;
+      const b = vid[I[t * 3 + ((k + 2) % 3)] ?? 0] ?? 0;
+      const l = edges.get(ek(a, b)) ?? [];
+      if (l.length < 2) return 1;
+      return l.some(
+        (o) =>
+          o !== t &&
+          (fn[o * 3] ?? 0) * (fn[t * 3] ?? 0) +
+            (fn[o * 3 + 1] ?? 0) * (fn[t * 3 + 1] ?? 0) +
+            (fn[o * 3 + 2] ?? 0) * (fn[t * 3 + 2] ?? 0) <
+            cosC,
+      )
+        ? 1
+        : 0;
+    });
+    for (let k = 0; k < 3; k++) {
+      const v = I[t * 3 + k] ?? 0;
+      out.P.push(P[v * 3] ?? 0, P[v * 3 + 1] ?? 0, P[v * 3 + 2] ?? 0);
+      out.N.push(N[v * 3] ?? 0, N[v * 3 + 1] ?? 0, N[v * 3 + 2] ?? 0);
+      out.U.push(U[v * 2] ?? 0, U[v * 2 + 1] ?? 0);
+      out.B.push(k === 0 ? 1 : 0, k === 1 ? 1 : 0, k === 2 ? 1 : 0);
+      out.E.push(vis[0] ?? 0, vis[1] ?? 0, vis[2] ?? 0);
+    }
+  }
+  return out;
+}
+
+const EDGE_CACHE = new Map<number, { vao: WebGLVertexArrayObject; n: number; bufs: WebGLBuffer[] } | null>();
+
+/** Kenar çizgisi ağı (GPU), çok büyük modelde null. */
+export function edgeMesh(kind: number): { vao: WebGLVertexArrayObject; n: number } | null {
+  if (EDGE_CACHE.has(kind)) return EDGE_CACHE.get(kind) ?? null;
+  const md = meshData(kind);
+  if (md.I.length / 3 > EDGE_MAX_TRIS) {
+    EDGE_CACHE.set(kind, null);
+    return null;
+  }
+  const d = edgeData(md);
+  const vao = gl.createVertexArray();
+  if (!vao) return null;
+  gl.bindVertexArray(vao);
+  const bufs: WebGLBuffer[] = [];
+  [d.P, d.N, d.U, d.B, d.E].forEach((arr, i) => {
+    const b = gl.createBuffer();
+    bufs.push(b);
+    gl.bindBuffer(gl.ARRAY_BUFFER, b);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(i);
+    gl.vertexAttribPointer(i, i === 2 ? 2 : 3, gl.FLOAT, false, 0, 0);
+  });
+  gl.bindVertexArray(null);
+  const out = { vao, n: d.P.length / 3, bufs };
+  EDGE_CACHE.set(kind, out);
+  return out;
+}
+
+function freeEdge(kind: number): void {
+  const e = EDGE_CACHE.get(kind);
+  EDGE_CACHE.delete(kind);
+  if (!e) return;
+  e.bufs.forEach((b) => gl.deleteBuffer(b));
+  gl.deleteVertexArray(e.vao);
 }

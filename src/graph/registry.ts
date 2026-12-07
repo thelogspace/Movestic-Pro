@@ -6,6 +6,7 @@ import { gradient } from '../nodes/source/gradient';
 import { noise } from '../nodes/source/noise';
 import { shape } from '../nodes/source/shape';
 import { pattern } from '../nodes/source/pattern';
+import { testPattern } from '../nodes/mapping/test-pattern';
 import { mediaImage } from '../nodes/source/media-image';
 import { camera } from '../nodes/source/camera';
 import { cells } from '../nodes/source/cells';
@@ -87,6 +88,7 @@ const ALL: NodeDef[] = [
   noise,
   shape,
   pattern,
+  testPattern,
   mediaImage,
   camera,
   cells,
