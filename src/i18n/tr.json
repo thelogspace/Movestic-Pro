@@ -441,7 +441,8 @@
     "adimlar": "Adımlar",
     "iz": "İzler",
     "alt": "Alt yayıcı",
-    "gorunurluk": "Görünürlük ve ışık"
+    "gorunurluk": "Görünürlük ve ışık",
+    "suru": "Sürü"
   },
   "shared": {
     "p": {
@@ -649,7 +650,7 @@
     "parcacik": {
       "name": "Parçacık",
       "desc": "GPU parçacık sistemi: yayıcılar, türbülans, girdap, çekim, sekme, ömür eğrileri ve 3B kamera.",
-      "in": ["Yayıcı görüntü", "Doku", "Hedef şekil"],
+      "in": ["Yayıcı görüntü", "Doku", "Hedef şekil", "3B model"],
       "p": {
         "hazir": "Hazır ayar",
         "yayici": "Yayıcı",
@@ -726,21 +727,46 @@
         "sisrenk": "Sis rengi",
         "golgele": "Işıkla gölgele",
         "isikaci": "Işık açısı",
-        "isikyuk": "Işık yüksekliği"
+        "isikyuk": "Işık yüksekliği",
+        "modelboy": "Model boyutu",
+        "boyutegri": "Boyut eğrisi",
+        "opakegri": "Opaklık eğrisi",
+        "renk3": "Renk 3",
+        "renkorta": "Orta renk yeri",
+        "kaldirma": "Kaldırma",
+        "akis": "Akışkanlık",
+        "akishiz": "Akış hızı",
+        "suru": "Sürü",
+        "suruyar": "Görüş yarıçapı",
+        "surudag": "Ayrılma",
+        "pgolge": "Parçacık gölgesi",
+        "pgolgeyog": "Gölge yoğunluğu"
       },
       "o": {
-        "yayici": ["Nokta", "Küre", "Kutu", "Halka", "Çizgi", "Görüntü", "Izgara", "Küre yüzeyi", "Disk (yatay)"],
+        "yayici": [
+          "Nokta",
+          "Küre",
+          "Kutu",
+          "Halka",
+          "Çizgi",
+          "Görüntü",
+          "Izgara",
+          "Küre yüzeyi",
+          "Disk (yatay)",
+          "3B model"
+        ],
         "emit": ["Sürekli", "Patlamalar", "Tek patlama"],
         "yon": ["Her yön", "Koni", "Dışa doğru", "Disk"],
-        "boyutomur": ["Sabit", "Küçül", "Büyü", "Şişip sön", "Pırılda"],
-        "opakomur": ["Sabit", "Sön", "Belir ve sön", "Yanıp sön"],
+        "boyutomur": ["Sabit", "Küçül", "Büyü", "Şişip sön", "Pırılda", "Özel eğri"],
+        "opakomur": ["Sabit", "Sön", "Belir ve sön", "Yanıp sön", "Özel eğri"],
         "renkmod": [
           "Tek renk",
           "Ömür boyunca",
           "İki renk rastgele",
           "Palet rastgele",
           "Palet ömür boyunca",
-          "Görüntüden"
+          "Görüntüden",
+          "Ömür gradyanı (3 renk)"
         ],
         "sayi": ["4 bin", "16 bin", "65 bin", "262 bin"],
         "altmod": ["Kapalı", "Yol boyunca", "Ölünce patlar", "Doğunca saçılır"],
@@ -758,7 +784,9 @@
           "Kabarcıklar",
           "Konfeti",
           "Yıldız alanı",
-          "Kıvılcım çağlayanı"
+          "Kıvılcım çağlayanı",
+          "Sürü",
+          "Mürekkep akışı"
         ],
         "sekil": [
           "Yumuşak",
@@ -789,7 +817,14 @@
         "kure": "Yarıçap içindeki parçacıkları dışarı iter; eksi değer içeri çeker.",
         "duvar": "Parçacıklar görüntü kenarlarında ve derinlikte bir kutunun duvarlarından seker.",
         "donmerast": "Rastgele başlangıç açısı ve hız farkı; yarıdan fazlasında yarısı ters yönde döner.",
-        "golgele": "Parçacıkları küre gibi bir yönden aydınlatır."
+        "golgele": "Parçacıkları küre gibi bir yönden aydınlatır.",
+        "yayici": "3B model: 4. girişe bir Geometri bağla; parçacıklar yüzeyinden doğar (dışa doğru yön yüzey normalini izler).",
+        "boyutegri": "Soldan sağa ömür: parmağınla ya da fareyle sürükleyerek çiz. Yükseklik = boyut.",
+        "opakegri": "Soldan sağa ömür: sürükleyerek çiz. Yükseklik = opaklık.",
+        "kaldirma": "Sıcak gaz gibi: yeni doğan parçacıklar yükselir, yaşlandıkça etkisi azalır. Eksi değer çöktürür.",
+        "akis": "Parçacıklar türbülans alanının akışına uyar: duman ve su gibi kıvrımlı şeritler. Türbülans ölçeği ve hızını kullanır.",
+        "suru": "Kuş / balık sürüsü: komşulara yaklaşır, aynı yöne döner, çarpışmadan uzaklaşır. Sürü hızı = Hız ayarı.",
+        "pgolge": "Parçacıklar ışık yönünde birbirine gölge düşürür (duman ve bulutlarda derinlik). Işık yönü aşağıdaki açılardan."
       },
       "act": {
         "sifirla": "Simülasyonu sıfırla"
@@ -2266,6 +2301,22 @@
           "<b>Renk sayısı</b>'nı <b>4 renk</b> yap.",
           "Son olarak <b>LUT / Film Görünümü</b> ekle.",
           "Set hazır! Ritim'de tempoyu müziğe göre ayarla; Biriktir'in hızıyla sahnelerin ne kadar sık değiştiğini belirle."
+        ]
+      },
+      "p_akis": {
+        "title": "Akışkan 3B model",
+        "desc": "Bir 3B şeklin yüzeyinden doğup mürekkep gibi akan, gölgeli parçacıklar",
+        "steps": [
+          "Boş bir Parçacık hazır. Ayarlarının en üstündeki <b>Hazır ayar</b>'ı <b>Mürekkep akışı</b> yap: bütün ayarlar bir kerede kurulur.",
+          "Fizik grubunda <b>Akışkanlık</b>'ı artır: parçacıklar akış alanına daha sıkı uyar, kıvrımlı şeritler oluşur.",
+          "<b>+ Modül</b> ile bir <b>Geometri</b> ekle (3B kategorisi).",
+          "Geometri'nin <b>Şekil</b>'ini <b>Simit</b> yap.",
+          "Geometri'nin ■ çıkışını Parçacık'ın dördüncü girişine (<b>3B model</b>) bağla.",
+          "Parçacık'ta <b>Yayıcı</b>'yı <b>3B model</b> yap: parçacıklar simidin yüzeyinden doğar.",
+          "<b>Model boyutu</b>'nu büyüt: şekil sahneyi doldursun.",
+          "<b>Orta renk yeri</b>'ni değiştir: üç renkli ömür gradyanında ikinci rengin geldiği an kayar.",
+          "Görünürlük ve ışık grubunda <b>Parçacık gölgesi</b>'ni aç: parçacıklar ışık yönünde birbirine gölge düşürür.",
+          "Simit dönerken parçacıklar yüzeyinden akıyor! <b>Opaklık eğrisi</b>'ni parmağınla çizerek parçacıkların nasıl belirip söneceğini değiştir."
         ]
       }
     },

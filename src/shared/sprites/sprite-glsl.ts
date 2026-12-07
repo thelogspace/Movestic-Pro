@@ -3,13 +3,23 @@
  * Her modül şu fonksiyonu sağlar (GLSL):
  *   bool getParticle(int id, out vec3 pos, out vec3 vel, out vec3 col, out float size, out float alpha)
  * Ortak ana gövde: perspektif izdüşüm, alan derinliği (odak dışı yumuşama), hareket bulanıklığı (hıza göre uzama),
- * yakın / uzak solma, sis, dönme ve ışıkla gölgeleme. Yeni uniform'lar 0 iken (Nokta Bulutu) etkisizdir.
+ * yakın / uzak solma, sis, dönme, ışıkla gölgeleme ve parçacık gölgesi. Yeni uniform'lar 0 iken (Nokta Bulutu) etkisizdir.
  * getParticle isterse gSpin (dönme açısı, radyan) ve gSeed (0–1 parçacık tohumu) küresellerini doldurur.
  */
 export const SPRITE_UNIFORMS = `
 uniform mat4 uView,uProj;uniform vec2 uRes;uniform float uSizeK,uMB,uFocus,uDof,uTime;
 uniform float uNearF,uFarF,uFog;uniform vec3 uFogC;
+uniform float uPSh,uPShK,uLExt;uniform vec3 uLX,uLY,uLZ;uniform highp sampler2D uShMap;
 float gSpin=0.,gSeed=0.;
+// parçacık gölgesi: ışık yönünden 4 derinlik katmanlı yoğunluk haritası (x: en yakın katman … w: en uzak).
+// D = bu parçacıkla ışık arasındaki toplam yoğunluk; renk exp(-D·k) ile kararır.
+vec3 pShadow(vec3 pos,vec3 col){
+ if(uPSh<=0.)return col;
+ vec2 lp=vec2(dot(pos,uLX),dot(pos,uLY))/uLExt*.5+.5;
+ if(any(lessThan(lp,vec2(0)))||any(greaterThan(lp,vec2(1))))return col;
+ float d=clamp(dot(pos,uLZ)/uLExt*.5+.5,0.,1.);vec4 m=textureLod(uShMap,lp,0.);
+ float D=d>.8?mix(m.x,0.,(d-.8)/.2):d>.6?mix(m.y,m.x,(d-.6)/.2):d>.4?mix(m.z,m.y,(d-.4)/.2):d>.2?mix(m.w,m.z,(d-.2)/.2):m.w;
+ return col*mix(1.,exp(-D*uPShK),uPSh);}
 `;
 
 export const PROJECT = `
@@ -30,6 +40,7 @@ void main(){
  float r=size*uSizeK/z;
  if(uNearF>0.)alpha*=smoothstep(.02,uNearF,z);
  if(uFarF>0.)alpha*=1.-smoothstep(uFarF,uFarF*1.5+.5,z);
+ col=pShadow(pos,col);
  if(uFog>0.)col=mix(col,uFogC,1.-exp(-uFog*z*.6));
  float soft=0.;
  if(uDof>0.){float c=uDof*abs(z-uFocus)/z*uRes.y*.03;float r2=r+c;alpha*=(r*r+.5)/(r2*r2+.5);soft=clamp(c/max(r2,1e-3),0.,1.);r=r2;}

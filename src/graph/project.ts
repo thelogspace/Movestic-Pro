@@ -4,7 +4,7 @@ import { clamp } from '../core/math';
 import { killTarget } from '../core/gl/target';
 import type { GraphNode, NodeDef, Params, Wire } from '../core/types';
 import { T, defOf } from './defs';
-import { hasValue } from './params';
+import { curveStr, curveVals, hasValue } from './params';
 import { disposeRuntime, graphChanged } from './model';
 
 export const PROJECT_VERSION = 2;
@@ -69,6 +69,7 @@ export function normalize(input: unknown, defs: Record<string, NodeDef> = T, fal
       } else if (q.t === 'sel') p[q.k] = v === undefined ? q.v : clamp(Number(v) | 0, 0, q.count - 1);
       else if (q.t === 'bool') p[q.k] = v === undefined ? q.v : v ? 1 : 0;
       else if (q.t === 'col') p[q.k] = typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? v : q.v;
+      else if (q.t === 'curve') p[q.k] = curveStr(curveVals(v, q.v));
       else p[q.k] = typeof v === 'string' ? v.slice(0, MAX_TEXT) : q.v;
     }
     out.nodes.push({ id, type, x: Number(n.x) || 0, y: Number(n.y) || 0, p });

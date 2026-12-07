@@ -7,6 +7,7 @@ import { clamp } from '../core/math';
 import type { GraphNode, NumParam, ParamDef } from '../core/types';
 import { CATS, defOf } from '../graph/defs';
 import { P } from '../graph/evaluate';
+import { CURVE_N, curveStr, curveVals } from '../graph/params';
 import { connect, removeWire, reaches, addNode } from '../graph/model';
 import { commit } from '../graph/history';
 import { applyRes } from '../graph/project';
@@ -50,6 +51,59 @@ export function select(id: string | null, quiet = false): void {
   invalidate();
 }
 
+/** Eğri çizimi (viewBox 240×90): nokta konumları ve çizgiler; sürüklerken yerinde güncellenir. */
+const CX = (i: number) => 10 + (i * 220) / (CURVE_N - 1);
+const CY = (v: number) => 82 - v * 74;
+function curveSVG(vals: number[]): string {
+  const pts = vals.map((v, i) => `${CX(i).toFixed(1)},${CY(v).toFixed(1)}`).join(' ');
+  return `<svg class="crvs" viewBox="0 0 240 90" preserveAspectRatio="none" role="img"><path class="crvg" d="M10 8H230M10 45H230M10 82H230"/><polygon class="crva" points="10,82 ${pts} 230,82"/><polyline class="crvl" points="${pts}"/>${vals
+    .map((v, i) => `<circle class="crvpt" cx="${CX(i).toFixed(1)}" cy="${CY(v).toFixed(1)}" r="5"/>`)
+    .join('')}</svg>`;
+}
+function updateCurve(svg: SVGSVGElement, vals: number[]): void {
+  const pts = vals.map((v, i) => `${CX(i).toFixed(1)},${CY(v).toFixed(1)}`).join(' ');
+  svg.querySelector('.crvl')?.setAttribute('points', pts);
+  svg.querySelector('.crva')?.setAttribute('points', `10,82 ${pts} 230,82`);
+  svg.querySelectorAll('.crvpt').forEach((c, i) => c.setAttribute('cy', CY(vals[i] ?? 0).toFixed(1)));
+}
+
+/** Eğriyi parmakla / fareyle çizme: sürüklenen yol üzerindeki bütün noktalar ayarlanır. */
+function curveDrag(e: PointerEvent, svg: SVGSVGElement, n: GraphNode, k: string, def: string): void {
+  e.preventDefault();
+  const vals = curveVals(n.p[k], def);
+  let last = -1;
+  let lastV = 0;
+  const at = (ev: PointerEvent) => {
+    const r = svg.getBoundingClientRect();
+    const x = ((ev.clientX - r.left) / r.width) * 240;
+    const y = ((ev.clientY - r.top) / r.height) * 90;
+    const i = clamp(Math.round(((x - 10) / 220) * (CURVE_N - 1)), 0, CURVE_N - 1);
+    const v = clamp((82 - y) / 74, 0, 1);
+    if (last >= 0 && last !== i) {
+      const s = Math.sign(i - last);
+      for (let j = last + s; j !== i; j += s) vals[j] = lastV + ((v - lastV) * (j - last)) / (i - last);
+    }
+    vals[i] = v;
+    last = i;
+    lastV = v;
+    n.p[k] = curveStr(vals);
+    updateCurve(svg, vals);
+    invalidate();
+  };
+  at(e);
+  svg.setPointerCapture(e.pointerId);
+  const move = (ev: PointerEvent) => at(ev);
+  const up = () => {
+    svg.removeEventListener('pointermove', move);
+    svg.removeEventListener('pointerup', up);
+    svg.removeEventListener('pointercancel', up);
+    commit();
+  };
+  svg.addEventListener('pointermove', move);
+  svg.addEventListener('pointerup', up);
+  svg.addEventListener('pointercancel', up);
+}
+
 function rowHTML(n: GraphNode, p: ParamDef): string {
   if (p.t === 'grp') return '';
   const rt = RT.get(n.id);
@@ -78,6 +132,8 @@ function rowHTML(n: GraphNode, p: ParamDef): string {
     return `<div class="row wide" data-k="${p.k}"><label for="${id}"${tip}>${name}</label><input id="${id}" class="tog" type="checkbox"${Number(v) ? ' checked' : ''}></div>`;
   if (p.t === 'text')
     return `<div class="row wide" data-k="${p.k}"><label for="${id}"${tip}>${name}</label><textarea id="${id}" rows="2">${esc(v)}</textarea></div>`;
+  if (p.t === 'curve')
+    return `<div class="row crv" data-k="${p.k}"><span class="l"${tip}>${name}</span>${curveSVG(curveVals(v, p.v))}</div>`;
   if (p.t === 'file')
     return `<div class="row wide" data-k="${p.k}"><span class="l">${name}</span><div><label class="chip">${esc(t('panel.pick_file'))}<input type="file" accept="${p.acc}" hidden></label><span class="fname">${esc(rt?.fname ?? (n.type === 'gorsel' ? t('panel.sample_image') : t('panel.none')))}</span></div></div>`;
   if (p.t === 'act') {
@@ -335,6 +391,13 @@ export function initPanel(): void {
       if (rt) defOf(n.type).onParam?.(n, rt, k);
       maybeRerender(n);
     }
+  });
+  el.addEventListener('pointerdown', (e) => {
+    const svg = (e.target as Element).closest<SVGSVGElement>('svg.crvs');
+    const n = S.sel ? IDX.byId.get(S.sel) : undefined;
+    const k = svg?.closest<HTMLElement>('.row')?.dataset.k ?? '';
+    const p = n && pdef(n, k);
+    if (svg && n && p?.t === 'curve') curveDrag(e, svg, n, k, p.v);
   });
   el.addEventListener(
     'toggle',

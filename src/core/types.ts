@@ -37,6 +37,11 @@ export interface TextParam extends ParamBase {
   t: 'text';
   v: string;
 }
+/** Ömür eğrisi: CURVE_N nokta (0–1), virgülle ayrılmış metin olarak saklanır; panelde elle çizilir. */
+export interface CurveParam extends ParamBase {
+  t: 'curve';
+  v: string;
+}
 export interface FileParam extends ParamBase {
   t: 'file';
   acc: string;
@@ -50,8 +55,9 @@ export interface GroupParam {
   k: string;
   closed?: boolean;
 }
-export type ParamDef = NumParam | SelParam | ColParam | BoolParam | TextParam | FileParam | ActParam | GroupParam;
-export type ValueParam = NumParam | SelParam | ColParam | BoolParam | TextParam;
+export type ParamDef =
+  NumParam | SelParam | ColParam | BoolParam | TextParam | CurveParam | FileParam | ActParam | GroupParam;
+export type ValueParam = NumParam | SelParam | ColParam | BoolParam | TextParam | CurveParam;
 
 export interface InputDef {
   t: PortType;

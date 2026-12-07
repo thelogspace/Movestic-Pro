@@ -42,6 +42,16 @@ export function setCamera(pg: Program, n: GraphNode, tg: Target, motionBlur: num
   u1(pg, 'uTime', STATE.timeW);
 }
 
+/** Kamera uzayındaki bir yönü dünya uzayına çevirir (son setCamera'nın görünümüne göre). */
+export function viewToWorld(x: number, y: number, z: number): [number, number, number] {
+  const V = VIEW;
+  return [
+    x * (V[0] ?? 0) + y * (V[1] ?? 0) + z * (V[2] ?? 0),
+    x * (V[4] ?? 0) + y * (V[5] ?? 0) + z * (V[6] ?? 0),
+    x * (V[8] ?? 0) + y * (V[9] ?? 0) + z * (V[10] ?? 0),
+  ];
+}
+
 let VAO: WebGLVertexArrayObject | null = null;
 
 /** Köşe dizisi (-1..1 dörtgen, üçgen şeridi). */

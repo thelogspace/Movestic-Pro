@@ -441,7 +441,8 @@
     "adimlar": "Steps",
     "iz": "Trails",
     "alt": "Sub-emitter",
-    "gorunurluk": "Visibility and light"
+    "gorunurluk": "Visibility and light",
+    "suru": "Flocking"
   },
   "shared": {
     "p": {
@@ -649,7 +650,7 @@
     "parcacik": {
       "name": "Particles",
       "desc": "GPU particle system: emitters, turbulence, vortex, attractor, bounce, life curves and a 3D camera.",
-      "in": ["Emitter image", "Texture", "Target shape"],
+      "in": ["Emitter image", "Texture", "Target shape", "3D model"],
       "p": {
         "hazir": "Preset",
         "yayici": "Emitter",
@@ -726,15 +727,47 @@
         "sisrenk": "Fog color",
         "golgele": "Light shading",
         "isikaci": "Light angle",
-        "isikyuk": "Light height"
+        "isikyuk": "Light height",
+        "modelboy": "Model size",
+        "boyutegri": "Size curve",
+        "opakegri": "Opacity curve",
+        "renk3": "Color 3",
+        "renkorta": "Middle color position",
+        "kaldirma": "Buoyancy",
+        "akis": "Fluidity",
+        "akishiz": "Flow speed",
+        "suru": "Flocking",
+        "suruyar": "Sight radius",
+        "surudag": "Separation",
+        "pgolge": "Particle shadows",
+        "pgolgeyog": "Shadow density"
       },
       "o": {
-        "yayici": ["Point", "Sphere", "Box", "Ring", "Line", "Image", "Grid", "Sphere surface", "Disc (flat)"],
+        "yayici": [
+          "Point",
+          "Sphere",
+          "Box",
+          "Ring",
+          "Line",
+          "Image",
+          "Grid",
+          "Sphere surface",
+          "Disc (flat)",
+          "3D model"
+        ],
         "emit": ["Continuous", "Bursts", "Single burst"],
         "yon": ["All directions", "Cone", "Outward", "Disc"],
-        "boyutomur": ["Constant", "Shrink", "Grow", "Swell", "Twinkle"],
-        "opakomur": ["Constant", "Fade out", "Fade in and out", "Blink"],
-        "renkmod": ["Single", "Over life", "Random of two", "Random from palette", "Palette over life", "From image"],
+        "boyutomur": ["Constant", "Shrink", "Grow", "Swell", "Twinkle", "Custom curve"],
+        "opakomur": ["Constant", "Fade out", "Fade in and out", "Blink", "Custom curve"],
+        "renkmod": [
+          "Single",
+          "Over life",
+          "Random of two",
+          "Random from palette",
+          "Palette over life",
+          "From image",
+          "Gradient over life (3 colors)"
+        ],
         "sayi": ["4K", "16K", "65K", "262K"],
         "altmod": ["Off", "Along the path", "Burst on death", "Scatter on birth"],
         "altadet": ["1", "4", "16", "64", "144"],
@@ -751,7 +784,9 @@
           "Bubbles",
           "Confetti",
           "Star field",
-          "Spark cascade"
+          "Spark cascade",
+          "Flock",
+          "Ink flow"
         ],
         "sekil": [
           "Soft",
@@ -782,7 +817,14 @@
         "kure": "Pushes particles inside the radius outward; a negative value pulls them in.",
         "duvar": "Particles bounce off the walls of a box at the image edges and in depth.",
         "donmerast": "Random start angle and speed variation; above half, half of them spin the other way.",
-        "golgele": "Lights particles from one direction as if they were spheres."
+        "golgele": "Lights particles from one direction as if they were spheres.",
+        "yayici": "3D model: connect a Geometry to input 4; particles are born on its surface (outward direction follows the surface normal).",
+        "boyutegri": "Life from left to right: drag with your finger or mouse to draw it. Height = size.",
+        "opakegri": "Life from left to right: drag to draw it. Height = opacity.",
+        "kaldirma": "Like hot gas: newborn particles rise and the effect fades as they age. Negative values sink.",
+        "akis": "Particles follow the turbulence flow: curling smoke- or water-like ribbons. Uses turbulence scale and speed.",
+        "suru": "Bird / fish flocking: move toward neighbours, align with them, avoid crowding. Flock speed = the Speed setting.",
+        "pgolge": "Particles cast shadows on each other along the light (depth in smoke and clouds). Light direction comes from the angles below."
       },
       "act": {
         "sifirla": "Reset simulation"
@@ -2259,6 +2301,22 @@
           "Set <b>Color count</b> to <b>4 colors</b>.",
           "Finally add <b>LUT / Film Look</b>.",
           "Your set is ready! Match Beat's tempo to the music; Accumulate's speed sets how often scenes change."
+        ]
+      },
+      "p_akis": {
+        "title": "Fluid 3D model",
+        "desc": "Shadowed particles born on a 3D shape that flow like ink",
+        "steps": [
+          "An empty Particles module is ready. Set <b>Preset</b> at the top of its settings to <b>Ink flow</b>: every setting is applied at once.",
+          "In the Physics group, raise <b>Fluidity</b>: particles follow the flow field more tightly and form curling ribbons.",
+          "Add a <b>Geometry</b> with <b>+ Module</b> (3D category).",
+          "Set the Geometry <b>Shape</b> to <b>Torus</b>.",
+          "Connect the Geometry ■ output to the fourth Particles input (<b>3D model</b>).",
+          "In Particles, set <b>Emitter</b> to <b>3D model</b>: particles are born on the torus surface.",
+          "Raise <b>Model size</b> so the shape fills the scene.",
+          "Change <b>Middle color position</b>: the moment the second color appears in the three-color life gradient moves.",
+          "In the Visibility and light group, turn up <b>Particle shadows</b>: particles cast shadows on each other along the light.",
+          "Particles stream off the spinning torus! Draw the <b>Opacity curve</b> with your finger to change how they fade in and out."
         ]
       }
     },

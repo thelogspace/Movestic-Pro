@@ -610,6 +610,26 @@ const PROJECT: Tutorial[] = [
       look('#vw'),
     ],
   },
+  {
+    key: 'p_akis',
+    level: 'proje',
+    uses: ['parcacik', 'geometri', 'cikis'],
+    steps: (a) => [
+      withScene(
+        () => a.fresh([['pc', 'parcacik', 300, 60, {}], OUT], [['pc', 'o', 0]]),
+        setStep(a, 'parcacik', 'hazir', 13),
+      ),
+      setStep(a, 'parcacik', 'akis', 4),
+      addStep(a, 'geometri'),
+      setStep(a, 'geometri', 'sek', 2),
+      linkStep(a, 'geometri', 'parcacik', 3),
+      setStep(a, 'parcacik', 'yayici', 9),
+      setStep(a, 'parcacik', 'modelboy', 1.8),
+      setStep(a, 'parcacik', 'renkorta', 0.6),
+      setStep(a, 'parcacik', 'pgolge', 0.8),
+      look('#vw'),
+    ],
+  },
 ];
 
 export const TUTORIALS: Tutorial[] = [...BASIC, ...PROJECT];

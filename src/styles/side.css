@@ -133,6 +133,41 @@
 .row.lk {
   grid-template-columns: 92px minmax(0, 1fr);
 }
+/* elle çizilen ömür eğrisi: etiket üstte, çizim tam genişlikte; dokunmada sayfa kaymaz */
+.row.crv {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  padding: 4px 0;
+}
+.crvs {
+  width: 100%;
+  height: 84px;
+  border-radius: 8px;
+  background: var(--bg3);
+  touch-action: none;
+  cursor: crosshair;
+}
+.crvg {
+  stroke: var(--line);
+  stroke-width: 1;
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+.crva {
+  fill: #ff7a5926;
+}
+.crvl {
+  fill: none;
+  stroke: var(--acc);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+.crvpt {
+  fill: var(--bg);
+  stroke: var(--acc);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
 .row > label,
 .row > span.l {
   font-size: 14px;

@@ -1,21 +1,35 @@
-import type { GraphNode, NodeDef, Params, Runtime, Target } from '../../core/types';
+import type { Geo, GraphNode, NodeDef, Params, Runtime, Target } from '../../core/types';
 import { gl, caps, QUAD, EMPTY } from '../../core/gl/context';
 import { progCustom, u1, u3, u3v, ui, type Program } from '../../core/gl/program';
 import { VSQ } from '../../core/gl/glsl-common';
-import { setSampling } from '../../core/gl/target';
+import { blend, killTarget, makeTarget, makeTargetEx, setSampling } from '../../core/gl/target';
 import { DEG, rgb } from '../../core/math';
 import { COARSE } from '../../core/dom';
 import { paletteInto } from '../../core/palettes';
-import { S as STATE } from '../../core/state';
+import { IDX, RT, S as STATE } from '../../core/state';
 import { ui as bus } from '../../core/bus';
 import { t } from '../../core/i18n';
-import { A, B, C, Grp, I, N, S } from '../../graph/params';
+import { A, B, C, Grp, I, K, N, S, curveVals } from '../../graph/params';
 import { P, inTex, sel, tgt } from '../../graph/evaluate';
 import { local } from '../../graph/local-state';
-import { cameraParams, drawSprites, setCamera } from '../../shared/sprites/sprite-draw';
+import { cameraParams, drawSprites, setCamera, viewToWorld } from '../../shared/sprites/sprite-draw';
 import { commit } from '../../graph/history';
 import { PRESETS, presetParams } from './presets';
-import { RENDER_FS, RENDER_VS, SUB_FS, TRAIL_REC_FS, TRAIL_VS, UPDATE_FS } from './particle-shaders';
+import { MODEL_N, uploadModel } from './model-emit';
+import {
+  FLOCK_H,
+  FLOCK_SPLAT_FS,
+  FLOCK_SPLAT_VS,
+  FLOCK_W,
+  RENDER_FS,
+  RENDER_VS,
+  SHADOW_FS,
+  SHADOW_VS,
+  SUB_FS,
+  TRAIL_REC_FS,
+  TRAIL_VS,
+  UPDATE_FS,
+} from './particle-shaders';
 
 /** Durum dokusu kenarı: 64² = 4K … 512² = 262K parçacık. */
 export const SIM_SIZES = [64, 128, 256, 512] as const;
@@ -25,6 +39,9 @@ const MAX_PRERUN_STEPS = 60;
 /** Seçicideki şekil sırası → çizim şekli (8 Nokta Bulutu çizgisine ayrılmış). */
 export const SHAPES = [0, 1, 2, 3, 4, 5, 6, 7, 9, 10, 11] as const;
 const shapeOf = (n: GraphNode): number => SHAPES[sel(n, 'sekil')] ?? 1;
+/** Ömür eğrilerinin varsayılanları (8 nokta). */
+const SIZE_CURVE = '0.3,0.85,1,1,0.9,0.7,0.4,0';
+const OP_CURVE = '0,1,1,1,0.85,0.6,0.3,0';
 
 /** Alt doku kenarı: ana kenar × alt kenar, cihaz sınırına kırpılır. Saf fonksiyon. */
 export function subEdge(size: number, want: number, max: number): number {
@@ -67,8 +84,24 @@ interface PState {
   sim: Sim | null;
   lastTime: number;
   reset: boolean;
+  /** 3B model yayıcı dokusu (bağlı Geometri'nin yüzey örnekleri) */
+  model: WebGLTexture | null;
+  /** parçacık gölgesi haritası */
+  shadow: Target | null;
+  /** sürü ızgarası (yarım kayan nokta gerekir) */
+  flock: Target | null;
 }
-const ps = (rt: Runtime) => local<PState>(rt, () => ({ sim: null, lastTime: 0, reset: false }));
+const ps = (rt: Runtime) =>
+  local<PState>(rt, () => ({ sim: null, lastTime: 0, reset: false, model: null, shadow: null, flock: null }));
+/** Gölge haritası kenarı ve ışık kutusunun yarı genişliği (dünya birimi). */
+const SHADOW_SIZE = COARSE ? 128 : 256;
+const SHADOW_EXT = 3;
+
+/** 4. girişe bağlı Geometri (yoksa null). */
+function inGeo(n: GraphNode): Geo | null {
+  const w = IDX.inWire.get(n.id + '|3');
+  return (w && RT.get(w.a)?.geo) || null;
+}
 
 function makeBuffers(size: number): Buffers {
   const internal = caps.stateInternal;
@@ -195,6 +228,44 @@ const renderProg = (): Program =>
     () => RENDER_VS,
     () => RENDER_FS,
   );
+const splatProg = (): Program =>
+  progCustom(
+    '_pflock',
+    () => FLOCK_SPLAT_VS,
+    () => FLOCK_SPLAT_FS,
+  );
+let EMPTY_VAO: WebGLVertexArrayObject | null = null;
+
+/** Sürü ızgarası: canlı parçacıkların hızları hücrelere toplanır (her adımdan önce). */
+function splatFlock(st: PState, s: Sim): Target | null {
+  if (!caps.half) return null;
+  const fg = (st.flock ??= makeTargetEx(FLOCK_W, FLOCK_H, gl.RGBA16F, gl.HALF_FLOAT, gl.NEAREST));
+  const pg = splatProg();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fg.fb);
+  gl.viewport(0, 0, FLOCK_W, FLOCK_H);
+  gl.clearColor(0, 0, 0, 0);
+  gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.useProgram(pg.p);
+  const cur = s.buf[s.cur] as Buffers;
+  bindTex(0, cur.tex[0]);
+  bindTex(1, cur.tex[1]);
+  ui(pg, 'uA', 0);
+  ui(pg, 'uB', 1);
+  ui(pg, 'uS', s.size);
+  blend('add');
+  gl.bindVertexArray((EMPTY_VAO ??= gl.createVertexArray()));
+  gl.drawArrays(gl.POINTS, 0, s.size * s.size);
+  gl.bindVertexArray(null);
+  blend('off');
+  return fg;
+}
+
+const shadowProg = (): Program =>
+  progCustom(
+    '_pshadow',
+    () => SHADOW_VS,
+    () => SHADOW_FS,
+  );
 const trailProg = (): Program =>
   progCustom(
     '_ptrail',
@@ -230,6 +301,9 @@ function setPhysics(pg: Program, n: GraphNode, dt: number, time: number): void {
   u3(pg, 'uSphPos', P(n, 'kurex'), P(n, 'kurey'), 0);
   const w = sel(n, 'duvar') ? P(n, 'duvarboy') : 0;
   u3(pg, 'uWallB', w * (STATE.W / STATE.H), w, w);
+  u1(pg, 'uBuoy', P(n, 'kaldirma'));
+  u1(pg, 'uFlow', P(n, 'akis'));
+  u1(pg, 'uFlowV', P(n, 'akishiz'));
 }
 
 function seed(pg: Program, v: number): void {
@@ -238,8 +312,17 @@ function seed(pg: Program, v: number): void {
 }
 
 /** Bir simülasyon adımı: doğum sayısını hesaplar, güncelleme geçişini çalıştırır, tamponları değiştirir. */
-function step(s: Sim, n: GraphNode, dt: number, img: WebGLTexture | null, target: WebGLTexture | null): void {
+function step(
+  st: PState,
+  s: Sim,
+  n: GraphNode,
+  dt: number,
+  img: WebGLTexture | null,
+  target: WebGLTexture | null,
+  model: WebGLTexture | null,
+): void {
   const total = s.size * s.size;
+  const fg = P(n, 'suru') > 0 ? splatFlock(st, s) : null;
   const mode = sel(n, 'emit');
   let spawn = 0;
   if (mode === 0) {
@@ -286,7 +369,18 @@ function step(s: Sim, n: GraphNode, dt: number, img: WebGLTexture | null, target
   u1(pg, 'uImgTh', P(n, 'esik'));
   u1(pg, 'uAspect', STATE.W / STATE.H);
   const em = sel(n, 'yayici');
-  ui(pg, 'uEmType', em === 5 && !img ? 1 : em);
+  ui(pg, 'uEmType', (em === 5 && !img) || (em === 9 && !model) ? 1 : em);
+  bindTex(5, model ?? EMPTY);
+  ui(pg, 'uModel', 5);
+  ui(pg, 'uModelN', model ? MODEL_N : 0);
+  u1(pg, 'uModelK', P(n, 'modelboy'));
+  u1(pg, 'uFlock', P(n, 'suru'));
+  u1(pg, 'uFlockR', P(n, 'suruyar'));
+  u1(pg, 'uFlockSep', P(n, 'surudag'));
+  bindTex(6, fg?.tex ?? EMPTY);
+  ui(pg, 'uFG', 6);
+  u1(pg, 'uHasFG', fg ? 1 : 0);
+  u1(pg, 'uCrowd', Math.max(3, (total / 13824) * 40));
   ui(pg, 'uDirType', sel(n, 'yon'));
   ui(pg, 'uGrid', Math.round(P(n, 'izgara')));
   ui(pg, 'uGridZ', Math.round(P(n, 'izgaraz')));
@@ -360,6 +454,8 @@ function recordTrail(s: Sim, tr: Trail): void {
 }
 
 const PAL = new Float32Array(15);
+const SZC = new Float32Array(8);
+const OPC = new Float32Array(8);
 const is =
   (k: string, ...v: number[]) =>
   (p: Params) =>
@@ -383,25 +479,79 @@ function setLook(pg: Program, n: GraphNode, buf: Buffers, size: number, sizeMul:
   ui(pg, 'uColMode', solid ? 0 : sel(n, 'renkmod'));
   u3v(pg, 'uC1', rgb(solid ?? n.p.renk1));
   u3v(pg, 'uC2', rgb(n.p.renk2));
+  u3v(pg, 'uC3', rgb(n.p.renk3 ?? '#3a1cff'));
+  u1(pg, 'uCMid', P(n, 'renkorta'));
+  SZC.set(curveVals(n.p.boyutegri, SIZE_CURVE));
+  OPC.set(curveVals(n.p.opakegri, OP_CURVE));
+  const sc = pg.loc('uSzC');
+  if (sc) gl.uniform1fv(sc, SZC);
+  const oc = pg.loc('uOpC');
+  if (oc) gl.uniform1fv(oc, OPC);
   const pl = pg.loc('uPal');
   if (pl) gl.uniform3fv(pl, paletteInto(PAL, sel(n, 'palet')));
 }
 
-/** Görünürlük ve ışık uniform'ları (yakın / uzak solma, sis, gölgeleme). */
-function setVisibility(pg: Program, n: GraphNode): void {
+/** Işık yönü (kamera uzayında: x sağ, y yukarı, z kameraya doğru). */
+function lightDir(n: GraphNode): [number, number, number] {
+  const a = P(n, 'isikaci') * DEG;
+  const e = P(n, 'isikyuk') * DEG;
+  return [Math.cos(e) * Math.cos(a), Math.cos(e) * Math.sin(a), Math.sin(e)];
+}
+
+/** Işık uzayı eksenleri (dünya): Z ışığa doğru, X/Y gölge haritasının düzlemi. setCamera'dan sonra. */
+function setLightBasis(pg: Program, n: GraphNode): void {
+  const [lx, ly, lz] = lightDir(n);
+  const z = viewToWorld(lx, ly, lz);
+  const ref: [number, number, number] = Math.abs(z[1]) < 0.95 ? [0, 1, 0] : [1, 0, 0];
+  const x = [ref[1] * z[2] - ref[2] * z[1], ref[2] * z[0] - ref[0] * z[2], ref[0] * z[1] - ref[1] * z[0]];
+  const xl = Math.hypot(x[0] ?? 0, x[1] ?? 0, x[2] ?? 0) || 1;
+  const X: [number, number, number] = [(x[0] ?? 0) / xl, (x[1] ?? 0) / xl, (x[2] ?? 0) / xl];
+  u3v(pg, 'uLZ', z);
+  u3v(pg, 'uLX', X);
+  u3(pg, 'uLY', z[1] * X[2] - z[2] * X[1], z[2] * X[0] - z[0] * X[2], z[0] * X[1] - z[1] * X[0]);
+  u1(pg, 'uLExt', SHADOW_EXT);
+}
+
+/** Gölge haritası: ana parçacıklar ışığın düzlemine 4 derinlik katmanıyla toplanır. */
+function renderShadow(st: PState, s: Sim, n: GraphNode, tg: Target): Target {
+  const sh = (st.shadow ??= makeTarget(SHADOW_SIZE, SHADOW_SIZE));
+  const pg = shadowProg();
+  gl.useProgram(pg.p);
+  setLook(pg, n, s.buf[s.cur] as Buffers, s.size, 1, null);
+  setCamera(pg, n, tg, 0);
+  setLightBasis(pg, n);
+  u1(pg, 'uLTex', SHADOW_SIZE);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, sh.fb);
+  gl.viewport(0, 0, SHADOW_SIZE, SHADOW_SIZE);
+  gl.clearColor(0, 0, 0, 0);
+  gl.clear(gl.COLOR_BUFFER_BIT);
+  blend('add');
+  drawSprites(pg, sh, s.size * s.size, 0, true, null, false);
+  blend('off');
+  return sh;
+}
+
+/** Görünürlük ve ışık uniform'ları (yakın / uzak solma, sis, gölgeleme, parçacık gölgesi). */
+function setVisibility(pg: Program, n: GraphNode, shadow: Target | null = null): void {
   u1(pg, 'uNearF', P(n, 'yakin'));
   u1(pg, 'uFarF', P(n, 'uzak'));
   u1(pg, 'uFog', P(n, 'sis'));
   u3v(pg, 'uFogC', rgb(n.p.sisrenk ?? '#0b0a10'));
   u1(pg, 'uShade', P(n, 'golgele'));
-  const a = P(n, 'isikaci') * DEG;
-  const e = P(n, 'isikyuk') * DEG;
-  u3(pg, 'uLightV', Math.cos(e) * Math.cos(a), Math.cos(e) * Math.sin(a), Math.sin(e));
+  u3v(pg, 'uLightV', lightDir(n));
+  u1(pg, 'uPSh', shadow ? P(n, 'pgolge') : 0);
+  if (shadow) {
+    setLightBasis(pg, n);
+    u1(pg, 'uPShK', P(n, 'pgolgeyog') * 0.6);
+    bindTex(6, shadow.tex);
+    ui(pg, 'uShMap', 6);
+  } else ui(pg, 'uShMap', 6);
 }
 
 /** Katmanlar: izler → alt parçacıklar → ana parçacıklar (ilk çizim hedefi temizler). */
-function render(s: Sim, n: GraphNode, tg: Target, sprite: WebGLTexture | null): void {
+function render(st: PState, s: Sim, n: GraphNode, tg: Target, sprite: WebGLTexture | null): void {
   const additive = sel(n, 'karisim') === 0;
+  const shadow = P(n, 'pgolge') > 0 ? renderShadow(st, s, n, tg) : null;
   const mb = P(n, 'hb') * 0.08;
   const cur = s.buf[s.cur] as Buffers;
   let clear = true;
@@ -439,14 +589,15 @@ function render(s: Sim, n: GraphNode, tg: Target, sprite: WebGLTexture | null): 
       sel(n, 'altrenkmod') === 2 ? String(n.p.altrenk ?? '#ffffff') : null,
     );
     setCamera(pg, n, tg, mb);
-    setVisibility(pg, n);
+    setVisibility(pg, n, shadow);
     drawSprites(pg, tg, sub.size * sub.size, shapeOf(n), additive, sprite, clear);
     clear = false;
   }
   setLook(pg, n, cur, s.size, 1, null);
   setCamera(pg, n, tg, mb);
-  setVisibility(pg, n);
+  setVisibility(pg, n, shadow);
   drawSprites(pg, tg, s.size * s.size, shapeOf(n), additive, sprite, clear);
+  bindTex(6, null);
 }
 
 export const particles: NodeDef = {
@@ -454,12 +605,12 @@ export const particles: NodeDef = {
   cat: 'pt',
   ab: 'Pc',
   isNew: true,
-  ins: [I('img'), I('img'), I('img')],
+  ins: [I('img'), I('img'), I('img'), I('geo')],
   out: 'img',
   ps: [
     S('hazir', PRESETS.length + 1),
     Grp('yayici'),
-    S('yayici', 9),
+    S('yayici', 10),
     S('emit', 3),
     N('oran', 0, 20000, 1500, 10, is('emit', 0)),
     N('patlama', 10, 60000, 4000, 10, is('emit', 1, 2)),
@@ -471,6 +622,7 @@ export const particles: NodeDef = {
     N('esik', 0, 1, 0.15, 0.01, is('yayici', 5)),
     N('izgara', 2, 40, 8, 1, is('yayici', 6)),
     N('izgaraz', 1, 20, 1, 1, is('yayici', 6)),
+    N('modelboy', 0.1, 4, 1, 0.01, is('yayici', 9)),
     Grp('hareket'),
     S('yon', 4),
     N('yaci', -180, 180, 90, 1, is('yon', 1)),
@@ -484,14 +636,18 @@ export const particles: NodeDef = {
     S('sekil', SHAPES.length, 1),
     N('boyut', 0.1, 30, 3, 0.05),
     N('boyutrast', 0, 1, 0.6),
-    S('boyutomur', 5, 1),
+    S('boyutomur', 6, 1),
+    K('boyutegri', SIZE_CURVE, is('boyutomur', 5)),
     N('opak', 0, 1, 0.8),
-    S('opakomur', 4, 2),
+    S('opakomur', 5, 2),
+    K('opakegri', OP_CURVE, is('opakomur', 4)),
     N('donme', -720, 720, 0, 1),
     N('donmerast', 0, 1, 0),
-    S('renkmod', 6, 4),
-    C('renk1', '#ffd39a', is('renkmod', 0, 1, 2)),
-    C('renk2', '#ff4f8b', is('renkmod', 1, 2)),
+    S('renkmod', 7, 4),
+    C('renk1', '#ffd39a', is('renkmod', 0, 1, 2, 6)),
+    C('renk2', '#ff4f8b', is('renkmod', 1, 2, 6)),
+    C('renk3', '#3a1cff', is('renkmod', 6)),
+    N('renkorta', 0.05, 0.95, 0.4, 0.01, is('renkmod', 6)),
     S('palet', 5, 0, is('renkmod', 3, 4)),
     S('karisim', 2),
     N('hb', 0, 1, 0),
@@ -516,6 +672,13 @@ export const particles: NodeDef = {
     B('duvar'),
     N('duvarboy', 0.2, 3, 1.2, 0.01, is('duvar', 1)),
     N('sekme', 0, 1, 0.5, 0.01, (p) => Number(p.zemin) > 0 || Number(p.duvar) > 0),
+    N('kaldirma', -3, 3, 0),
+    N('akis', 0, 5, 0),
+    N('akishiz', 0, 3, 0.8, 0.01, on('akis')),
+    Grp('suru', true),
+    N('suru', 0, 5, 0),
+    N('suruyar', 0.05, 1, 0.3, 0.01, on('suru')),
+    N('surudag', 0, 3, 1, 0.01, on('suru')),
     Grp('sekilcek'),
     N('hedef', 0, 10, 0, 0.01),
     N('hboy', 0.1, 3, 1, 0.01, (p) => Number(p.hedef) > 0),
@@ -527,8 +690,10 @@ export const particles: NodeDef = {
     N('sis', 0, 2, 0),
     C('sisrenk', '#0b0a10', on('sis')),
     N('golgele', 0, 1, 0),
-    N('isikaci', -180, 180, 40, 1, on('golgele')),
-    N('isikyuk', -80, 80, 35, 1, on('golgele')),
+    N('pgolge', 0, 1, 0),
+    N('pgolgeyog', 0.1, 5, 1, 0.01, on('pgolge')),
+    N('isikaci', -180, 180, 40, 1, (p) => Number(p.golgele) > 0 || Number(p.pgolge) > 0),
+    N('isikyuk', -80, 80, 35, 1, (p) => Number(p.golgele) > 0 || Number(p.pgolge) > 0),
     Grp('iz'),
     B('iz'),
     N('izuzun', 3, COARSE ? 16 : 32, 12, 1, on('iz')),
@@ -558,6 +723,9 @@ export const particles: NodeDef = {
     const size = SIM_SIZES[sel(n, 'sayi')] ?? 128;
     const img = sel(n, 'yayici') === 5 ? inTex(n, 0) : null;
     const target = inTex(n, 2);
+    const geo = sel(n, 'yayici') === 9 ? inGeo(n) : null;
+    if (geo) st.model = uploadModel(st.model, geo);
+    const model = geo ? st.model : null;
     if (STATE.time < st.lastTime - 1e-6) st.reset = true; // zaman başa sarıldı
     st.lastTime = STATE.time;
     if (!st.sim || st.sim.size !== size || st.reset) {
@@ -568,13 +736,13 @@ export const particles: NodeDef = {
       st.sim = sim;
       syncExtras(sim, n);
       const pre = Math.min(Math.round(P(n, 'onisit') * 30), MAX_PRERUN_STEPS);
-      for (let i = 0; i < pre; i++) step(sim, n, 1 / 30, img, target);
+      for (let i = 0; i < pre; i++) step(st, sim, n, 1 / 30, img, target, model);
     }
     const sim = st.sim;
     syncExtras(sim, n);
-    if (STATE.playing && STATE.dt > 0) step(sim, n, STATE.dt, img, target);
+    if (STATE.playing && STATE.dt > 0) step(st, sim, n, STATE.dt, img, target, model);
     const tg = tgt(rt, 'o');
-    render(sim, n, tg, inTex(n, 1));
+    render(st, sim, n, tg, inTex(n, 1));
     rt.out = tg.tex;
   },
   act(_n, rt) {
@@ -594,5 +762,11 @@ export const particles: NodeDef = {
     const st = ps(rt);
     freeSim(st.sim);
     st.sim = null;
+    if (st.model) gl.deleteTexture(st.model);
+    st.model = null;
+    if (st.shadow) killTarget(st.shadow);
+    st.shadow = null;
+    if (st.flock) killTarget(st.flock);
+    st.flock = null;
   },
 };
