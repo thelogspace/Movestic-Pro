@@ -22,4 +22,5 @@ export const KEYS = {
   lang: 'ilmek.lang',
   export: 'ilmek.export',
   outFit: 'ilmek.outfit',
+  cueTime: 'ilmek.cuetime',
 } as const;

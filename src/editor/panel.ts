@@ -21,6 +21,7 @@ import { openPicker } from './picker';
 import { TEMPLATES, loadTemplate } from '../templates/templates';
 import { deleteSelected, duplicate } from './actions';
 import { updViewChip } from '../viewer/viewer';
+import { syncPins } from '../viewer/corner-handles';
 
 const panel = () => $('#panel');
 const pdef = (n: GraphNode, k: string): ParamDef | undefined => defOf(n.type).ps.find((p) => p.k === k);
@@ -48,6 +49,7 @@ export function select(id: string | null, quiet = false): void {
     if (S.sel && !quiet) ensureVisible(IDX.byId.get(S.sel));
   }
   updViewChip();
+  syncPins();
   invalidate();
 }
 
@@ -130,6 +132,8 @@ function rowHTML(n: GraphNode, p: ParamDef): string {
     return `<div class="row wide" data-k="${p.k}"><label for="${id}"${tip}>${name}</label><input id="${id}" type="color" value="${esc(v)}"></div>`;
   if (p.t === 'bool')
     return `<div class="row wide" data-k="${p.k}"><label for="${id}"${tip}>${name}</label><input id="${id}" class="tog" type="checkbox"${Number(v) ? ' checked' : ''}></div>`;
+  if (p.t === 'text' && p.code)
+    return `<div class="row code" data-k="${p.k}"><label for="${id}"${tip}>${name}</label><textarea id="${id}" rows="14" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off">${esc(v)}</textarea>${rt?.warn ? `<p class="cerr">${esc(rt.warn)}</p>` : ''}</div>`;
   if (p.t === 'text')
     return `<div class="row wide" data-k="${p.k}"><label for="${id}"${tip}>${name}</label><textarea id="${id}" rows="2">${esc(v)}</textarea></div>`;
   if (p.t === 'curve')
@@ -391,6 +395,15 @@ export function initPanel(): void {
       if (rt) defOf(n.type).onParam?.(n, rt, k);
       maybeRerender(n);
     }
+  });
+  // kod alanında Tab girinti ekler (odak dışarı kaçmaz)
+  el.addEventListener('keydown', (e) => {
+    const ta = e.target as HTMLTextAreaElement;
+    if (e.key !== 'Tab' || e.shiftKey || ta.tagName !== 'TEXTAREA' || !ta.closest('.row.code')) return;
+    e.preventDefault();
+    const a = ta.selectionStart;
+    ta.setRangeText('  ', a, ta.selectionEnd, 'end');
+    ta.dispatchEvent(new Event('input', { bubbles: true }));
   });
   el.addEventListener('pointerdown', (e) => {
     const svg = (e.target as Element).closest<SVGSVGElement>('svg.crvs');

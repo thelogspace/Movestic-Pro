@@ -6,9 +6,11 @@ import type { GraphNode, NodeDef, Params, Wire } from '../core/types';
 import { T, defOf } from './defs';
 import { curveStr, curveVals, hasValue } from './params';
 import { disposeRuntime, graphChanged } from './model';
+import { normalizeCues, type Cues } from '../live/cue-data';
 
 export const PROJECT_VERSION = 2;
 const MAX_TEXT = 2000;
+const MAX_CODE = 20000;
 
 export interface ProjectFile {
   app: 'ilmek';
@@ -16,6 +18,8 @@ export interface ProjectFile {
   res: { q: number; a: number };
   nodes: GraphNode[];
   wires: Wire[];
+  /** sahne hafızası (en az bir yuva doluysa yazılır) */
+  cues?: Cues;
 }
 
 export function serialize(): ProjectFile {
@@ -25,6 +29,7 @@ export function serialize(): ProjectFile {
     res: { q: S.res.q, a: S.res.a },
     nodes: G.nodes.map((n) => ({ id: n.id, type: n.type, x: n.x, y: n.y, p: { ...n.p } })),
     wires: G.wires.map((w) => ({ ...w })),
+    ...(G.cues.some(Boolean) ? { cues: JSON.parse(JSON.stringify(G.cues)) as Cues } : {}),
   };
 }
 
@@ -70,7 +75,7 @@ export function normalize(input: unknown, defs: Record<string, NodeDef> = T, fal
       else if (q.t === 'bool') p[q.k] = v === undefined ? q.v : v ? 1 : 0;
       else if (q.t === 'col') p[q.k] = typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? v : q.v;
       else if (q.t === 'curve') p[q.k] = curveStr(curveVals(v, q.v));
-      else p[q.k] = typeof v === 'string' ? v.slice(0, MAX_TEXT) : q.v;
+      else p[q.k] = typeof v === 'string' ? v.slice(0, q.t === 'text' && q.code ? MAX_CODE : MAX_TEXT) : q.v;
     }
     out.nodes.push({ id, type, x: Number(n.x) || 0, y: Number(n.y) || 0, p });
   }
@@ -102,6 +107,8 @@ export function normalize(input: unknown, defs: Record<string, NodeDef> = T, fal
       out.wires.push({ a, b, i });
     }
   }
+  const cues = normalizeCues(g?.cues, out.nodes, (t) => defs[t]);
+  if (cues.some(Boolean)) out.cues = cues;
   return out;
 }
 
@@ -143,6 +150,7 @@ export function restore(input: unknown, fresh = false): void {
   const resChanged = g.res.q !== S.res.q || g.res.a !== S.res.a;
   G.nodes = g.nodes;
   G.wires = g.wires;
+  G.cues = g.cues ?? [];
   S.res.q = g.res.q;
   S.res.a = g.res.a;
   if (resChanged) applyRes();

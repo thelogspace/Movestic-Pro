@@ -37,6 +37,7 @@ import { initTopbar, updPlay, updUndo } from './editor/topbar';
 import { initExport } from './export/export-dialog';
 import { initGallery } from './templates/gallery';
 import { initLearn } from './learn/learn';
+import { initCues } from './live/cues';
 import { createFrom } from './editor/actions';
 import { TEMPLATES, loadTemplate } from './templates/templates';
 import { initViewer, onResolution, updViewChip } from './viewer/viewer';
@@ -95,6 +96,7 @@ function start(): void {
   initExport();
   initGallery();
   initLearn();
+  initCues();
   initViewer();
   initTopbar();
   onLanguage((code) => {

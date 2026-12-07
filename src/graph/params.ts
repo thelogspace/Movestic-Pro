@@ -29,6 +29,8 @@ export const S = (k: string, count: number, v = 0, when?: When): SelParam => ({ 
 export const C = (k: string, v: string, when?: When): ColParam => ({ k, t: 'col', v, when });
 export const B = (k: string, v = 0, when?: When): BoolParam => ({ k, t: 'bool', v, when });
 export const X = (k: string, v: string, when?: When): TextParam => ({ k, t: 'text', v, when });
+/** Kod alanı (özel shader). */
+export const Code = (k: string, v: string): TextParam => ({ k, t: 'text', v, code: true });
 export const K = (k: string, v: string, when?: When): CurveParam => ({ k, t: 'curve', v, when });
 export const F = (k: string, acc: string): FileParam => ({ k, t: 'file', acc });
 export const A = (k: string, when?: When): ActParam => ({ k, t: 'act', when });

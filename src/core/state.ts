@@ -1,4 +1,5 @@
 import type { GraphNode, Runtime, Wire } from './types';
+import type { Cues } from '../live/cue-data';
 import { COARSE } from './dom';
 
 /** Çıkış çözünürlüğü seçenekleri. İlk LIVE_QUALITIES tanesi canlı önizleme içindir; üstü yalnızca kare kare çıktıda. */
@@ -52,8 +53,8 @@ export const S = {
   ptr: { x: 0.5, y: 0.5, down: 0 },
 };
 
-/** Grafik: modüller ve bağlantılar. */
-export const G: { nodes: GraphNode[]; wires: Wire[] } = { nodes: [], wires: [] };
+/** Grafik: modüller, bağlantılar ve sahne hafızası (8 yuva; boş yuva null). */
+export const G: { nodes: GraphNode[]; wires: Wire[]; cues: Cues } = { nodes: [], wires: [], cues: [] };
 
 /** Türetilmiş dizinler (graphChanged ile yenilenir). */
 export const IDX = {

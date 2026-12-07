@@ -36,6 +36,8 @@ export interface BoolParam extends ParamBase {
 export interface TextParam extends ParamBase {
   t: 'text';
   v: string;
+  /** kod düzenleyici (eş aralıklı yazı, uzun metin, Tab girintisi) */
+  code?: boolean;
 }
 /** Ömür eğrisi: CURVE_N nokta (0–1), virgülle ayrılmış metin olarak saklanır; panelde elle çizilir. */
 export interface CurveParam extends ParamBase {
@@ -107,6 +109,8 @@ export interface Runtime {
   hist: Float32Array;
   hi: number;
   err: string | null;
+  /** çıktıyı durdurmayan uyarı (ör. özel shader derleme hatası; son çalışan sürüm çizilir) */
+  warn?: string | null;
   geo?: Geo;
   fname?: string;
   /** modüle özel durum */

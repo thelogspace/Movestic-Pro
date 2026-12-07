@@ -49,7 +49,9 @@
     "export": "Final dışa aktar",
     "export_sub": "sesli video, süre ve kalite seçimi",
     "out": "Ekrana gönder",
-    "out_sub": "projeksiyon, ikinci ekran, tam ekran çıkış"
+    "out_sub": "projeksiyon, ikinci ekran, tam ekran çıkış",
+    "cues": "Sahne hafızası",
+    "cues_sub": "8 yuva, yumuşak geçişle çağır"
   },
   "tpl": {
     "title": "Hazır sahneler",
@@ -1889,6 +1891,47 @@
       "act": {
         "sifirla": "Sıfırla"
       }
+    },
+    "glsl": {
+      "name": "Özel Shader (GLSL)",
+      "desc": "Kendi GLSL kodunu yaz: girişleri işle ya da sıfırdan görüntü üret. Dört kaydırıcı ve bir renk koda bağlı; canlandırılabilir.",
+      "in": ["Giriş 1", "Giriş 2", "Giriş 3"],
+      "p": {
+        "kod": "Kod",
+        "a": "A (u_a)",
+        "b": "B (u_b)",
+        "c": "C (u_c)",
+        "d": "D (u_d)",
+        "renk": "Renk (u_renk)"
+      },
+      "h": {
+        "kod": "Fragment shader gövdesi. vUv, uTime, uRes, t0–t2 (girişler), h0–h2 (bağlı mı) ve asp, rot, hsv2rgb, fbm gibi yardımcılar hazır. Sonucu o değişkenine yaz. Yazmayı bırakınca derlenir; hata olursa son çalışan sürüm görünür."
+      },
+      "line": "{n}. satır:"
+    },
+    "kose": {
+      "name": "Köşe Sabitle",
+      "desc": "Projeksiyon eşleme: görüntünün dört köşesini duvara, kutuya ya da dekora oturt. Modül seçiliyken köşeleri önizlemede sürükle.",
+      "in": ["Görüntü"],
+      "p": {
+        "k1x": "Sol alt X",
+        "k1y": "Sol alt Y",
+        "k2x": "Sağ alt X",
+        "k2y": "Sağ alt Y",
+        "k3x": "Sağ üst X",
+        "k3y": "Sağ üst Y",
+        "k4x": "Sol üst X",
+        "k4y": "Sol üst Y",
+        "yum": "Kenar yumuşaklığı",
+        "izgara": "Hizalama ızgarası"
+      },
+      "act": {
+        "sifirla": "Köşeleri sıfırla"
+      },
+      "h": {
+        "izgara": "Projeksiyonu yüzeye oturturken görüntünün üstüne 8×8 çizgi çizer.",
+        "yum": "Kenarları yumuşatır: iki projektörün üst üste bindiği yerde geçiş için."
+      }
     }
   },
   "export": {
@@ -2324,5 +2367,14 @@
     "steps_n": "{n} adım",
     "level_temel": "Temel",
     "level_proje": "Proje yap: karmaşık sahneler"
+  },
+  "cues": {
+    "save": "Kaydet",
+    "time": "Geçiş {s} sn",
+    "time_title": "Sahneye geçiş süresi (dokundukça değişir)",
+    "saved": "Sahne {n} kaydedildi",
+    "recall": "Sahne {n}: dokun, gelsin",
+    "overwrite": "Sahne {n}: üstüne kaydet",
+    "empty": "Boş yuva {n}: dokun, o anki ayarlar kaydedilsin"
   }
 }

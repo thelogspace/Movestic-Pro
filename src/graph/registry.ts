@@ -72,6 +72,8 @@ import { iridescent } from '../nodes/material/iridescent';
 import { prism } from '../nodes/material/prism';
 import { glass } from '../nodes/material/glass';
 import { switchNode } from '../nodes/effects/switch';
+import { customGlsl } from '../nodes/effects/custom-glsl';
+import { cornerPin } from '../nodes/effects/corner-pin';
 import { chromaKey } from '../nodes/effects/chroma-key';
 import { accumulate } from '../nodes/numbers/accumulate';
 import { output } from '../nodes/output/output';
@@ -132,6 +134,8 @@ const ALL: NodeDef[] = [
   emboss,
   mirrorTile,
   switchNode,
+  customGlsl,
+  cornerPin,
   geometry,
   render,
   lfo,

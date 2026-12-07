@@ -6,6 +6,11 @@ import type { NumParam, SelParam } from '../src/core/types';
 import { CURVE_N, curveAt, curveStr, curveVals } from '../src/graph/params';
 import { MODEL_N, MODEL_ROWS, MODEL_W, surfaceSamples } from '../src/nodes/particles/model-emit';
 import { seeded } from '../src/core/math';
+import { defaults } from '../src/graph/params';
+import { normalize } from '../src/graph/project';
+import { CUE_SLOTS, ease, morph, normalizeCues, snapshot } from '../src/live/cue-data';
+import { fixLog } from '../src/nodes/effects/custom-glsl';
+import { invert3, squareToQuad, type Quad } from '../src/nodes/effects/corner-pin';
 
 const def = T['parcacik'];
 
@@ -95,5 +100,103 @@ describe('Model emitter', () => {
   });
   it('model sample count fits the texture layout', () => {
     expect(MODEL_N).toBe(MODEL_W * MODEL_ROWS);
+  });
+});
+
+describe('Custom GLSL', () => {
+  it('maps compiler line numbers to the user code', () => {
+    const log = "ERROR: 0:47: 'foo' : undeclared identifier\nERROR: 0:48: '' : compilation terminated";
+    expect(fixLog(log, 40, (n) => `L${n}:`)).toBe("L7: 'foo' : undeclared identifier\nL8: '' : compilation terminated");
+  });
+  it('is registered with a code parameter and an animatable slider set', () => {
+    const d = T['glsl'];
+    expect(d?.ps.find((p) => 'k' in p && p.k === 'kod')).toMatchObject({ t: 'text', code: true });
+    expect(d?.ps.filter((p) => p.t === 'num')).toHaveLength(4);
+  });
+});
+
+describe('Corner pin', () => {
+  const apply = (m: number[], u: number, v: number) => {
+    const w = (m[6] ?? 0) * u + (m[7] ?? 0) * v + (m[8] ?? 1);
+    return [
+      ((m[0] ?? 0) * u + (m[1] ?? 0) * v + (m[2] ?? 0)) / w,
+      ((m[3] ?? 0) * u + (m[4] ?? 0) * v + (m[5] ?? 0)) / w,
+    ];
+  };
+  it('maps the unit square corners onto the quad (projective and affine)', () => {
+    for (const q of [
+      [0.1, 0.05, 0.9, 0.2, 0.8, 0.95, 0.15, 0.85],
+      [0, 0, 1, 0, 1, 1, 0, 1],
+      [0.2, 0.1, 0.7, 0.1, 0.9, 0.6, 0.4, 0.6],
+    ] as Quad[]) {
+      const m = squareToQuad(q);
+      const c = [
+        [0, 0],
+        [1, 0],
+        [1, 1],
+        [0, 1],
+      ];
+      c.forEach(([u, v], i) => {
+        const [x, y] = apply(m, u ?? 0, v ?? 0);
+        expect(x).toBeCloseTo(q[i * 2] ?? 0, 6);
+        expect(y).toBeCloseTo(q[i * 2 + 1] ?? 0, 6);
+      });
+      const back = apply(invert3(m), q[4], q[5]);
+      expect(back[0]).toBeCloseTo(1, 6);
+      expect(back[1]).toBeCloseTo(1, 6);
+    }
+  });
+  it('singular matrices fall back to identity', () => {
+    expect(invert3([0, 0, 0, 0, 0, 0, 0, 0, 0])).toEqual([1, 0, 0, 0, 1, 0, 0, 0, 1]);
+  });
+});
+
+describe('Scene memory', () => {
+  const nodes = [
+    {
+      id: 'pc1',
+      type: 'parcacik',
+      x: 0,
+      y: 0,
+      p: { ...defaults(T['parcacik']?.ps ?? []), boyut: 4, renk1: '#000000', iz: 0 },
+    },
+  ];
+  it('snapshots only numeric, select, toggle and color settings', () => {
+    const c = snapshot(nodes, (k) => T[k]);
+    expect(c.pc1?.boyut).toBe(4);
+    expect(c.pc1?.renk1).toBe('#000000');
+    expect(c.pc1?.boyutegri).toBeUndefined(); // eğri sahneye girmez
+  });
+  it('morphs numbers and colors linearly, switches toggles at half way', () => {
+    const ps = T['parcacik']?.ps ?? [];
+    const a = { boyut: 2, renk1: '#000000', iz: 0 };
+    const b = { boyut: 6, renk1: '#ffffff', iz: 1 };
+    expect(morph(a, b, ps, 0.25)).toMatchObject({ boyut: 3, renk1: '#404040', iz: 0 });
+    expect(morph(a, b, ps, 0.75)).toMatchObject({ boyut: 5, iz: 1 });
+    expect(morph(a, b, ps, 1)).toMatchObject(b);
+  });
+  it('cleans loaded cues: unknown nodes, bad values and extra slots are dropped', () => {
+    const raw = [
+      { pc1: { boyut: '5', renk1: 'red', sekil: 999, yok: 1 }, ghost1: { a: 1 } },
+      null,
+      'x',
+      ...Array(9).fill(null),
+    ];
+    const out = normalizeCues(raw, nodes, (k) => T[k]);
+    expect(out).toHaveLength(CUE_SLOTS);
+    expect(out[0]).toEqual({ pc1: { boyut: 5, sekil: SHAPES.length - 1 } });
+    expect(out[1]).toBeNull();
+    expect(out[2]).toBeNull();
+  });
+  it('round-trips through the project file', () => {
+    const file = { app: 'ilmek', v: 2, res: { q: 1, a: 0 }, nodes, wires: [], cues: [{ pc1: { boyut: 9 } }] };
+    expect(normalize(file).cues?.[0]).toEqual({ pc1: { boyut: 9 } });
+    expect(normalize({ ...file, cues: [] }).cues).toBeUndefined();
+  });
+  it('eases smoothly from 0 to 1', () => {
+    expect(ease(0)).toBe(0);
+    expect(ease(1)).toBe(1);
+    expect(ease(0.5)).toBe(0.5);
+    expect(ease(2)).toBe(1);
   });
 });

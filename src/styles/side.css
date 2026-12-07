@@ -13,6 +13,53 @@
   flex: none;
   overflow: hidden;
 }
+/* Köşe Sabitle tutamaçları (önizlemenin üstünde) */
+#pins {
+  position: fixed;
+  inset: 0;
+  z-index: 58;
+  pointer-events: none;
+}
+body.fs #pins {
+  z-index: 101;
+}
+#pins[hidden] {
+  display: none;
+}
+#pins svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+#pins polygon {
+  fill: #ff7a5914;
+  stroke: var(--acc);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+#pins button {
+  position: absolute;
+  left: -14px;
+  top: -14px;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 50%;
+  border: 3px solid var(--acc);
+  background: #16131bcc;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+  color: var(--ink);
+  font:
+    700 11px/22px system-ui,
+    sans-serif;
+}
+#pins button::after {
+  content: attr(aria-label);
+}
 #glc {
   position: absolute;
   inset: 0;
@@ -132,6 +179,37 @@
 .row.wide,
 .row.lk {
   grid-template-columns: 92px minmax(0, 1fr);
+}
+/* kod alanı (özel shader) */
+.row.code {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+.row.code textarea {
+  font:
+    12.5px/1.45 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Consolas,
+    monospace;
+  white-space: pre;
+  overflow: auto;
+  tab-size: 2;
+  min-height: 220px;
+  resize: vertical;
+}
+.cerr {
+  margin: 0;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: #ff5a5a1f;
+  color: #ff9a9a;
+  font:
+    12px/1.4 ui-monospace,
+    Menlo,
+    Consolas,
+    monospace;
+  white-space: pre-wrap;
 }
 /* elle çizilen ömür eğrisi: etiket üstte, çizim tam genişlikte; dokunmada sayfa kaymaz */
 .row.crv {

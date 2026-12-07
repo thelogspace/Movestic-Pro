@@ -49,7 +49,9 @@
     "export": "Final export",
     "export_sub": "video with audio, duration and quality",
     "out": "Send to display",
-    "out_sub": "projector, second screen, fullscreen output"
+    "out_sub": "projector, second screen, fullscreen output",
+    "cues": "Scene memory",
+    "cues_sub": "8 slots, recall with a smooth morph"
   },
   "tpl": {
     "title": "Ready-made scenes",
@@ -1889,6 +1891,47 @@
       "act": {
         "sifirla": "Reset"
       }
+    },
+    "glsl": {
+      "name": "Custom Shader (GLSL)",
+      "desc": "Write your own GLSL: process the inputs or generate an image from scratch. Four sliders and a color feed the code and can be animated.",
+      "in": ["Input 1", "Input 2", "Input 3"],
+      "p": {
+        "kod": "Code",
+        "a": "A (u_a)",
+        "b": "B (u_b)",
+        "c": "C (u_c)",
+        "d": "D (u_d)",
+        "renk": "Color (u_renk)"
+      },
+      "h": {
+        "kod": "Fragment shader body. vUv, uTime, uRes, t0–t2 (inputs), h0–h2 (connected?) and helpers such as asp, rot, hsv2rgb, fbm are ready. Write the result to o. It compiles when you stop typing; on errors the last working version stays visible."
+      },
+      "line": "line {n}:"
+    },
+    "kose": {
+      "name": "Corner Pin",
+      "desc": "Projection mapping: fit the four corners of the image onto a wall, a box or a set piece. With the module selected, drag the corners in the preview.",
+      "in": ["Image"],
+      "p": {
+        "k1x": "Bottom left X",
+        "k1y": "Bottom left Y",
+        "k2x": "Bottom right X",
+        "k2y": "Bottom right Y",
+        "k3x": "Top right X",
+        "k3y": "Top right Y",
+        "k4x": "Top left X",
+        "k4y": "Top left Y",
+        "yum": "Edge softness",
+        "izgara": "Alignment grid"
+      },
+      "act": {
+        "sifirla": "Reset corners"
+      },
+      "h": {
+        "izgara": "Draws an 8×8 grid over the image while you fit the projection to the surface.",
+        "yum": "Softens the edges: for blending where two projectors overlap."
+      }
     }
   },
   "export": {
@@ -2324,5 +2367,14 @@
     "steps_n": "{n} steps",
     "level_temel": "Basics",
     "level_proje": "Build a project: complex scenes"
+  },
+  "cues": {
+    "save": "Save",
+    "time": "Morph {s} s",
+    "time_title": "Morph time to the scene (tap to change)",
+    "saved": "Scene {n} saved",
+    "recall": "Scene {n}: tap to recall",
+    "overwrite": "Scene {n}: save over it",
+    "empty": "Empty slot {n}: tap to save the current settings"
   }
 }
