@@ -169,6 +169,8 @@ interface GpuMesh {
   n: number;
   type: number;
   bufs: WebGLBuffer[];
+  /** yerel sınır kutusu: x0, y0, z0, x1, y1, z1 (zemin yüksekliği için) */
+  bb: [number, number, number, number, number, number];
 }
 const CACHE = new Map<number, GpuMesh>();
 
@@ -206,7 +208,16 @@ export function mesh(kind: number): GpuMesh {
   const big = m.P.length / 3 > 65535;
   gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, big ? new Uint32Array(m.I) : new Uint16Array(m.I), gl.STATIC_DRAW);
   gl.bindVertexArray(null);
-  const out = { vao, n: m.I.length, type: big ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, bufs };
+  const lo = [Infinity, Infinity, Infinity];
+  const hi = [-Infinity, -Infinity, -Infinity];
+  for (let i = 0; i < m.P.length; i += 3)
+    for (let k = 0; k < 3; k++) {
+      const v = m.P[i + k] ?? 0;
+      lo[k] = Math.min(lo[k] ?? v, v);
+      hi[k] = Math.max(hi[k] ?? v, v);
+    }
+  const bb = [...lo, ...hi] as GpuMesh['bb'];
+  const out = { vao, n: m.I.length, type: big ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, bufs, bb };
   CACHE.set(kind, out);
   return out;
 }

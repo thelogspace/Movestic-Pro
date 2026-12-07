@@ -431,6 +431,22 @@
     "anim_noise_pulse": {
       "name": "Nefes Alan Doku",
       "desc": "Gürültünün ölçeği ve hızı gidip gelen zaman çizelgesiyle büyüyüp küçülür"
+    },
+    "light_studio": {
+      "name": "Işık Stüdyosu",
+      "desc": "Ana ışık, dolgu ve kenar ışığıyla PBR küreler; zemine yumuşak gölge düşer"
+    },
+    "light_point_orbit": {
+      "name": "Dönen Lamba",
+      "desc": "Turuncu nokta ışık iki LFO ile küplerin arasında daire çizer; ışık uzaklıkla söner"
+    },
+    "light_shadow_catcher": {
+      "name": "Gölge Yakalayıcı",
+      "desc": "Zemin yalnız gölge olarak çizilir; 3B nesneler gölgeleriyle birlikte arka planın üstüne oturur"
+    },
+    "light_sunset": {
+      "name": "Gün Doğumundan Batımına",
+      "desc": "Güneşin yönü, yüksekliği ve gücü zaman çizelgesinde: gölgeler uzar, kısalır, döner"
     }
   },
   "viewer": {
@@ -589,7 +605,9 @@
     "gorunurluk": "Görünürlük ve ışık",
     "suru": "Sürü",
     "mapping": "3B mapping efekti",
-    "harman": "Kenar harmanlama"
+    "harman": "Kenar harmanlama",
+    "isiklar": "Işıklar",
+    "golgeler": "Gölge ve zemin"
   },
   "shared": {
     "p": {
@@ -1195,7 +1213,7 @@
       },
       "o": {
         "sek": ["Küp", "Küre", "Simit", "Silindir", "Koni", "Düzlem", "Model (OBJ)"],
-        "diz": ["Izgara", "Çember", "Spiral", "Rastgele"]
+        "diz": ["Izgara", "Çember", "Spiral", "Rastgele", "Zemin ızgarası"]
       },
       "h": {
         "model": "Wavefront .obj dosyası seç (Blender, Maya, 3ds Max ve çoğu 3B programdan dışa aktarılır). Model ortalanıp boyutlandırılır; malzemeler yok sayılır, renk modülden gelir. Dosya projeyle kaydedilmez: projeyi yeniden açınca modeli tekrar seç."
@@ -1219,8 +1237,8 @@
         "aci": "Kamera açısı",
         "yuk": "Kamera yüksekliği",
         "fov": "Görüş açısı",
-        "isik": "Işık yönü",
-        "irenk": "Işık rengi",
+        "isik": "Ana ışık yönü",
+        "irenk": "Ana ışık rengi",
         "ort": "Ortam ışığı",
         "kenar": "Kenar ışığı",
         "sis": "Sis",
@@ -1246,7 +1264,24 @@
         "mdol": "Doluluk",
         "mbol": "Ölçek",
         "mkar": "Gölgelemeyi karart",
-        "kap": "Doku kaplama"
+        "kap": "Doku kaplama",
+        "iyuk": "Ana ışık yüksekliği",
+        "iguc": "Ana ışık gücü",
+        "dguc": "Dolgu ışığı",
+        "daci": "Dolgu yönü",
+        "dyuk": "Dolgu yüksekliği",
+        "drenk": "Dolgu rengi",
+        "nguc": "Nokta ışık",
+        "nrenk": "Nokta ışık rengi",
+        "nx": "Nokta X",
+        "ny": "Nokta Y",
+        "nz": "Nokta Z",
+        "nmen": "Nokta menzili",
+        "golge": "Gölge",
+        "gyum": "Gölge yumuşaklığı",
+        "gkoyu": "Gölge koyuluğu",
+        "zemin": "Zemin",
+        "zrenk": "Zemin rengi"
       },
       "o": {
         "gol": [
@@ -1275,7 +1310,8 @@
           "Dönen ışık"
         ],
         "meksen": ["Aşağıdan yukarı", "Soldan sağa", "Önden arkaya", "Merkezden dışa"],
-        "kap": ["UV (modelin kendi)", "Üç düzlemli", "Ekrandan (projektörden)"]
+        "kap": ["UV (modelin kendi)", "Üç düzlemli", "Ekrandan (projektörden)"],
+        "zemin": ["Yok", "Zemin", "Yalnız gölge"]
       },
       "act": {
         "kalibre": "Kalibre et",
@@ -1291,7 +1327,12 @@
         "mfx": "Tarama, dolma, ızgara ve halkalar modelin gerçek boyutuna göre gezer. Kenar çizgileri küp gibi köşeli nesnelerin kenarlarını yakar. Yüz parlaması her yüzü ayrı yakıp söndürür.",
         "mkar": "1: nesnenin kendisi karanlık kalır, yalnız efekt ışığı yansır (beyaz nesneye yansıtırken en temiz görünüm).",
         "gol": "Derinlik / konum / UV haritası: modelin verisini görüntü olarak verir; başka efektlere maske ya da bükme haritası olarak bağla.",
-        "kap": "Ekrandan: doku projektörden düz yansıtılır gibi, yalnız modelin üstünde görünür. Üç düzlemli: UV'si olmayan modellerde dokuyu dikişsiz sarar."
+        "kap": "Ekrandan: doku projektörden düz yansıtılır gibi, yalnız modelin üstünde görünür. Üç düzlemli: UV'si olmayan modellerde dokuyu dikişsiz sarar.",
+        "isik": "Kameraya göre açı: 0 kameranın arkasından, 90 yandan.",
+        "dguc": "İkinci yönlü ışık: gölgede kalan tarafı başka renkle aydınlatır. 0 kapalı.",
+        "nguc": "Sahnede bir noktadan saçılan ışık; uzaklaştıkça söner. Konumu modelin boyutuna göredir; LFO ya da zaman çizelgesiyle gezdirilebilir. 0 kapalı.",
+        "golge": "Ana ışık gölge düşürür: model kendi üstüne ve zemine gölge verir.",
+        "zemin": "Yalnız gölge: zemin görünmez, yalnız gölge kalır. Saydam arkaplanla başka görüntünün üstüne bindirmek için."
       }
     },
     "lfo": {
@@ -2916,6 +2957,23 @@
           "Zamanı başa al (kaydırıcıyı en sola çek) ve <b>İlerleme</b>'yi 0 yap: yazı başta gizli, sonra zaman çizelgesine göre girer.",
           "Oynat'a bas: yazı girer ve büyür. Süre ve <b>Döngü / Bir kez / Gidip gel</b> şeridin üstünde.",
           "Her sayısal ayar böyle canlandırılır: kamera, mapping efekti, parçacık, renk ayarları. Dışa aktarırken zaman baştan başlar. Hazır sahnelerde <b>Kamera Uçuşu</b> ve <b>Mapping Gösterisi</b>'ne bak."
+        ]
+      },
+      "p_isik": {
+        "title": "Işık ve gölge",
+        "desc": "3B sahneye gölge, zemin, dolgu ve nokta ışık ekle; ışığı LFO ile gezdir, gölge yakalayıcıyla bitir",
+        "steps": [
+          "Renkli küreler hazır. Render'da <b>Gölge ve zemin</b> grubunu aç ve <b>Gölge</b>'yi aç: küreler birbirine gölge düşürür.",
+          "<b>Zemin</b>'i <b>Zemin</b> yap: nesnelerin altına, gölgeleri alan bir yer gelir. Rengini <b>Zemin rengi</b>'nden değiştirebilirsin.",
+          "<b>Işıklar</b> grubunda <b>Ana ışık yönü</b>'nı değiştir: ana ışık sahnenin çevresinde döner, gölgeler de onunla döner.",
+          "<b>Ana ışık yüksekliği</b>'ni düşür: güneş batarken olduğu gibi gölgeler uzar.",
+          "<b>Gölge yumuşaklığı</b>'nı artır: gölgenin kenarı bulanıklaşır, bulutlu bir gün gibi.",
+          "<b>Dolgu ışığı</b>'nı aç: karşı yönden gelen mavimsi ikinci ışık karanlık yüzleri açar.",
+          "<b>Nokta ışık</b>'ı aç: sahnenin içinde turuncu bir lamba yanar; ışığı uzaklıkla söner.",
+          "Lambayı hareket ettirelim: + düğmesiyle bir <b>LFO</b> ekle (Sayı kategorisi).",
+          "LFO'nun çıkışını Render'ın <b>Nokta X</b> ayarına bağla: lamba kürelerin arasında gidip gelir.",
+          "<b>Zemin</b>'i <b>Yalnız gölge</b> yap: zemin kaybolur, gölgeler kalır. <b>Saydam arka plan</b>'ı da açarsan nesneler gölgeleriyle birlikte kameranın ya da bir videonun üstüne oturur.",
+          "Hepsi bu. Hazır sahnelerde <b>Işık Stüdyosu</b>, <b>Dönen Lamba</b>, <b>Gölge Yakalayıcı</b> ve <b>Gün Doğumundan Batımına</b>'ya bak."
         ]
       }
     },

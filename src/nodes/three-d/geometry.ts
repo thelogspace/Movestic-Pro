@@ -40,12 +40,13 @@ export function buildGeo(n: GraphNode, rt: Runtime): Geo {
     p[0] = p[1] = p[2] = 0;
     const f = count > 1 ? i / (count - 1) : 0;
     if (count > 1) {
-      if (lay === 0) {
+      if (lay === 0 || lay === 4) {
+        // 0: dikey ızgara (duvar), 4: zemin ızgarası (yere yayılır, ışık/gölge sahneleri için)
         const side = Math.ceil(Math.sqrt(count));
         const rows = Math.ceil(count / side);
         const st = sp / Math.max(side - 1, 1);
         p[0] = ((i % side) - (side - 1) / 2) * st;
-        p[1] = ((rows - 1) / 2 - Math.floor(i / side)) * st;
+        p[lay === 4 ? 2 : 1] = ((rows - 1) / 2 - Math.floor(i / side)) * st;
       } else if (lay === 1) {
         const a = (i / count) * TAU;
         p[0] = Math.cos(a) * sp * 0.5;
@@ -89,7 +90,7 @@ export const geometry: NodeDef = {
     C('renk', '#ff7a59'),
     N('cesit', 0, 1, 0),
     N('kopya', 1, 150, 1, 1),
-    S('diz', 4),
+    S('diz', 5),
     N('yay', 0.5, 12, 3, 0.1),
     N('dalga', 0, 2, 0),
   ],

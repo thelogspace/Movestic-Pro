@@ -470,7 +470,7 @@ body.conn .pin span {
     height: 34px;
   }
 }
-body.cues:not(.sheet) #toast {
+body.cues:not(.sheet):not(.fs) #toast {
   bottom: calc(150px + max(env(safe-area-inset-bottom), var(--vb, 0px)));
 }
 
@@ -503,10 +503,10 @@ body.tlon .fabs {
 body.tlon #cues {
   bottom: calc(var(--tlh) + 76px + max(env(safe-area-inset-bottom), var(--vb, 0px)));
 }
-body.tlon:not(.sheet) #toast {
+body.tlon:not(.sheet):not(.fs) #toast {
   bottom: calc(var(--tlh) + 80px + max(env(safe-area-inset-bottom), var(--vb, 0px)));
 }
-body.tlon.cues:not(.sheet) #toast {
+body.tlon.cues:not(.sheet):not(.fs) #toast {
   bottom: calc(var(--tlh) + 144px + max(env(safe-area-inset-bottom), var(--vb, 0px)));
 }
 .tlh {

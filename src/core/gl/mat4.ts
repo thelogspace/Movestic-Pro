@@ -19,6 +19,38 @@ export function perspective(out: Float32Array, fov: number, aspect: number, near
   return out;
 }
 
+/** Dik (ortografik) izdüşüm: gölge haritası için yönlü ışığın kutusu. */
+export function ortho(
+  out: Float32Array,
+  l: number,
+  r: number,
+  b: number,
+  t: number,
+  near: number,
+  far: number,
+): Float32Array {
+  out.fill(0);
+  out[0] = 2 / (r - l);
+  out[5] = 2 / (t - b);
+  out[10] = -2 / (far - near);
+  out[12] = -(r + l) / (r - l);
+  out[13] = -(t + b) / (t - b);
+  out[14] = -(far + near) / (far - near);
+  out[15] = 1;
+  return out;
+}
+
+/** out = a · b (sütun öncelikli). */
+export function mul(out: Float32Array, a: Float32Array, b: Float32Array): Float32Array {
+  for (let c = 0; c < 4; c++)
+    for (let r = 0; r < 4; r++) {
+      let s = 0;
+      for (let k = 0; k < 4; k++) s += (a[k * 4 + r] ?? 0) * (b[c * 4 + k] ?? 0);
+      out[c * 4 + r] = s;
+    }
+  return out;
+}
+
 export function lookAt(out: Float32Array, eye: V3, center: V3, up: V3): Float32Array {
   const z = norm([eye[0] - center[0], eye[1] - center[1], eye[2] - center[2]]);
   const x = norm([up[1] * z[2] - up[2] * z[1], up[2] * z[0] - up[0] * z[2], up[0] * z[1] - up[1] * z[0]]);

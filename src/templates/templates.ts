@@ -10,6 +10,7 @@ import { markBaseline } from '../library/library';
 import { LIVE_MORE } from './live-more';
 import { MAPPING, MULTI, TRACKING } from './mapping';
 import { ANIM_TPL } from './anim';
+import { LIGHT_TPL } from './light';
 import { toggleTimeline } from '../live/timeline';
 
 export { build } from './build';
@@ -756,6 +757,7 @@ export const TEMPLATES: Template[] = [
   ...MULTI,
   ...TRACKING,
   ...ANIM_TPL,
+  ...LIGHT_TPL,
   { key: 'empty', cat: 'efekt', g: () => build([['o', 'cikis', 0, 0, {}]], []) },
 ];
 

@@ -21,6 +21,10 @@ const fxIn =
   (p: Params) =>
     k.includes(Number(p.mfx));
 const hide = () => false;
+const fillOn = (p: Params) => Number(p.dguc) > 0;
+const pointOn = (p: Params) => Number(p.nguc) > 0;
+const shadowOn = (p: Params) => !!Number(p.golge);
+const scale = (c: [number, number, number], k: number): [number, number, number] => [c[0] * k, c[1] * k, c[2] * k];
 
 /** Kalibre kamera ayarları (gizli; kalibrasyon tutamaçları yazar). */
 export const CAM_PARAM: Record<(typeof CAM_KEYS)[number], string> = {
@@ -101,13 +105,32 @@ export const render: NodeDef = {
     N('mkar', 0, 1, 0, 0.01, fxOn),
     Grp('gorunurluk'),
     S('kap', 3),
-    N('isik', -180, 180, 35, 1),
-    C('irenk', '#fff4e6'),
-    N('ort', 0, 1, 0.22),
-    N('kenar', 0, 2, 0.6),
     N('sis', 0, 1, 0),
     C('arka', '#120f17'),
     B('seffaf'),
+    Grp('isiklar'),
+    N('isik', -180, 180, 35, 1),
+    N('iyuk', -10, 90, 41, 1),
+    N('iguc', 0, 3, 1, 0.01),
+    C('irenk', '#fff4e6'),
+    N('ort', 0, 1, 0.22),
+    N('kenar', 0, 2, 0.6),
+    N('dguc', 0, 3, 0, 0.01),
+    N('daci', -180, 180, -120, 1, fillOn),
+    N('dyuk', -30, 90, 15, 1, fillOn),
+    C('drenk', '#8fb6ff', fillOn),
+    N('nguc', 0, 6, 0, 0.01),
+    C('nrenk', '#ffb36b', pointOn),
+    N('nx', -4, 4, 1.2, 0.01, pointOn),
+    N('ny', -4, 4, 0.8, 0.01, pointOn),
+    N('nz', -4, 4, 1.2, 0.01, pointOn),
+    N('nmen', 0.5, 10, 3, 0.05, pointOn),
+    Grp('golgeler', true),
+    B('golge'),
+    N('gyum', 0, 1, 0.35, 0.01, shadowOn),
+    N('gkoyu', 0, 1, 0.8, 0.01, shadowOn),
+    S('zemin', 3),
+    C('zrenk', '#2a2530', (p) => Number(p.zemin) === 1),
   ],
   run(n, rt) {
     GEOS.length = 0;
@@ -144,7 +167,18 @@ export const render: NodeDef = {
         mode: sel(n, 'gol'),
         bg: rgb(n.p.arka),
         bgA: sel(n, 'seffaf') ? 0 : 1,
-        lc: rgb(n.p.irenk),
+        lc: scale(rgb(n.p.irenk), P(n, 'iguc')),
+        lel: P(n, 'iyuk') * DEG,
+        fill:
+          P(n, 'dguc') > 0
+            ? { az: P(n, 'daci') * DEG, el: P(n, 'dyuk') * DEG, c: scale(rgb(n.p.drenk), P(n, 'dguc')) }
+            : null,
+        point:
+          P(n, 'nguc') > 0
+            ? { p: [P(n, 'nx'), P(n, 'ny'), P(n, 'nz')], c: scale(rgb(n.p.nrenk), P(n, 'nguc')), range: P(n, 'nmen') }
+            : null,
+        shadow: sel(n, 'golge') ? { soft: P(n, 'gyum'), dark: P(n, 'gkoyu') } : null,
+        ground: sel(n, 'zemin') ? { mode: sel(n, 'zemin'), col: rgb(n.p.zrenk) } : null,
         amb: P(n, 'ort'),
         rim: P(n, 'kenar'),
         fog: P(n, 'sis'),

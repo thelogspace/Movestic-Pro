@@ -431,6 +431,22 @@
     "anim_noise_pulse": {
       "name": "Breathing Texture",
       "desc": "Noise scale and speed grow and shrink on a ping-pong timeline"
+    },
+    "light_studio": {
+      "name": "Light Studio",
+      "desc": "PBR spheres with key, fill and rim lights; soft shadows fall on the ground"
+    },
+    "light_point_orbit": {
+      "name": "Orbiting Lamp",
+      "desc": "An orange point light circles between the cubes, driven by two LFOs; it fades with distance"
+    },
+    "light_shadow_catcher": {
+      "name": "Shadow Catcher",
+      "desc": "The ground is drawn only as shadow, so 3D objects sit on top of the background with their shadows"
+    },
+    "light_sunset": {
+      "name": "Sunrise to Sunset",
+      "desc": "Sun direction, height and strength on the timeline: shadows stretch, shrink and turn"
     }
   },
   "viewer": {
@@ -589,7 +605,9 @@
     "gorunurluk": "Visibility and light",
     "suru": "Flocking",
     "mapping": "3D mapping effect",
-    "harman": "Edge blending"
+    "harman": "Edge blending",
+    "isiklar": "Lights",
+    "golgeler": "Shadow and ground"
   },
   "shared": {
     "p": {
@@ -1195,7 +1213,7 @@
       },
       "o": {
         "sek": ["Cube", "Sphere", "Torus", "Cylinder", "Cone", "Plane", "Model (OBJ)"],
-        "diz": ["Grid", "Circle", "Spiral", "Random"]
+        "diz": ["Grid", "Circle", "Spiral", "Random", "Floor grid"]
       },
       "h": {
         "model": "Choose a Wavefront .obj file (exported by Blender, Maya, 3ds Max and most 3D apps). The model is centered and resized; materials are ignored, color comes from the module. The file is not saved with the project: pick the model again after reopening."
@@ -1219,8 +1237,8 @@
         "aci": "Camera angle",
         "yuk": "Camera height",
         "fov": "Field of view",
-        "isik": "Light direction",
-        "irenk": "Light color",
+        "isik": "Key light direction",
+        "irenk": "Key light colour",
         "ort": "Ambient light",
         "kenar": "Rim light",
         "sis": "Fog",
@@ -1246,7 +1264,24 @@
         "mdol": "Fill level",
         "mbol": "Scale",
         "mkar": "Darken shading",
-        "kap": "Texture mapping"
+        "kap": "Texture mapping",
+        "iyuk": "Key light height",
+        "iguc": "Key light strength",
+        "dguc": "Fill light",
+        "daci": "Fill direction",
+        "dyuk": "Fill height",
+        "drenk": "Fill colour",
+        "nguc": "Point light",
+        "nrenk": "Point light colour",
+        "nx": "Point X",
+        "ny": "Point Y",
+        "nz": "Point Z",
+        "nmen": "Point range",
+        "golge": "Shadow",
+        "gyum": "Shadow softness",
+        "gkoyu": "Shadow darkness",
+        "zemin": "Ground",
+        "zrenk": "Ground colour"
       },
       "o": {
         "gol": [
@@ -1275,7 +1310,8 @@
           "Rotating light"
         ],
         "meksen": ["Bottom to top", "Left to right", "Front to back", "Center outward"],
-        "kap": ["UV (model's own)", "Triplanar", "From screen (projector)"]
+        "kap": ["UV (model's own)", "Triplanar", "From screen (projector)"],
+        "zemin": ["None", "Ground", "Shadow only"]
       },
       "act": {
         "kalibre": "Calibrate",
@@ -1291,7 +1327,12 @@
         "mfx": "Scan, fill, grid and rings travel by the model's real size. Edge lines light the edges of angular objects like a cube. Face flash lights each face on its own.",
         "mkar": "1: the object itself stays dark and only the effect light is projected (cleanest look on a white object).",
         "gol": "Depth / position / UV map: outputs the model's data as an image; connect it to other effects as a mask or warp map.",
-        "kap": "From screen: the texture is projected straight from the projector, visible only on the model. Triplanar: wraps the texture seamlessly on models without UVs."
+        "kap": "From screen: the texture is projected straight from the projector, visible only on the model. Triplanar: wraps the texture seamlessly on models without UVs.",
+        "isik": "Angle relative to the camera: 0 from behind the camera, 90 from the side.",
+        "dguc": "A second directional light: lights the shadowed side with another colour. 0 is off.",
+        "nguc": "Light spreading from one point in the scene; it fades with distance. The position is relative to the model size; move it with an LFO or the timeline. 0 is off.",
+        "golge": "The key light casts shadows: the model shadows itself and the ground.",
+        "zemin": "Shadow only: the ground is invisible and only the shadow remains. For laying over another image with a transparent background."
       }
     },
     "lfo": {
@@ -2916,6 +2957,23 @@
           "Move the time back to the start (slider all the way left) and set <b>Progress</b> to 0: the text starts hidden, then enters along the timeline.",
           "Press Play: the text enters and grows. Length and <b>Loop / Once / Ping-pong</b> are above the track.",
           "Any number setting can be animated like this: camera, mapping effect, particles, colour settings. Exports start from time zero. See <b>Camera Flight</b> and <b>Mapping Show</b> in the examples."
+        ]
+      },
+      "p_isik": {
+        "title": "Light and shadow",
+        "desc": "Add shadows, a ground, fill and point lights to a 3D scene; move the light with an LFO and finish with a shadow catcher",
+        "steps": [
+          "Coloured spheres are ready. In Render open the <b>Shadow and ground</b> group and turn on <b>Shadow</b>: the spheres cast shadows on each other.",
+          "Set <b>Ground</b> to <b>Ground</b>: a floor that catches the shadows appears under the objects. Change its colour with <b>Ground colour</b>.",
+          "In the <b>Lights</b> group change <b>Key light direction</b>: the key light circles the scene and the shadows turn with it.",
+          "Lower <b>Key light height</b>: the shadows stretch, like at sunset.",
+          "Raise <b>Shadow softness</b>: the shadow edge blurs, like on a cloudy day.",
+          "Turn up the <b>Fill light</b>: a bluish second light from the other side opens up the dark faces.",
+          "Turn up the <b>Point light</b>: an orange lamp glows inside the scene; its light fades with distance.",
+          "Let's move the lamp: add an <b>LFO</b> with the + button (Numbers category).",
+          "Connect the LFO output to Render's <b>Point X</b>: the lamp swings between the spheres.",
+          "Set <b>Ground</b> to <b>Shadow only</b>: the floor disappears but the shadows stay. Turn on <b>Transparent background</b> too and the objects sit with their shadows on top of a camera or video.",
+          "That's it. In the examples see <b>Light Studio</b>, <b>Orbiting Lamp</b>, <b>Shadow Catcher</b> and <b>Sunrise to Sunset</b>."
         ]
       }
     },

@@ -896,6 +896,44 @@ const PROJECT: Tutorial[] = [
       look('#tl'),
     ],
   },
+  {
+    key: 'p_isik',
+    level: 'proje',
+    uses: ['geometri', 'render', 'lfo', 'cikis'],
+    steps: (a) => [
+      withScene(
+        () =>
+          a.fresh(
+            [
+              ['g', 'geometri', 20, 60, { sek: 1, kopya: 6, diz: 1, yay: 3.2, boy: 0.8, cesit: 0.7, dhiz: 0 }],
+              ['r', 'render', 290, 60, { gol: 5, mes: 7.5, yor: 8, yuk: 24 }],
+              OUT,
+            ],
+            [
+              ['g', 'r', 0],
+              ['r', 'o', 0],
+            ],
+          ),
+        setStep(a, 'render', 'golge', 1),
+      ),
+      setStep(a, 'render', 'zemin', 1),
+      setStep(a, 'render', 'isik', -60),
+      setStep(a, 'render', 'iyuk', 14),
+      setStep(a, 'render', 'gyum', 0.8),
+      setStep(a, 'render', 'dguc', 0.5),
+      setStep(a, 'render', 'nguc', 3),
+      {
+        at: () => a.vis('#fab'),
+        // telefonda ayar sayfası açıkken + düğmesi gizli: seçim kalkınca sayfa kapanır
+        enter: () => a.select(null),
+        done: () => a.has('lfo'),
+        show: () => a.place('lfo', 20, 300),
+      },
+      linkStep(a, 'lfo', 'render', 'nx', -2.4, 2.4),
+      setStep(a, 'render', 'zemin', 2),
+      look('#vw'),
+    ],
+  },
 ];
 
 export const TUTORIALS: Tutorial[] = [...BASIC, ...PROJECT];
