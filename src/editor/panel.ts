@@ -149,7 +149,7 @@ function rowHTML(n: GraphNode, p: ParamDef): string {
   if (p.t === 'act') {
     const d = defOf(n.type);
     const key = (rt && d.actLabel?.(n, rt, p.k)) ?? `nodes.${n.type}.act.${p.k}`;
-    return `<div class="row wide" data-k="${p.k}"><span class="l"></span><div><button class="chip" type="button" data-act="act">${IC.reset} ${esc(t(key))}</button></div></div>`;
+    return `<div class="row wide" data-k="${p.k}"><span class="l"></span><div><button class="chip" type="button" data-act="act">${(p.ic && (IC as Record<string, string>)[p.ic]) || IC.reset} ${esc(t(key))}</button></div></div>`;
   }
   return '';
 }

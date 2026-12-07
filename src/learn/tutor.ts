@@ -44,8 +44,17 @@ function markDone(key: string): void {
 }
 
 /* ---------- uygulama köprüsü ---------- */
-const first = (type: string) => G.nodes.find((n) => n.type === type);
+/** Tür belirteci: "bolme" o türün ilk modülü, "bolme#2" ikincisi (çoklu çıkış eğitimi için). */
+const specOf = (spec: string): [string, number] => {
+  const [type = '', k] = spec.split('#');
+  return [type, Math.max(1, Number(k) || 1) - 1];
+};
+const first = (spec: string) => {
+  const [type, i] = specOf(spec);
+  return G.nodes.filter((n) => n.type === type)[i];
+};
 const typeOf = (id: string) => IDX.byId.get(id)?.type;
+const isSpec = (id: string, spec: string) => (spec.includes('#') ? first(spec)?.id === id : typeOf(id) === spec);
 const visible = (el: Element | null): Element | null => {
   if (!el) return null;
   const r = el.getBoundingClientRect();
@@ -68,12 +77,12 @@ const API: TutApi = {
   q: (sel) => document.querySelector(sel),
   vis: (sel) => visible(document.querySelector(sel)),
   has: (type) => !!first(type),
-  count: (type) => G.nodes.filter((n) => n.type === type).length,
+  count: (type) => G.nodes.filter((n) => n.type === specOf(type)[0]).length,
   wired: (a, b, k) =>
     G.wires.some(
       (w) =>
-        typeOf(w.a) === a &&
-        typeOf(w.b) === b &&
+        isSpec(w.a, a) &&
+        isSpec(w.b, b) &&
         (k === '*'
           ? true
           : k === undefined
@@ -82,7 +91,7 @@ const API: TutApi = {
               ? w.k == null && (w.i ?? 0) === k
               : w.k === k),
     ),
-  linked: (b, k) => G.wires.some((w) => w.k === k && typeOf(w.b) === b),
+  linked: (b, k) => G.wires.some((w) => w.k === k && isSpec(w.b, b)),
   add(type, after) {
     closePicker();
     const src = after ? first(after) : undefined;
@@ -104,9 +113,14 @@ const API: TutApi = {
     const n = type ? first(type) : null;
     if ((n?.id ?? null) !== S.sel) ui.select(n ? n.id : null);
   },
-  selected: () => (S.sel ? (typeOf(S.sel) ?? null) : null),
+  selected() {
+    const type = S.sel ? typeOf(S.sel) : undefined;
+    if (!type) return null;
+    const i = G.nodes.filter((n) => n.type === type).findIndex((n) => n.id === S.sel);
+    return i > 0 ? `${type}#${i + 1}` : type;
+  },
   kind(type, k) {
-    const p = T(type)?.ps.find((x) => 'k' in x && x.k === k);
+    const p = T(specOf(type)[0])?.ps.find((x) => 'k' in x && x.k === k);
     return p?.t ?? null;
   },
   setP(type, k, v) {

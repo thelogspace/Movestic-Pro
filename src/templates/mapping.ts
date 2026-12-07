@@ -1,4 +1,5 @@
-import { build, type Template, type TNode } from './build';
+import { build, type Template, type TNode, type TWire } from './build';
+import type { ProjectFile } from '../graph/project';
 
 /**
  * 3B mapping ve takip örnekleri. Mapping sahnelerinde Render kamerası "Projektör (kalibre)": örnek, yörünge
@@ -275,6 +276,96 @@ export const MAPPING: Template[] = [
         [
           ['td', 'w', 0],
           ['w', 'o', 0],
+        ],
+      ),
+  },
+];
+
+/** Geniş perde oranıyla kurulan örnek (4: 32:9, 5: 48:9). */
+const wide = (a: number, nodes: TNode[], wires: TWire[]): ProjectFile => {
+  const g = build(nodes, wires);
+  g.res.a = a;
+  return g;
+};
+
+/** Bölme modülleri: aynı kaynağı n parçaya ayırıp her parçayı ayrı Çıkış'a (projektöre) gönderir. */
+const splitTo = (
+  src: string,
+  x: number,
+  pieces: number,
+  p: Record<string, number | string>,
+): { nodes: TNode[]; wires: [string, string, number][] } => {
+  const nodes: TNode[] = [];
+  const wires: [string, string, number][] = [];
+  for (let i = 0; i < pieces; i++) {
+    nodes.push([`b${i}`, 'bolme', x, 40 + i * 180, { ...p, sira: i + 1 }]);
+    nodes.push([`o${i}`, 'cikis', x + 220, 40 + i * 180, {}]);
+    wires.push([src, `b${i}`, 0], [`b${i}`, `o${i}`, 0]);
+  }
+  return { nodes, wires };
+};
+
+/** Çoklu çıkış (çoklu projektör): her Çıkış ayrı ekrana gönderilir ("Ekrana gönder" → "Her çıkışı ayrı ekrana"). */
+export const MULTI: Template[] = [
+  {
+    key: 'multi_wide_two',
+    cat: 'mapping',
+    g: () => {
+      const s = splitTo('pr', 440, 2, { kip: 0, sut: 2, ortus: 0.15, harman: 1, hgam: 2.2 });
+      return wide(
+        4,
+        [
+          ['fr', 'fraktal', 0, 40, { tip: 0, jre: -0.8, jim: 0.156, hiz: 0.3, iter: 128, tek: 2.5, ton: 0.55 }],
+          ['pr', 'parlama', 220, 40, { esik: 0.4, rad: 10, guc: 1.1 }],
+          ...s.nodes,
+        ],
+        [['fr', 'pr', 0], ...s.wires],
+      );
+    },
+  },
+  {
+    key: 'multi_three_setup',
+    cat: 'mapping',
+    g: () => {
+      const s = splitTo('td', 220, 3, { kip: 0, sut: 3, ortus: 0.12, harman: 1, bolgeler: 1 });
+      return wide(5, [['td', 'testdesen', 0, 40, { tip: 2, hucre: 6 }], ...s.nodes], s.wires);
+    },
+  },
+  {
+    key: 'multi_grid_four',
+    cat: 'mapping',
+    g: () => {
+      const s = splitTo('rh', 440, 4, { kip: 2, sut: 2, sat: 2, ortus: 0.1, harman: 1 });
+      return build(
+        [
+          ['gu', 'gurultu', 0, 40, { tip: 1, olc: 3, spd: 0.4, renk: 1 }],
+          ['rh', 'renkharita', 220, 40, { pal: 3, karis: 0.6 }],
+          ...s.nodes,
+        ],
+        [['gu', 'rh', 0], ...s.wires],
+      );
+    },
+  },
+  {
+    key: 'multi_two_surfaces',
+    cat: 'mapping',
+    g: () =>
+      build(
+        [
+          geo('g', 0),
+          rnd('r', 220, { mfx: 7, mkal: 0.12, mkar: 1, mrenk: '#bfe9ff' }),
+          ['pr', 'parlama', 440, 40, { esik: 0.2, rad: 10, guc: 1.6 }],
+          ['o', 'cikis', 660, 40, {}],
+          ['pc', 'parcacik', 220, 260, {}],
+          ['m', 'cokmaske', 440, 260, { yum: 0.03 }],
+          ['o2', 'cikis', 660, 260, {}],
+        ],
+        [
+          ['g', 'r', 0],
+          ['r', 'pr', 0],
+          ['pr', 'o', 0],
+          ['pc', 'm', 0],
+          ['m', 'o2', 0],
         ],
       ),
   },

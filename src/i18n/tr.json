@@ -396,6 +396,22 @@
     "track_object_zoom": {
       "name": "Seçilen Nesne",
       "desc": "Önizlemede kutu çizerek seçtiğin nesneyi izler, varken kaleydoskop açılır"
+    },
+    "multi_wide_two": {
+      "name": "İki Projektörle Geniş Perde",
+      "desc": "Fraktal iki projektöre bölünür, ortak bölge harmanlanır. Ekrana gönder → Her çıkışı ayrı ekrana"
+    },
+    "multi_three_setup": {
+      "name": "Üç Projektör Kurulumu",
+      "desc": "Numaralı test deseni üç parçaya bölünür; örtüşme bölgeleri işaretli. Projektörleri hizalamak için"
+    },
+    "multi_grid_four": {
+      "name": "2 × 2 Projektör Duvarı",
+      "desc": "Dört projektörlü ızgara: her parça ayrı Çıkış, kenarlar harmanlı"
+    },
+    "multi_two_surfaces": {
+      "name": "İki Yüzey, İki Çıkış",
+      "desc": "Bir projektör küpün kenarlarını, öteki maskeli parçacıkları gösterir: her yüzeye ayrı içerik"
     }
   },
   "viewer": {
@@ -1338,9 +1354,12 @@
     },
     "cikis": {
       "name": "Çıkış",
-      "desc": "Önizlemede görünen son görüntü. Kayıt ve tam ekran buradan alınır.",
+      "desc": "Önizlemede görünen son görüntü. Kayıt buradan alınır. Birden çok Çıkış konabilir: her biri ayrı bir ekrana ya da projektöre gönderilir (Çıkış 1, Çıkış 2 …).",
       "p": {
         "bg": "Saydam yerlerin rengi"
+      },
+      "act": {
+        "gonder": "Ekrana gönder"
       }
     },
     "esik": {
@@ -2300,6 +2319,35 @@
       "h": {
         "kip": "Yalnız maske: siyah-beyaz maske verir; Karıştır ya da Maske modüllerinde kullan."
       }
+    },
+    "bolme": {
+      "name": "Projektör Bölme",
+      "desc": "Geniş bir görüntüyü birden çok projektöre paylaştırır. Her Çıkış'ın önüne bir Bölme koy, Parça'yı o projektörün sırası yap. Ortak bölgede kenar harmanlama dikişi gizler.",
+      "in": ["Görüntü"],
+      "p": {
+        "kip": "Düzen",
+        "sut": "Yan yana projektör",
+        "sat": "Üst üste projektör",
+        "sira": "Parça",
+        "ortus": "Örtüşme",
+        "harman": "Kenar harmanlama",
+        "hgam": "Harmanlama gaması",
+        "bolgeler": "Örtüşmeyi göster",
+        "bx": "Sol",
+        "by": "Alt",
+        "bw": "Genişlik",
+        "bh": "Yükseklik"
+      },
+      "o": {
+        "kip": ["Yan yana", "Üst üste", "Izgara", "Serbest kırpma"]
+      },
+      "h": {
+        "sira": "Soldan sağa, yukarıdan aşağı sayılır: 1 sol üst projektör.",
+        "ortus": "Komşu projektörlerin üst üste bindiği pay (parça boyuna oranla). Projektörleri bu kadar bindirerek kur.",
+        "hgam": "Projektörün gaması; 2.2 çoğu cihaza uyar. Ortak bölge parlak kalıyorsa artır, koyu kalıyorsa azalt.",
+        "bolgeler": "Kurulumda ortak bölgeleri kırmızı, parça kenarını sarı gösterir.",
+        "bw": "Serbest kipte görüntünün hangi dikdörtgeni bu çıkışa gideceği."
+      }
     }
   },
   "export": {
@@ -2407,7 +2455,18 @@
     "fit2": "Uzat",
     "fit2_sub": "en-boy oranını yok sayar",
     "focus": "Çıkış penceresine git",
-    "close": "Çıkışı kapat"
+    "close": "Çıkışı kapat",
+    "n": "Çıkış {n}",
+    "none": "Projede Çıkış modülü yok",
+    "outputs": "{n} çıkış",
+    "is_open": "açık",
+    "is_closed": "kapalı · ekran seç",
+    "arrange": "Her çıkışı ayrı ekrana yerleştir",
+    "arrange_sub": "Çıkış 1 ilk ek ekrana, Çıkış 2 ikinciye …",
+    "arranged": "{n} çıkış açıldı. Her pencerede çift tıklayıp tam ekran yap.",
+    "identify": "Ekranları tanıt",
+    "identify_sub": "her pencerede çıkış numarası görünür",
+    "close_all": "Tüm çıkışları kapat"
   },
   "gallery": {
     "title": "Hazır sahneler",
@@ -2807,6 +2866,21 @@
           "Kenarın ortasındaki küçük beyaz noktayı sürükle: yeni köşe eklenir. Bir köşeye çift dokununca silinir.",
           "<b>Kenar yumuşaklığı</b>'nı artır: maske kenarı yumuşar.",
           "Her yüzey için ayrı içerik ve maske kurup Karıştır ile birleştirebilirsin; hazır sahnelerde <b>Kavisli Duvar</b> ve <b>Pencere Maskeleri</b>'ne bak."
+        ]
+      },
+      "p_coklu": {
+        "title": "Çoklu projektör",
+        "desc": "Görüntüyü iki projektöre böl, ortak bölgeyi harmanla, her çıkışı kendi ekranına gönder",
+        "steps": [
+          "Numaralı test deseni hazır. Zincirine <b>Projektör Bölme</b> ekle (Efekt kategorisi). Önizlemede görüntünün sol yarısı kalır: bu 1. projektörün parçası.",
+          "<b>Örtüşmeyi göster</b>'i aç: iki projektörün üst üste bineceği bölge kırmızı görünür. Harmanlama orada ışığı yumuşakça azaltır.",
+          "İkinci projektör için ikinci bir <b>Çıkış</b> ekle (+ düğmesi, Çıkış kategorisi).",
+          "Bir <b>Projektör Bölme</b> daha ekle: ikinci projektörün parçasını o kesecek.",
+          "Test deseninin çıkışını ikinci Bölme'nin girişine bağla.",
+          "İkinci Bölme'yi ikinci Çıkış'a bağla.",
+          "İkinci Bölme'de <b>Parça</b>'yı 2 yap: görüntünün sağ yarısı ikinci projektöre gider.",
+          "İkinci Çıkış'ta <b>Ekrana gönder</b>'e bas: ekran ya da pencere seç. Önizleme menüsündeki ekran düğmesi bütün çıkışları listeler; <b>Her çıkışı ayrı ekrana yerleştir</b> hepsini birden açar.",
+          "<b>Ekranları tanıt</b> her pencerede çıkış numarasını gösterir. İki Bölme'de <b>Örtüşme</b> aynı olmalı; projektörleri de o kadar bindir. Hazır sahnelerde <b>2 × 2 Projektör Duvarı</b>'na bak."
         ]
       }
     },

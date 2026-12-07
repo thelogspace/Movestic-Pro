@@ -50,6 +50,8 @@ export interface FileParam extends ParamBase {
 }
 export interface ActParam extends ParamBase {
   t: 'act';
+  /** düğme simgesi (editor/icons IC anahtarı); yoksa sıfırla simgesi */
+  ic?: string;
 }
 /** Panelde açılır başlık (AE tarzı grup). Değer taşımaz. */
 export interface GroupParam {

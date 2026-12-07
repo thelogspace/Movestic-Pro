@@ -11,8 +11,11 @@ export const ASPECTS: ReadonlyArray<readonly [number, number]> = [
   [1, 1],
   [9, 16],
   [4, 3],
+  // çoklu projektörle geniş perde (2 ve 3 projektör yan yana)
+  [32, 9],
+  [48, 9],
 ];
-export const ASPECT_NAMES = ['16:9', '1:1', '9:16', '4:3'] as const;
+export const ASPECT_NAMES = ['16:9', '1:1', '9:16', '4:3', '32:9', '48:9'] as const;
 
 /** Kalite + en-boy indeksinden piksel boyutu (kısa kenar = kalite, çift sayıya yuvarlı). Saf fonksiyon. */
 export function resolutionFor(q: number, a: number): [number, number] {
@@ -44,6 +47,8 @@ export const S = {
   offline: false,
   /** çıkış penceresi açık: Çıkış modülü önizlenmese de hesaplanır */
   liveOut: false,
+  /** penceresi açık olan Çıkış modülleri (çoklu projektör) */
+  outIds: [] as string[],
   /** duraklatıldığında yeniden çizim gerekiyor mu */
   dirty: true,
   sel: null as string | null,

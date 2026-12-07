@@ -132,12 +132,14 @@ for (const { key, tags } of list) {
       c.height = h;
       const x = c.getContext('2d');
       x.imageSmoothingQuality = 'high';
+      // ortadan kırpılır (geniş perde oranlarında da sıkışmaz)
       const sh = Math.min(img.height, (img.width * h) / w);
-      x.drawImage(img, 0, (img.height - sh) / 2, img.width, sh, 0, 0, w, h);
+      const sw = Math.min(img.width, (img.height * w) / h);
+      x.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, 0, 0, w, h);
       const d = x.getImageData(0, 0, w, h).data;
       let sum = 0;
       for (let i = 0; i < d.length; i += 4) sum += d[i] + d[i + 1] + d[i + 2];
-      if (sum / (w * h * 3) < 3) return null; // neredeyse siyah: galeride kategori simgesi daha iyi
+      if (sum / (w * h * 3) < 1.5) return null; // neredeyse siyah: galeride kategori simgesi daha iyi
       return c.toDataURL('image/webp', 0.62);
     },
     png,

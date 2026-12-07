@@ -1,3 +1,4 @@
+import { piece } from '../src/nodes/mapping/split';
 import { describe, expect, it } from 'vitest';
 import { gridOf, gridPts, inside, parsePts, ptsStr, resample, warpAt } from '../src/nodes/mapping/warp-math';
 
@@ -51,5 +52,28 @@ describe('mesh warp math', () => {
     ];
     expect(inside(sq, 0.5, 0.5)).toBe(true);
     expect(inside(sq, 1.5, 0.5)).toBe(false);
+  });
+});
+
+describe('projector split', () => {
+  it('pieces with overlap cover the full width exactly', () => {
+    for (const c of [1, 2, 3, 4]) {
+      for (const o of [0, 0.1, 0.25]) {
+        const first = piece(c, o, 0);
+        const last = piece(c, o, c - 1);
+        expect(first[0]).toBeCloseTo(0, 9);
+        expect(last[0] + last[1]).toBeCloseTo(1, 9);
+        for (let i = 1; i < c; i++) {
+          const a = piece(c, o, i - 1);
+          const b = piece(c, o, i);
+          // neighbours share exactly o of a piece
+          expect((a[0] + a[1] - b[0]) / a[1]).toBeCloseTo(c > 1 ? o : 0, 9);
+        }
+      }
+    }
+  });
+  it('clamps the piece index and ignores overlap for a single piece', () => {
+    expect(piece(2, 0.2, 9)).toEqual(piece(2, 0.2, 1));
+    expect(piece(1, 0.3, 0)).toEqual([0, 1]);
   });
 });

@@ -23,7 +23,9 @@ function fakeApi() {
   const api = new Proxy({} as TutApi, {
     get: (_t, prop: string) => {
       if (prop === 'fresh') return (n: TNode[], w: TWire[]) => scenes.push([n, w]);
-      return (...args: unknown[]) => {
+      return (...raw: unknown[]) => {
+        // "bolme#2" (aynı türün ikinci modülü) → "bolme"
+        const args = raw.map((x, i) => (i < 2 && typeof x === 'string' ? x.replace(/#\d+$/, '') : x));
         if (['add', 'place', 'el', 'has', 'select', 'setP', 'p', 'listening', 'linked'].includes(prop))
           if (typeof args[0] === 'string') types.add(args[0]);
         if (prop === 'wired' || prop === 'link') for (const x of args.slice(0, 2)) types.add(String(x));

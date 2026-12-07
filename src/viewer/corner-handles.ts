@@ -15,14 +15,9 @@ let box: HTMLDivElement | null = null;
 let raf = 0;
 let drag = -1;
 
+/** Önizlemede görüntünün ekrandaki dikdörtgeni (tuval, görüntü oranında yerleştirilir). */
 export function area(): DOMRect {
-  const r = $('#glc').getBoundingClientRect();
-  const ar = S.W / S.H;
-  let w = r.width;
-  let h = r.height;
-  if (w / h > ar) w = h * ar;
-  else h = w / ar;
-  return new DOMRect(r.left + (r.width - w) / 2, r.top + (r.height - h) / 2, w, h);
+  return $('#glc').getBoundingClientRect();
 }
 
 function build(): HTMLDivElement {

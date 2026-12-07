@@ -46,6 +46,7 @@ import { createFrom } from './editor/actions';
 import { TEMPLATES, loadTemplate } from './templates/templates';
 import { initViewer, onResolution, requestThumb, updViewChip } from './viewer/viewer';
 import { initLoop } from './app/loop';
+import { outMenuFor } from './viewer/out-window';
 
 function wireBus(): void {
   ui.renderPanel = renderPanel;
@@ -61,6 +62,7 @@ function wireBus(): void {
   ui.updPlay = updPlay;
   ui.onResolution = onResolution;
   ui.fit = () => requestAnimationFrame(fit);
+  ui.outMenu = (id) => void outMenuFor(id);
 }
 
 function noWebGL(): void {

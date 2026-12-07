@@ -18,4 +18,6 @@ export const ui = {
   /** çıkış çözünürlüğü değişti (tuval + küçük önizlemeler) */
   onResolution: (): void => {},
   fit: (): void => {},
+  /** bir Çıkış'ın ekrana gönderme menüsü (çoklu projektör) */
+  outMenu: (_id: string): void => {},
 };

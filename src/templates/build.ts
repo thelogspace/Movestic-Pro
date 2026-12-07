@@ -6,8 +6,17 @@ export type TNode = [key: string, type: string, x: number, y: number, p?: Params
 export type TWire = [a: string, b: string, slot: number | string, lo?: number, hi?: number];
 
 /** Kısa anahtarlardan proje kurar; id'ler tip+sıra ile üretilir. Saf fonksiyon. */
+/** Geniş perde oranları (32:9, 48:9) yalnızca onları isteyen örneklerde: öbür örnekler 16:9'a döner. */
+export const WIDE = 4;
+
 export function build(nodes: TNode[], wires: TWire[]): ProjectFile {
-  const g: ProjectFile = { app: 'ilmek', v: 2, res: { q: S.res.q, a: S.res.a }, nodes: [], wires: [] };
+  const g: ProjectFile = {
+    app: 'ilmek',
+    v: 2,
+    res: { q: S.res.q, a: S.res.a >= WIDE ? 0 : S.res.a },
+    nodes: [],
+    wires: [],
+  };
   const ids: Record<string, string> = {};
   const cnt: Record<string, number> = {};
   for (const [key, type, x, y, p] of nodes) {

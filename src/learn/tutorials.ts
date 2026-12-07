@@ -735,6 +735,8 @@ const PROJECT: Tutorial[] = [
       setStep(a, 'takip', 'gor', 2),
       {
         at: () => a.vis('#fab'),
+        // telefonda ayar sayfası açıkken + düğmesi gizli: seçim kalkınca sayfa kapanır
+        enter: () => a.select(null),
         done: () => a.has('takipv'),
         show: () => a.place('takipv', 420, 440),
       },
@@ -781,6 +783,42 @@ const PROJECT: Tutorial[] = [
         look('#vw'),
       ];
     },
+  },
+  {
+    key: 'p_coklu',
+    level: 'proje',
+    uses: ['testdesen', 'bolme', 'cikis'],
+    steps: (a) => [
+      withScene(
+        () => a.fresh([['td', 'testdesen', 20, 60, { tip: 2, hucre: 6 }], OUT], [['td', 'o', 0]]),
+        addStep(a, 'bolme', 'testdesen'),
+      ),
+      setStep(a, 'bolme', 'bolgeler', 1),
+      {
+        at: () => a.vis('#fab'),
+        // telefonda ayar sayfası açıkken + düğmesi gizli: seçim kalkınca sayfa kapanır
+        enter: () => a.select(null),
+        done: () => a.count('cikis') >= 2,
+        show: () => a.place('cikis', 560, 300),
+      },
+      {
+        at: () => a.vis('#fab'),
+        // telefonda ayar sayfası açıkken + düğmesi gizli: seçim kalkınca sayfa kapanır
+        enter: () => a.select(null),
+        done: () => a.count('bolme') >= 2,
+        show: () => a.place('bolme', 300, 300),
+      },
+      linkStep(a, 'testdesen', 'bolme#2', 0),
+      linkStep(a, 'bolme#2', 'cikis#2', 0),
+      setStep(a, 'bolme#2', 'sira', 2),
+      {
+        at: () => (a.selected() === 'cikis#2' ? a.q('#panel .row[data-k="gonder"]') : a.el('cikis#2')),
+        enter: () => a.select('cikis#2'),
+        done: () => a.popOpen(),
+        show: () => a.click('#panel .row[data-k="gonder"] button'),
+      },
+      look(),
+    ],
   },
 ];
 

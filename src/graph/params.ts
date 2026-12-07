@@ -33,7 +33,7 @@ export const X = (k: string, v: string, when?: When): TextParam => ({ k, t: 'tex
 export const Code = (k: string, v: string): TextParam => ({ k, t: 'text', v, code: true });
 export const K = (k: string, v: string, when?: When): CurveParam => ({ k, t: 'curve', v, when });
 export const F = (k: string, acc: string, when?: When): FileParam => ({ k, t: 'file', acc, when });
-export const A = (k: string, when?: When): ActParam => ({ k, t: 'act', when });
+export const A = (k: string, when?: When, ic?: string): ActParam => ({ k, t: 'act', when, ic });
 /** Grup başlığı; etiketi groups.<anahtar> */
 export const Grp = (k: string, closed = false): GroupParam => ({ k, t: 'grp', closed });
 export const I = (t: PortType): InputDef => ({ t });

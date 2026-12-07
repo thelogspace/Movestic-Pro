@@ -91,8 +91,14 @@ export function initLoop(): void {
     else stopLoop();
   });
   onOutClose(() => {
-    setHost(null);
-    if (document.hidden) stopLoop();
+    if (!document.hidden) return;
+    // sekme gizli: döngü kalan bir çıkış penceresinin saatine geçer, hiç kalmadıysa durur
+    const w = outWindow();
+    if (w) setHost(w);
+    else {
+      setHost(null);
+      stopLoop();
+    }
   });
   startLoop();
 }

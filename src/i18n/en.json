@@ -396,6 +396,22 @@
     "track_object_zoom": {
       "name": "Picked Object",
       "desc": "Follows the object you box in the preview; a kaleidoscope opens while it is there"
+    },
+    "multi_wide_two": {
+      "name": "Wide Screen, Two Projectors",
+      "desc": "A fractal split across two projectors with a blended overlap. Send to screen → Put each output on its own screen"
+    },
+    "multi_three_setup": {
+      "name": "Three-Projector Setup",
+      "desc": "A numbered test pattern split into three, with overlap zones marked. For aligning projectors"
+    },
+    "multi_grid_four": {
+      "name": "2 × 2 Projector Wall",
+      "desc": "A four-projector grid: each piece is its own Output, edges blended"
+    },
+    "multi_two_surfaces": {
+      "name": "Two Surfaces, Two Outputs",
+      "desc": "One projector shows the cube's edges, the other masked particles: different content for each surface"
     }
   },
   "viewer": {
@@ -1338,9 +1354,12 @@
     },
     "cikis": {
       "name": "Output",
-      "desc": "The final image shown in the preview. Recording and fullscreen use it.",
+      "desc": "The final image shown in the preview. Recording uses it. You can add several Outputs: each one goes to its own screen or projector (Output 1, Output 2 …).",
       "p": {
         "bg": "Color behind transparency"
+      },
+      "act": {
+        "gonder": "Send to screen"
       }
     },
     "esik": {
@@ -2300,6 +2319,35 @@
       "h": {
         "kip": "Mask only: outputs a black-and-white mask to use in Blend or Matte modules."
       }
+    },
+    "bolme": {
+      "name": "Projector Split",
+      "desc": "Shares one wide image across several projectors. Put a Split in front of each Output and set Piece to that projector's position. Edge blending hides the seam in the overlap.",
+      "in": ["Image"],
+      "p": {
+        "kip": "Layout",
+        "sut": "Projectors across",
+        "sat": "Projectors down",
+        "sira": "Piece",
+        "ortus": "Overlap",
+        "harman": "Edge blending",
+        "hgam": "Blend gamma",
+        "bolgeler": "Show overlap",
+        "bx": "Left",
+        "by": "Bottom",
+        "bw": "Width",
+        "bh": "Height"
+      },
+      "o": {
+        "kip": ["Side by side", "Stacked", "Grid", "Free crop"]
+      },
+      "h": {
+        "sira": "Counted left to right, top to bottom: 1 is the top-left projector.",
+        "ortus": "How much neighbouring projectors overlap (as a share of one piece). Set the projectors up with this much overlap.",
+        "hgam": "The projector's gamma; 2.2 suits most devices. Raise it if the overlap looks bright, lower it if it looks dark.",
+        "bolgeler": "During setup, shows overlap zones in red and piece edges in yellow.",
+        "bw": "In free mode, which rectangle of the image goes to this output."
+      }
     }
   },
   "export": {
@@ -2407,7 +2455,18 @@
     "fit2": "Stretch",
     "fit2_sub": "ignores aspect ratio",
     "focus": "Go to output window",
-    "close": "Close output"
+    "close": "Close output",
+    "n": "Output {n}",
+    "none": "The project has no Output module",
+    "outputs": "{n} outputs",
+    "is_open": "open",
+    "is_closed": "closed · pick a screen",
+    "arrange": "Put each output on its own screen",
+    "arrange_sub": "Output 1 on the first extra screen, Output 2 on the second …",
+    "arranged": "{n} outputs opened. Double-click in each window for full screen.",
+    "identify": "Identify screens",
+    "identify_sub": "shows the output number in each window",
+    "close_all": "Close all outputs"
   },
   "gallery": {
     "title": "Ready-made scenes",
@@ -2807,6 +2866,21 @@
           "Drag the small white point in the middle of an edge: a new corner is added. Double-tap a corner to delete it.",
           "Raise <b>Edge softness</b>: the mask edge gets soft.",
           "You can build separate content and masks for each surface and combine them with Blend; see <b>Curved Wall</b> and <b>Window Masks</b> in the ready scenes."
+        ]
+      },
+      "p_coklu": {
+        "title": "Multiple projectors",
+        "desc": "Split the image across two projectors, blend the overlap, send each output to its own screen",
+        "steps": [
+          "A numbered test pattern is ready. Add a <b>Projector Split</b> to its chain (Effect category). The preview keeps the left half: that's projector 1's piece.",
+          "Turn on <b>Show overlap</b>: the zone where the two projectors overlap turns red. Blending fades the light smoothly there.",
+          "Add a second <b>Output</b> for the second projector (+ button, Output category).",
+          "Add another <b>Projector Split</b>: it will cut the second projector's piece.",
+          "Connect the test pattern's output to the second Split's input.",
+          "Connect the second Split to the second Output.",
+          "On the second Split, set <b>Piece</b> to 2: the right half goes to the second projector.",
+          "On the second Output, press <b>Send to screen</b> and pick a screen or window. The screen button in the preview lists every output; <b>Put each output on its own screen</b> opens them all at once.",
+          "<b>Identify screens</b> shows the output number in each window. Both Splits need the same <b>Overlap</b>, and the projectors should overlap by that much. See <b>2 × 2 Projector Wall</b> in the examples."
         ]
       }
     },

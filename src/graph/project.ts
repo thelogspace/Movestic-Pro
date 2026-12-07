@@ -2,6 +2,7 @@ import { ASPECTS, G, IDX, LIVE_QUALITIES, RT, S, newRuntime, resolutionFor } fro
 import { ui } from '../core/bus';
 import { clamp } from '../core/math';
 import { killTarget } from '../core/gl/target';
+import { caps } from '../core/gl/context';
 import type { GraphNode, NodeDef, Params, Wire } from '../core/types';
 import { T, defOf } from './defs';
 import { curveStr, curveVals, hasValue } from './params';
@@ -131,6 +132,13 @@ export function normalize(input: unknown, defs: Record<string, NodeDef> = T, fal
 /** Çıkış çözünürlüğünü uygular; bütün modül dokuları yeni boyutta yeniden kurulur. */
 export function applyRes(): void {
   [S.W, S.H] = resolutionFor(S.res.q, S.res.a);
+  // geniş en-boyda uzun kenar ekran kartının sınırını aşmasın (oran korunur)
+  const lim = caps?.maxTex || 4096;
+  if (Math.max(S.W, S.H) > lim) {
+    const k = lim / Math.max(S.W, S.H);
+    S.W = Math.floor((S.W * k) / 2) * 2;
+    S.H = Math.floor((S.H * k) / 2) * 2;
+  }
   S.TW = Math.floor(S.W / 4);
   S.TH = Math.floor(S.H / 4);
   for (const rt of RT.values()) {

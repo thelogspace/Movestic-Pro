@@ -9,6 +9,7 @@ import { pattern } from '../nodes/source/pattern';
 import { testPattern } from '../nodes/mapping/test-pattern';
 import { meshWarp } from '../nodes/mapping/mesh-warp';
 import { polyMask } from '../nodes/mapping/poly-mask';
+import { split } from '../nodes/mapping/split';
 import { mediaImage } from '../nodes/source/media-image';
 import { camera } from '../nodes/source/camera';
 import { cells } from '../nodes/source/cells';
@@ -146,6 +147,7 @@ const ALL: NodeDef[] = [
   cornerPin,
   meshWarp,
   polyMask,
+  split,
   opticalFlow,
   tracker,
   trackValue,

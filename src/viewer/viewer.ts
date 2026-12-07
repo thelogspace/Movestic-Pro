@@ -12,7 +12,8 @@ import { toast } from '../editor/toast';
 import { measureGraph } from '../editor/node-view';
 import { saveFile } from './save-file';
 import { quickElapsed, quickRecUI, toggleQuickRec } from '../export/export-dialog';
-import { outMenu, outOpen, pushOut } from './out-window';
+import { outMenu, outOpen, pruneOut, pushOut } from './out-window';
+import { pieceAspect } from '../nodes/mapping/split';
 
 const glc = () => $<HTMLCanvasElement>('#glc');
 let atlas: HTMLCanvasElement | null = null;
@@ -34,6 +35,8 @@ export function viewTarget(): string | null {
     const n = IDX.byId.get(S.sel);
     if (n && defOf(n.type).out !== 'num') return S.sel;
   }
+  // birden çok Çıkış varsa seçili olan önizlenir (çoklu projektör)
+  if (S.sel && IDX.byId.get(S.sel)?.type === 'cikis') return S.sel;
   return G.nodes.find((n) => n.type === 'cikis')?.id ?? null;
 }
 
@@ -51,7 +54,7 @@ export function onResolution(): void {
     atlas.width = S.W;
     atlas.height = S.H;
   }
-  document.documentElement.style.setProperty('--ar', S.W + '/' + S.H);
+  lastAr = '';
 }
 
 function setVmsg(s: string): void {
@@ -132,25 +135,81 @@ function blit(tex: WebGLTexture): void {
   gl.drawArrays(gl.TRIANGLES, 0, 3);
 }
 
-const outputId = (): string | null => G.nodes.find((n) => n.type === 'cikis')?.id ?? null;
-
 /**
- * Çıkış penceresini besler. Önizleme Çıkış'ı gösteriyorsa çizimden sonra aynı kare kopyalanır ('post');
- * başka bir modül önizleniyorsa Çıkış önce tampona çizilip kopyalanır ('pre'), sonra önizleme üstüne çizilir.
+ * Çıkış pencerelerini besler. Önizleme o Çıkış'ı gösteriyorsa çizimden sonra aynı kare kopyalanır ('post');
+ * değilse Çıkış önce tampona çizilip kopyalanır ('pre'), sonra önizleme üstüne çizilir. Birden çok pencere
+ * (çoklu projektör) varsa her biri kendi Çıkış'ını alır.
  */
+/**
+ * Çıkış'ın gösterim oranı: zincirin yukarısında (ilk girişler boyunca) bir Projektör Bölme varsa o parçanın
+ * gerçek oranı, yoksa tuvalin oranı. Böylece bölünmüş parça pencerede gerilmez.
+ */
+function outAspect(id: string): number {
+  let cur = id;
+  for (let k = 0; k < 12; k++) {
+    const w = IDX.inWire.get(cur + '|0');
+    if (!w) break;
+    const n = IDX.byId.get(w.a);
+    if (!n) break;
+    if (n.type === 'bolme') return pieceAspect(n.p, S.W, S.H);
+    cur = n.id;
+  }
+  return S.W / S.H;
+}
+
 export function feedOutput(stage: 'pre' | 'post'): void {
   if (!outOpen()) return;
-  const id = outputId();
-  const same = S.viewTarget === id;
-  if (stage === 'pre' && !same) {
-    const tex = id ? RT.get(id)?.out : null;
-    if (!tex) return;
-    blit(tex);
-    pushOut(glc());
-  } else if (stage === 'post' && same) pushOut(glc());
+  if (stage === 'pre') pruneOut();
+  for (const id of S.outIds) {
+    const same = S.viewTarget === id;
+    if (stage === 'pre' && !same) {
+      const tex = RT.get(id)?.out;
+      if (!tex) continue;
+      blit(tex);
+      pushOut(id, glc(), outAspect(id));
+    } else if (stage === 'post' && same) pushOut(id, glc(), outAspect(id));
+  }
+}
+
+let lastAr = '';
+let lastBox = '';
+let shownAr = 16 / 9;
+/**
+ * Önizlemenin en-boyu: Projektör Bölme'den beslenen Çıkış kendi parça oranıyla, öbürleri tuval oranıyla.
+ * Tuval kutunun ortasına o oranda yerleştirilir (tam ekranda da).
+ */
+function syncAspect(): void {
+  const id = S.viewTarget;
+  const a = id && IDX.byId.get(id)?.type === 'cikis' ? outAspect(id) : S.W / S.H;
+  const v = a.toFixed(4);
+  if (v !== lastAr) {
+    lastAr = v;
+    shownAr = a;
+    document.documentElement.style.setProperty('--ar', v);
+  }
+  placeCanvas();
+}
+function placeCanvas(): void {
+  const vw = $('#vw');
+  const W = vw.clientWidth;
+  const H = vw.clientHeight;
+  if (!W || !H) return;
+  let w = W;
+  let h = H;
+  if (w / h > shownAr) w = h * shownAr;
+  else h = w / shownAr;
+  const key = `${W}x${H}:${lastAr}`;
+  if (key === lastBox) return;
+  lastBox = key;
+  const s = glc().style;
+  s.left = `${(W - w) / 2}px`;
+  s.top = `${(H - h) / 2}px`;
+  s.width = `${w}px`;
+  s.height = `${h}px`;
 }
 
 export function drawViewer(): void {
+  syncAspect();
   const rt = S.viewTarget ? RT.get(S.viewTarget) : undefined;
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   gl.viewport(0, 0, S.W, S.H);
@@ -245,6 +304,7 @@ export function tickFps(dt: number, now: number): void {
 
 export function initViewer(): void {
   const vw = $('#vw');
+  new ResizeObserver(placeCanvas).observe(vw);
   const ptr = (e: PointerEvent) => {
     const r = glc().getBoundingClientRect();
     S.ptr.x = clamp((e.clientX - r.left) / r.width, 0, 1);
