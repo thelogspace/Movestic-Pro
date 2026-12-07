@@ -10,7 +10,16 @@ import { t } from '../../core/i18n';
 import { toast } from '../../editor/toast';
 import { renderScene } from './scene-renderer';
 import { freeMesh, registerMesh } from './meshes';
-import { parseObj } from './obj';
+import { parseObj, type ObjResult } from './obj';
+import { isGlb, parseGltf } from './gltf';
+
+/** Dosya türü içeriğe göre: "glTF" imzası → .glb; adı .gltf ya da { ile başlıyorsa glTF JSON; değilse OBJ. */
+export function parseModel(name: string, buf: ArrayBuffer): ObjResult {
+  if (isGlb(buf)) return parseGltf(buf);
+  const txt = new TextDecoder().decode(buf);
+  if (/\.gltf$/i.test(name) || txt.trimStart().startsWith('{')) return parseGltf(txt);
+  return parseObj(txt);
+}
 
 /** Şekil seçeneği "Model (OBJ)". */
 export const SHAPE_MODEL = 6;
@@ -81,7 +90,11 @@ export const geometry: NodeDef = {
   out: 'geo',
   ps: [
     S('sek', 7),
-    F('model', '.obj,model/obj,text/plain', (p) => Number(p.sek) === SHAPE_MODEL),
+    F(
+      'model',
+      '.obj,.glb,.gltf,model/obj,model/gltf-binary,model/gltf+json,text/plain',
+      (p) => Number(p.sek) === SHAPE_MODEL,
+    ),
     N('boy', 0.1, 3, 1),
     N('rx', -180, 180, 0, 1),
     N('ry', -180, 180, 0, 1),
@@ -112,17 +125,19 @@ export const geometry: NodeDef = {
       toast(t('nodes.geometri.too_big'), null, null, 5000);
       return;
     }
-    void f.text().then((txt) => {
+    void f.arrayBuffer().then((buf) => {
       try {
-        const { mesh, tris } = parseObj(txt);
+        const { mesh, tris } = parseModel(f.name, buf);
         const old = MODEL.get(rt);
         if (old !== undefined) freeMesh(old);
         MODEL.set(rt, registerMesh(mesh));
         rt.fname = `${f.name} · ${t('nodes.geometri.tris', { n: tris.toLocaleString() })}`;
         rt.err = null;
         n.p.sek = SHAPE_MODEL;
-      } catch {
-        toast(t('nodes.geometri.bad_obj'), null, null, 5000);
+      } catch (e) {
+        const code = e instanceof Error ? e.message : '';
+        const key = code === 'compressed' || code === 'external' || code === 'size' ? code : 'bad_obj';
+        toast(t('nodes.geometri.' + key), null, null, 6000);
       }
       invalidate();
       ui.renderPanel();

@@ -1213,7 +1213,7 @@
     },
     "geometri": {
       "name": "Geometry",
-      "desc": "Cube, sphere, torus or your own .obj model. Optionally copy into a grid, circle or spiral. Connect to a Render module.",
+      "desc": "Cube, sphere, torus or your own .obj / .glb model. Optionally copy into a grid, circle or spiral. Connect to a Render module.",
       "p": {
         "sek": "Shape",
         "rx": "Angle X",
@@ -1228,15 +1228,18 @@
         "model": "Model file"
       },
       "o": {
-        "sek": ["Cube", "Sphere", "Torus", "Cylinder", "Cone", "Plane", "Model (OBJ)"],
+        "sek": ["Cube", "Sphere", "Torus", "Cylinder", "Cone", "Plane", "Model (OBJ / glTF)"],
         "diz": ["Grid", "Circle", "Spiral", "Random", "Floor grid"]
       },
       "h": {
-        "model": "Choose a Wavefront .obj file (exported by Blender, Maya, 3ds Max and most 3D apps). The model is centered and resized; materials are ignored, color comes from the module. The file is not saved with the project: pick the model again after reopening."
+        "model": "Choose a Wavefront .obj, a glTF binary .glb or an embedded .gltf file (exported by Blender, Maya, 3ds Max, Cinema 4D, SketchUp and most 3D apps). With glTF all parts of the scene are merged in place. The model is centered and resized; materials, textures and animation are ignored, color comes from the module. The file is kept with the project on this device."
       },
       "too_big": "Model file is too large (80 MB max).",
-      "bad_obj": "Could not read this file: not a valid .obj model.",
-      "tris": "{n} triangles"
+      "bad_obj": "This file couldn't be read: it isn't a valid .obj, .glb or .gltf model.",
+      "tris": "{n} triangles",
+      "compressed": "This glTF is compressed (Draco / meshopt). Turn compression off when exporting from Blender and try again.",
+      "external": "This .gltf uses a separate .bin file. Export a single-file .glb (glTF Binary) instead.",
+      "size": "The model is too big (at most 1.5 million triangles)."
     },
     "render": {
       "name": "Render",

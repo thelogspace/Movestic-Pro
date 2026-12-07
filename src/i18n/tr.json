@@ -1213,7 +1213,7 @@
     },
     "geometri": {
       "name": "Geometri",
-      "desc": "Küp, küre, simit ya da kendi .obj modelin. İstersen kopyalayıp ızgara, çember ya da spiral diz. Render modülüne bağla.",
+      "desc": "Küp, küre, simit ya da kendi .obj / .glb modelin. İstersen kopyalayıp ızgara, çember ya da spiral diz. Render modülüne bağla.",
       "p": {
         "sek": "Şekil",
         "rx": "Açı X",
@@ -1228,15 +1228,18 @@
         "model": "Model dosyası"
       },
       "o": {
-        "sek": ["Küp", "Küre", "Simit", "Silindir", "Koni", "Düzlem", "Model (OBJ)"],
+        "sek": ["Küp", "Küre", "Simit", "Silindir", "Koni", "Düzlem", "Model (OBJ / glTF)"],
         "diz": ["Izgara", "Çember", "Spiral", "Rastgele", "Zemin ızgarası"]
       },
       "h": {
-        "model": "Wavefront .obj dosyası seç (Blender, Maya, 3ds Max ve çoğu 3B programdan dışa aktarılır). Model ortalanıp boyutlandırılır; malzemeler yok sayılır, renk modülden gelir. Dosya projeyle kaydedilmez: projeyi yeniden açınca modeli tekrar seç."
+        "model": "Wavefront .obj, glTF ikili .glb ya da gömülü .gltf dosyası seç (Blender, Maya, 3ds Max, Cinema 4D, SketchUp ve çoğu 3B programdan dışa aktarılır). glTF'de sahnedeki bütün parçalar yerleşimleriyle birleşir. Model ortalanıp boyutlandırılır; malzeme, doku ve animasyon yok sayılır, renk modülden gelir. Dosya bu cihazda projeyle birlikte saklanır."
       },
       "too_big": "Model dosyası çok büyük (en fazla 80 MB).",
-      "bad_obj": "Bu dosya okunamadı: geçerli bir .obj model değil.",
-      "tris": "{n} üçgen"
+      "bad_obj": "Bu dosya okunamadı: geçerli bir .obj, .glb ya da .gltf model değil.",
+      "tris": "{n} üçgen",
+      "compressed": "Bu glTF sıkıştırılmış (Draco / meshopt). Blender'da dışa aktarırken sıkıştırmayı kapatıp yeniden dene.",
+      "external": "Bu .gltf ayrı bir .bin dosyası kullanıyor. Tek dosya olarak .glb (glTF Binary) dışa aktar.",
+      "size": "Model çok büyük (en fazla 1,5 milyon üçgen)."
     },
     "render": {
       "name": "Render",

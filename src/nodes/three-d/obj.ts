@@ -75,7 +75,14 @@ export function parseObj(text: string): ObjResult {
     }
   }
   if (!tris) throw new Error('empty');
+  return { mesh: finishMesh(P, N, U, I, hasN), tris };
+}
 
+/**
+ * Ortak son adım (OBJ ve glTF): model ortalanır, en uzun yarı boyu 0,5 olacak biçimde ölçeklenir; normal yoksa
+ * alan ağırlıklı yumuşak normaller hesaplanır, varsa birim uzunluğa getirilir. Dizileri yerinde değiştirir.
+ */
+export function finishMesh(P: number[], N: number[], U: number[], I: number[], hasN: boolean): MeshData {
   // ortala ve ölçekle
   const mn = [Infinity, Infinity, Infinity];
   const mx = [-Infinity, -Infinity, -Infinity];
@@ -98,7 +105,7 @@ export function parseObj(text: string): ObjResult {
       N[i + 1] = (N[i + 1] ?? 0) / l;
       N[i + 2] = (N[i + 2] ?? 1) / l;
     }
-  return { mesh: { P, N, U, I }, tris };
+  return { P, N, U, I };
 }
 
 /** Aynı konumdaki köşeler normali paylaşır (doku dikişlerinde kırık görünmesin); alan ağırlıklı. */
