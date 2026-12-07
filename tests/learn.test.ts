@@ -26,10 +26,12 @@ function fakeApi() {
       return (...raw: unknown[]) => {
         // "bolme#2" (aynı türün ikinci modülü) → "bolme"
         const args = raw.map((x, i) => (i < 2 && typeof x === 'string' ? x.replace(/#\d+$/, '') : x));
-        if (['add', 'place', 'el', 'has', 'select', 'setP', 'p', 'listening', 'linked'].includes(prop))
+        if (
+          ['add', 'place', 'el', 'has', 'select', 'setP', 'p', 'listening', 'linked', 'keys', 'addKey'].includes(prop)
+        )
           if (typeof args[0] === 'string') types.add(args[0]);
         if (prop === 'wired' || prop === 'link') for (const x of args.slice(0, 2)) types.add(String(x));
-        if (['setP', 'p', 'kind'].includes(prop)) params.add(`${String(args[0])}.${String(args[1])}`);
+        if (['setP', 'p', 'kind', 'keys', 'addKey'].includes(prop)) params.add(`${String(args[0])}.${String(args[1])}`);
         if ((prop === 'link' || prop === 'linked') && typeof args[prop === 'link' ? 2 : 1] === 'string')
           params.add(`${String(args[prop === 'link' ? 1 : 0])}.${String(args[prop === 'link' ? 2 : 1])}`);
         if (prop === 'wired' && typeof args[2] === 'string' && args[2] !== '*')
@@ -76,7 +78,7 @@ describe('tutorial update rule', () => {
 });
 
 describe('tutorials', () => {
-  const DYNAMIC_IDS = new Set(['tut', 'exp', 'pop', 'pkgrid', 'panel', 'wg', 'vw', 'cues', 'calib', 'ptsed']);
+  const DYNAMIC_IDS = new Set(['tut', 'exp', 'pop', 'pkgrid', 'panel', 'wg', 'vw', 'cues', 'calib', 'ptsed', 'tl']);
 
   it('keys are unique and the first one teaches the tutorial system itself', () => {
     const keys = TUTORIALS.map((x) => x.key);

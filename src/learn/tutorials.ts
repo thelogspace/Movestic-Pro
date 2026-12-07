@@ -48,6 +48,10 @@ export interface TutApi {
   togglePlay(): void;
   /** Ses modülü çalıyor mu (çözümleyicisi var mı). */
   listening(type: string): boolean;
+  /** Zaman çizelgesi: ayarın anahtar sayısı, zamanı oku / taşı, o anki zamana anahtar yaz. */
+  keys(type: string, k: string): number;
+  time(t?: number): number;
+  addKey(type: string, k: string, v: number): void;
 }
 
 export interface Step {
@@ -818,6 +822,78 @@ const PROJECT: Tutorial[] = [
         show: () => a.click('#panel .row[data-k="gonder"] button'),
       },
       look(),
+    ],
+  },
+  {
+    key: 'p_zaman',
+    level: 'proje',
+    uses: ['yazi', 'parlama', 'cikis'],
+    steps: (a) => [
+      {
+        at: () => (a.selected() === 'yazi' ? a.q('#panel .row[data-k="boy"] [data-act="key"]') : a.el('yazi')),
+        enter: () => {
+          a.fresh(
+            [
+              ['y', 'yazi', 20, 60, { yazi: 'ilmek', font: 3, boy: 0.12 }],
+              ['pr', 'parlama', 290, 60, { esik: 0.35, rad: 14, guc: 0.8 }],
+              OUT,
+            ],
+            [
+              ['y', 'pr', 0],
+              ['pr', 'o', 0],
+            ],
+          );
+          if (a.playing()) a.togglePlay();
+          a.time(0);
+          a.select('yazi');
+        },
+        done: () => a.keys('yazi', 'boy') >= 1,
+        show: () => a.addKey('yazi', 'boy', 0.12),
+      },
+      {
+        at: () => a.vis('#panel .tlmini input') ?? a.vis('#tl .tlr'),
+        done: () => a.time() >= 1.5,
+        show: () => a.time(3),
+      },
+      {
+        at: () => a.q('#panel .row[data-k="boy"] input') ?? a.el('yazi'),
+        enter: () => a.select('yazi'),
+        done: () => a.keys('yazi', 'boy') >= 2,
+        show: () => a.addKey('yazi', 'boy', 0.4),
+      },
+      look('#tl'),
+      {
+        at: '#tl .kf[data-i="0"]',
+        // telefonda ayar sayfası şeridi örter: seçim kalkınca sayfa kapanır
+        enter: () => a.select(null),
+        done: () => a.popOpen(),
+        show: () => a.drag('#tl .kf[data-i="0"]', 0, 0),
+      },
+      setStep(a, 'yazi', 'zaman', 2),
+      {
+        at: () => a.q('#panel .row[data-k="ilerleme"] [data-act="key"]') ?? a.el('yazi'),
+        enter: () => a.select('yazi'),
+        done: () => a.keys('yazi', 'ilerleme') >= 1,
+        show: () => a.addKey('yazi', 'ilerleme', 1),
+      },
+      {
+        at: () => a.vis('#panel .tlmini input') ?? a.vis('#tl .tlr'),
+        enter: () => a.select('yazi'),
+        done: () => a.keys('yazi', 'ilerleme') >= 2,
+        show: () => {
+          a.time(0);
+          a.addKey('yazi', 'ilerleme', 0);
+        },
+      },
+      {
+        at: '#bPlay',
+        enter: () => {
+          if (a.playing()) a.togglePlay();
+        },
+        done: () => a.playing(),
+        show: () => a.togglePlay(),
+      },
+      look('#tl'),
     ],
   },
 ];

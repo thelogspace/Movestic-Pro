@@ -4,12 +4,18 @@ import type { ProjectFile } from '../graph/project';
 
 export type TNode = [key: string, type: string, x: number, y: number, p?: Params];
 export type TWire = [a: string, b: string, slot: number | string, lo?: number, hi?: number];
+/** Zaman çizelgesi: "kısaAnahtar|ayar" → [zaman, değer, yumuşatma?] anahtarları. */
+export interface TAnim {
+  len: number;
+  mode?: number;
+  tracks: Record<string, [t: number, v: number, e?: number][]>;
+}
 
 /** Kısa anahtarlardan proje kurar; id'ler tip+sıra ile üretilir. Saf fonksiyon. */
 /** Geniş perde oranları (32:9, 48:9) yalnızca onları isteyen örneklerde: öbür örnekler 16:9'a döner. */
 export const WIDE = 4;
 
-export function build(nodes: TNode[], wires: TWire[]): ProjectFile {
+export function build(nodes: TNode[], wires: TWire[], anim?: TAnim): ProjectFile {
   const g: ProjectFile = {
     app: 'ilmek',
     v: 2,
@@ -34,6 +40,14 @@ export function build(nodes: TNode[], wires: TWire[]): ProjectFile {
       w.hi = hi;
     }
     g.wires.push(w);
+  }
+  if (anim) {
+    const tracks: Record<string, { t: number; v: number; e: number }[]> = {};
+    for (const [id, keys] of Object.entries(anim.tracks)) {
+      const [k = '', param = ''] = id.split('|');
+      tracks[`${ids[k] ?? k}|${param}`] = keys.map(([t, v, e]) => ({ t, v, e: e ?? 1 }));
+    }
+    g.anim = { len: anim.len, mode: anim.mode ?? 0, tracks };
   }
   return g;
 }

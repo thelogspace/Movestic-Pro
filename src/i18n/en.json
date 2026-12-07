@@ -29,7 +29,8 @@
     "export_title": "Export the final video (Ctrl+E)",
     "out": "Send to display (projector / second screen)",
     "learn": "Start",
-    "tips_learn": "Start the tutorial"
+    "tips_learn": "Start the tutorial",
+    "timeline": "Timeline"
   },
   "top": {
     "add": "Module"
@@ -53,7 +54,9 @@
     "cues": "Scene memory",
     "cues_sub": "8 slots, recall with a smooth morph",
     "share": "Share as link",
-    "share_sub": "the project lives in the address; no server"
+    "share_sub": "the project lives in the address; no server",
+    "timeline": "Timeline",
+    "timeline_sub": "tie settings to time with keyframes"
   },
   "tpl": {
     "title": "Ready-made scenes",
@@ -412,6 +415,22 @@
     "multi_two_surfaces": {
       "name": "Two Surfaces, Two Outputs",
       "desc": "One projector shows the cube's edges, the other masked particles: different content for each surface"
+    },
+    "anim_title": {
+      "name": "Timed Title",
+      "desc": "The text's entrance, hold and exit live on the timeline; the glow flares on entry"
+    },
+    "anim_camera": {
+      "name": "Camera Flight",
+      "desc": "Camera angle, height and distance as keyframes: a smooth tour around the model"
+    },
+    "anim_mapping_show": {
+      "name": "Mapping Show",
+      "desc": "The cube fills with light, holds and empties: fill and glow on the timeline"
+    },
+    "anim_noise_pulse": {
+      "name": "Breathing Texture",
+      "desc": "Noise scale and speed grow and shrink on a ping-pong timeline"
     }
   },
   "viewer": {
@@ -2882,6 +2901,22 @@
           "On the second Output, press <b>Send to screen</b> and pick a screen or window. The screen button in the preview lists every output; <b>Put each output on its own screen</b> opens them all at once.",
           "<b>Identify screens</b> shows the output number in each window. Both Splits need the same <b>Overlap</b>, and the projectors should overlap by that much. See <b>2 × 2 Projector Wall</b> in the examples."
         ]
+      },
+      "p_zaman": {
+        "title": "Timeline",
+        "desc": "Tie settings to time with keyframes: let text grow, ease and loop",
+        "steps": [
+          "The text is selected. Tap the ◆ button next to <b>Size</b>: the current size is saved as a keyframe at second 0.",
+          "Move the time forward: drag the time slider in the panel (or the ruler below) to second 2–3.",
+          "Now make <b>Size</b> bigger. A second key is added at this time; the size changes by itself in between.",
+          "The timeline opened at the bottom: each keyframed setting is a track and the ◆ marks are keys. Drag a key to change its timing. (On a phone it shows when the settings sheet closes; the time button in the panel opens it too.)",
+          "Tap the first key: the easing menu opens. Try <b>Ease out</b> or <b>Hold</b>; a double tap deletes the key.",
+          "Let's tie the text's own entrance animation to time too: set <b>Timing</b> to <b>Manual</b>.",
+          "Tap the ◆ next to <b>Progress</b>: at this time the text is fully visible (1).",
+          "Move the time back to the start (slider all the way left) and set <b>Progress</b> to 0: the text starts hidden, then enters along the timeline.",
+          "Press Play: the text enters and grows. Length and <b>Loop / Once / Ping-pong</b> are above the track.",
+          "Any number setting can be animated like this: camera, mapping effect, particles, colour settings. Exports start from time zero. See <b>Camera Flight</b> and <b>Mapping Show</b> in the examples."
+        ]
       }
     },
     "auto": "Autoplay",
@@ -2928,5 +2963,32 @@
     "ago_m": "{n} min ago",
     "ago_h": "{n} h ago",
     "ago_d": "{n} d ago"
+  },
+  "tl": {
+    "title": "Timeline",
+    "start": "Back to start",
+    "len": "Length {s} s",
+    "len_title": "Timeline length",
+    "len_prompt": "How many seconds should the timeline be?",
+    "mode0": "Loop",
+    "mode1": "Once",
+    "mode2": "Ping-pong",
+    "empty": "No keyframes yet. Select a module and tap the ◆ button next to a setting: its current value is saved at the current time. Move the time forward and change the setting to add another key.",
+    "first_key": "First keyframe added. Move the time (drag the ruler) and change the setting: a second key is added and the setting changes smoothly in between.",
+    "key_btn": "Keyframe (timeline)",
+    "key_at": "Key {t}",
+    "last_key": "Last key: the value stays like this at the end",
+    "ease0": "Linear",
+    "ease0_sub": "constant speed",
+    "ease1": "Smooth",
+    "ease1_sub": "slow start, slow end",
+    "ease2": "Ease in",
+    "ease2_sub": "slow start",
+    "ease3": "Ease out",
+    "ease3_sub": "slow end",
+    "ease4": "Hold",
+    "ease4_sub": "waits until the next key, then jumps",
+    "goto": "Move time to this key",
+    "delete": "Delete key"
   }
 }

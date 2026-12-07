@@ -462,7 +462,7 @@ export const TRACKING: Template[] = [
           ['t', 'takip', 220, 40, { tip: 1, gor: 0 }],
           ['hx', 'takipv', 220, 220, { veri: 6 }],
           ['hy', 'takipv', 220, 340, { veri: 7 }],
-          ['y', 'yazi', 440, 220, { metin: 'ilmek', boy: 0.18 }],
+          ['y', 'yazi', 440, 220, { yazi: 'ilmek', boy: 0.18 }],
           ['d', 'donustur', 660, 220, {}],
           ['m', 'karistir', 880, 40, { mod: 1, mik: 1 }],
           ['o', 'cikis', 1100, 40, {}],

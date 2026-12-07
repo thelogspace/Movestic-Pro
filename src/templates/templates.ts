@@ -9,6 +9,8 @@ import { MORE } from './more';
 import { markBaseline } from '../library/library';
 import { LIVE_MORE } from './live-more';
 import { MAPPING, MULTI, TRACKING } from './mapping';
+import { ANIM_TPL } from './anim';
+import { toggleTimeline } from '../live/timeline';
 
 export { build } from './build';
 export type { Template } from './build';
@@ -753,6 +755,7 @@ export const TEMPLATES: Template[] = [
   ...MAPPING,
   ...MULTI,
   ...TRACKING,
+  ...ANIM_TPL,
   { key: 'empty', cat: 'efekt', g: () => build([['o', 'cikis', 0, 0, {}]], []) },
 ];
 
@@ -769,6 +772,9 @@ export function loadTemplate(i: number): void {
   ui.select(null);
   document.body.classList.remove('sheet', 'tall');
   S.time = 0;
-  loadProject({ ...tp.g(), name: tp.key === 'empty' ? '' : t(`tpl.${tp.key}.name`) });
+  const g = tp.g();
+  loadProject({ ...g, name: tp.key === 'empty' ? '' : t(`tpl.${tp.key}.name`) });
+  // anahtar kareli örnekte zaman çizelgesi açılır (izler görünsün)
+  if (g.anim && Object.keys(g.anim.tracks).length) toggleTimeline(true);
   ui.toast(t('toast.loaded', { name: t(`tpl.${tp.key}.name`) }), t('common.undo'), undo);
 }

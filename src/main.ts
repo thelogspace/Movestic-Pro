@@ -41,6 +41,7 @@ import { initExport } from './export/export-dialog';
 import { initGallery } from './templates/gallery';
 import { initLearn } from './learn/learn';
 import { initCues } from './live/cues';
+import { initTimeline } from './live/timeline';
 import { loadFromLink } from './live/share-link';
 import { createFrom } from './editor/actions';
 import { TEMPLATES, loadTemplate } from './templates/templates';
@@ -103,6 +104,7 @@ function start(): void {
   initGallery();
   initLearn();
   initCues();
+  initTimeline();
   initViewer();
   initTopbar();
   onLanguage((code) => {

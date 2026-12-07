@@ -250,7 +250,9 @@ export function fit(): void {
   }
   const m = isMobile();
   const top = m ? Math.max(56, $('#vw').getBoundingClientRect().bottom - GR.top + 14) : 36;
-  const bot = m ? 92 : 96;
+  // zaman çizelgesi açıksa alttaki şerit de boş alan sayılmaz
+  const tl = document.getElementById('tl');
+  const bot = (m ? 92 : 96) + (tl && !tl.hidden ? tl.offsetHeight : 0);
   const pad = m ? 18 : 48;
   const aw = GR.width - pad * 2;
   const ah = Math.max(120, GR.height - top - bot);

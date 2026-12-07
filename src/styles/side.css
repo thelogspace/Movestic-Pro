@@ -173,7 +173,7 @@ body.fs #pins {
 }
 .row {
   display: grid;
-  grid-template-columns: 92px minmax(0, 1fr) 48px 32px;
+  grid-template-columns: 92px minmax(0, 1fr) 48px 32px 28px;
   align-items: center;
   gap: 6px;
   min-height: 42px;
@@ -681,7 +681,7 @@ details.pg > summary small {
     margin: 0 auto;
   }
   .row {
-    grid-template-columns: 84px minmax(0, 1fr) 46px 32px;
+    grid-template-columns: 84px minmax(0, 1fr) 46px 32px 28px;
   }
   .row.wide,
   .row.lk {
@@ -899,4 +899,27 @@ body.fs #ptsed {
   stroke-width: 2;
   opacity: 0.75;
   cursor: copy;
+}
+/* anahtar kareli modülde zaman kaydırıcısı */
+.tlmini {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) 60px;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0 2px;
+  padding: 4px 8px 4px 4px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--acc) 10%, transparent);
+}
+.tlmini input {
+  accent-color: var(--acc);
+}
+.tlmini output {
+  font:
+    600 12.5px/1 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Consolas,
+    monospace;
+  text-align: right;
 }

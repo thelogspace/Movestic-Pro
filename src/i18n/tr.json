@@ -29,7 +29,8 @@
     "export_title": "Final videoyu dışa aktar (Ctrl+E)",
     "out": "Ekrana gönder (projeksiyon / ikinci ekran)",
     "learn": "Başla",
-    "tips_learn": "Eğitime başla"
+    "tips_learn": "Eğitime başla",
+    "timeline": "Zaman çizelgesi"
   },
   "top": {
     "add": "Modül"
@@ -53,7 +54,9 @@
     "cues": "Sahne hafızası",
     "cues_sub": "8 yuva, yumuşak geçişle çağır",
     "share": "Bağlantıyla paylaş",
-    "share_sub": "proje adresin içinde; sunucu yok"
+    "share_sub": "proje adresin içinde; sunucu yok",
+    "timeline": "Zaman çizelgesi",
+    "timeline_sub": "ayarları anahtar karelerle zamana bağla"
   },
   "tpl": {
     "title": "Hazır sahneler",
@@ -412,6 +415,22 @@
     "multi_two_surfaces": {
       "name": "İki Yüzey, İki Çıkış",
       "desc": "Bir projektör küpün kenarlarını, öteki maskeli parçacıkları gösterir: her yüzeye ayrı içerik"
+    },
+    "anim_title": {
+      "name": "Zamanlı Başlık",
+      "desc": "Yazının girişi, bekleyişi ve çıkışı zaman çizelgesinde; parlama girişte parlar"
+    },
+    "anim_camera": {
+      "name": "Kamera Uçuşu",
+      "desc": "Kamera açısı, yüksekliği ve uzaklığı anahtar karelerle: modelin çevresinde yumuşak bir tur"
+    },
+    "anim_mapping_show": {
+      "name": "Mapping Gösterisi",
+      "desc": "Küp ışıkla dolar, bekler, boşalır: dolum ve parlama zaman çizelgesinde"
+    },
+    "anim_noise_pulse": {
+      "name": "Nefes Alan Doku",
+      "desc": "Gürültünün ölçeği ve hızı gidip gelen zaman çizelgesiyle büyüyüp küçülür"
     }
   },
   "viewer": {
@@ -2882,6 +2901,22 @@
           "İkinci Çıkış'ta <b>Ekrana gönder</b>'e bas: ekran ya da pencere seç. Önizleme menüsündeki ekran düğmesi bütün çıkışları listeler; <b>Her çıkışı ayrı ekrana yerleştir</b> hepsini birden açar.",
           "<b>Ekranları tanıt</b> her pencerede çıkış numarasını gösterir. İki Bölme'de <b>Örtüşme</b> aynı olmalı; projektörleri de o kadar bindir. Hazır sahnelerde <b>2 × 2 Projektör Duvarı</b>'na bak."
         ]
+      },
+      "p_zaman": {
+        "title": "Zaman çizelgesi",
+        "desc": "Ayarları anahtar karelerle zamana bağla: yazı büyüsün, yumuşasın, döngüde aksın",
+        "steps": [
+          "Yazı seçili. <b>Boyut</b>'un yanındaki ◆ düğmesine dokun: şu anki boyut 0. saniyeye anahtar kare olarak kaydedilir.",
+          "Zamanı ileri al: paneldeki zaman kaydırıcısını (ya da alttaki cetveli) 2–3. saniyeye sürükle.",
+          "Şimdi <b>Boyut</b>'u büyüt. Bu zamana ikinci anahtar eklenir; arada boyut kendiliğinden değişir.",
+          "Altta zaman çizelgesi açıldı: her anahtar kareli ayar bir iz, ◆'ler anahtarlar. Anahtarı sürükleyerek zamanını değiştirirsin. (Telefonda ayar sayfası kapanınca görünür; paneldeki zaman düğmesi de açar.)",
+          "İlk anahtara dokun: yumuşatma menüsü açılır. <b>Yavaşlayarak</b> ya da <b>Basamak</b>'ı dene; çift dokunuş anahtarı siler.",
+          "Yazının kendi giriş animasyonunu da zamana bağlayalım: <b>Zamanlama</b>'yı <b>Elle</b> yap.",
+          "<b>İlerleme</b>'nin yanındaki ◆'ye dokun: bu zamanda yazı tamamen görünür (1).",
+          "Zamanı başa al (kaydırıcıyı en sola çek) ve <b>İlerleme</b>'yi 0 yap: yazı başta gizli, sonra zaman çizelgesine göre girer.",
+          "Oynat'a bas: yazı girer ve büyür. Süre ve <b>Döngü / Bir kez / Gidip gel</b> şeridin üstünde.",
+          "Her sayısal ayar böyle canlandırılır: kamera, mapping efekti, parçacık, renk ayarları. Dışa aktarırken zaman baştan başlar. Hazır sahnelerde <b>Kamera Uçuşu</b> ve <b>Mapping Gösterisi</b>'ne bak."
+        ]
       }
     },
     "auto": "Otomatik oynat",
@@ -2928,5 +2963,32 @@
     "ago_m": "{n} dk önce",
     "ago_h": "{n} sa önce",
     "ago_d": "{n} gün önce"
+  },
+  "tl": {
+    "title": "Zaman çizelgesi",
+    "start": "Başa sar",
+    "len": "Süre {s} sn",
+    "len_title": "Zaman çizelgesinin uzunluğu",
+    "len_prompt": "Zaman çizelgesi kaç saniye olsun?",
+    "mode0": "Döngü",
+    "mode1": "Bir kez",
+    "mode2": "Gidip gel",
+    "empty": "Henüz anahtar kare yok. Bir modül seç, ayarın yanındaki ◆ düğmesine dokun: o anki değer o anki zamana kaydedilir. Zamanı ilerletip ayarı değiştirince yeni anahtar eklenir.",
+    "first_key": "İlk anahtar kare eklendi. Zamanı ilerlet (cetveli sürükle), ayarı değiştir: ikinci anahtar eklenir ve ayar aradaki sürede yumuşakça değişir.",
+    "key_btn": "Anahtar kare (zaman çizelgesi)",
+    "key_at": "Anahtar {t}",
+    "last_key": "Son anahtar: değer sonda böyle kalır",
+    "ease0": "Doğrusal",
+    "ease0_sub": "sabit hızla",
+    "ease1": "Yumuşak",
+    "ease1_sub": "yavaş başlar, yavaş biter",
+    "ease2": "Hızlanarak",
+    "ease2_sub": "yavaş başlar",
+    "ease3": "Yavaşlayarak",
+    "ease3_sub": "yavaş biter",
+    "ease4": "Basamak",
+    "ease4_sub": "sonraki anahtara kadar bekler, sonra atlar",
+    "goto": "Zamanı bu anahtara taşı",
+    "delete": "Anahtarı sil"
   }
 }

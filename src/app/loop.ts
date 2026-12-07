@@ -6,6 +6,7 @@ import { tickTimecode } from '../editor/topbar';
 import { drawScopes, drawThumbs, drawViewer, feedOutput, tickFps, viewTarget } from '../viewer/viewer';
 import { onOutClose, outWindow } from '../viewer/out-window';
 import { exportTick } from '../export/export-dialog';
+import { tlTick } from '../live/timeline';
 
 /**
  * Tek rAF döngüsü. Sekme gizlenince durur (visibilitychange), dt en fazla 0.1 sn.
@@ -61,7 +62,8 @@ function frame(): void {
   drawViewer();
   feedOutput('post');
   if (!lite && (S.frame % 2 === 1 || !S.playing)) drawScopes();
-  if (!lite && S.frame % 6 === 0) livePanel();
+  if (!lite && (S.frame % 6 === 0 || !S.playing)) livePanel();
+  if (!lite) tlTick();
   tickFps(real, now); // gerçek süre: yavaş cihazda fps doğru görünsün
   tickTimecode();
 }

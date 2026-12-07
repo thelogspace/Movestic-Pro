@@ -473,3 +473,220 @@ body.conn .pin span {
 body.cues:not(.sheet) #toast {
   bottom: calc(150px + max(env(safe-area-inset-bottom), var(--vb, 0px)));
 }
+
+/* Zaman çizelgesi: grafiğin altında şerit */
+body {
+  --tlh: 176px;
+}
+#tl {
+  --nw: 112px;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: max(env(safe-area-inset-bottom), var(--vb, 0px));
+  height: var(--tlh);
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg2);
+  border-top: 1px solid var(--line);
+  user-select: none;
+  touch-action: none;
+}
+#tl[hidden] {
+  display: none;
+}
+/* şerit açıkken düğmeler, sahne hafızası ve bildirimler onun üstüne çıkar */
+body.tlon .fabs {
+  bottom: calc(var(--tlh) + 12px + max(env(safe-area-inset-bottom), var(--vb, 0px)));
+}
+body.tlon #cues {
+  bottom: calc(var(--tlh) + 76px + max(env(safe-area-inset-bottom), var(--vb, 0px)));
+}
+body.tlon:not(.sheet) #toast {
+  bottom: calc(var(--tlh) + 80px + max(env(safe-area-inset-bottom), var(--vb, 0px)));
+}
+body.tlon.cues:not(.sheet) #toast {
+  bottom: calc(var(--tlh) + 144px + max(env(safe-area-inset-bottom), var(--vb, 0px)));
+}
+.tlh {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px 4px;
+  flex: none;
+}
+.tlh .sp {
+  flex: 1;
+}
+.tlt {
+  font:
+    600 13px/1 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Consolas,
+    monospace;
+  min-width: 56px;
+  color: var(--ink);
+}
+.tlb {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: 6px;
+}
+.tlrow {
+  display: grid;
+  grid-template-columns: var(--nw) minmax(0, 1fr);
+  align-items: center;
+  min-height: 34px;
+  padding-right: 14px;
+}
+.tlruler {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  min-height: 22px;
+  background: var(--bg2);
+}
+.tlr {
+  position: relative;
+  height: 22px;
+  border-bottom: 1px solid var(--line);
+  cursor: ew-resize;
+}
+.tlr span {
+  position: absolute;
+  bottom: 3px;
+  transform: translateX(-50%);
+  font-size: 10.5px;
+  color: var(--mut);
+  pointer-events: none;
+}
+.tlr span:first-child {
+  transform: none;
+}
+.tln {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  padding: 2px 8px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+.tln b,
+.tln small {
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.tln b {
+  font-size: 12.5px;
+}
+.tln small {
+  font-size: 10.5px;
+  color: var(--mut);
+}
+.tll {
+  position: relative;
+  height: 30px;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 50%, transparent);
+  cursor: ew-resize;
+}
+.tll svg {
+  position: absolute;
+  inset: 1px 0;
+  width: 100%;
+  height: 28px;
+  pointer-events: none;
+}
+.tll polyline {
+  fill: none;
+  stroke: var(--num);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.7;
+}
+.kf {
+  position: absolute;
+  top: 50%;
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: grab;
+  touch-action: none;
+}
+.kf::before {
+  content: '';
+  position: absolute;
+  left: 7px;
+  top: 7px;
+  width: 11px;
+  height: 11px;
+  transform: rotate(45deg);
+  border-radius: 2px;
+  background: var(--acc);
+  border: 1.5px solid var(--bg2);
+}
+.kf.e4::before {
+  border-radius: 0;
+  background: var(--ink);
+}
+.kf.e0::before {
+  border-radius: 0;
+}
+.kf[data-out]::before {
+  opacity: 0.35;
+}
+.tlempty {
+  margin: 10px 14px;
+  font-size: 13px;
+  color: var(--mut);
+}
+.tlph {
+  position: absolute;
+  top: 40px;
+  bottom: 0;
+  left: calc(var(--nw) + (100% - var(--nw) - 14px) * var(--ph, 0));
+  width: 2px;
+  margin-left: -1px;
+  background: var(--acc);
+  pointer-events: none;
+  z-index: 3;
+}
+/* panel ◆ */
+.kb svg {
+  width: 15px;
+  height: 15px;
+}
+.kb.k0 {
+  opacity: 0.45;
+}
+.kb.k1 {
+  color: var(--acc);
+}
+.kb.k2 {
+  color: var(--acc);
+}
+.kb.k2 svg path {
+  fill: currentColor;
+}
+.row.an input[type='range'] {
+  accent-color: var(--acc);
+}
+@media (max-width: 899px) {
+  body {
+    --tlh: 150px;
+  }
+  #tl {
+    --nw: 92px;
+  }
+}

@@ -1,5 +1,8 @@
 import { $, esc, hiddenBottom, sideSheet, sideSheetW } from '../core/dom';
 import { cuesOpen, recallCue, saveCue, toggleCues } from '../live/cues';
+import { keyFromSlider, seekTo, toggleKey } from '../live/timeline';
+import { trackId } from '../live/anim';
+import { tlTime } from '../graph/evaluate';
 import { t, tl } from '../core/i18n';
 import { G, IDX, RT, S, invalidate } from '../core/state';
 import { ui } from '../core/bus';
@@ -178,6 +181,23 @@ const API: TutApi = {
   listening(type) {
     const n = first(type);
     return !!n && !!analyserOf(n.id);
+  },
+  keys(type, k) {
+    const n = first(type);
+    return n ? (G.anim.tracks[trackId(n.id, k)]?.length ?? 0) : 0;
+  },
+  time(tt) {
+    if (tt !== undefined) seekTo(tt);
+    return tlTime();
+  },
+  addKey(type, k, v) {
+    const n = first(type);
+    if (!n) return;
+    n.p[k] = v;
+    if (!keyFromSlider(n, k, v)) toggleKey(n, k);
+    else commit();
+    invalidate();
+    ui.renderPanel();
   },
 };
 function T(type: string) {

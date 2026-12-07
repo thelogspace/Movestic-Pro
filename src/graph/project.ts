@@ -9,6 +9,7 @@ import { curveStr, curveVals, hasValue } from './params';
 import { disposeRuntime, graphChanged } from './model';
 import { normalizeCues, type Cues } from '../live/cue-data';
 import { ASSET_ID } from '../library/assets';
+import { emptyAnim, normalizeAnim, type Anim } from '../live/anim';
 
 export const PROJECT_VERSION = 2;
 const MAX_TEXT = 2000;
@@ -22,6 +23,8 @@ export interface ProjectFile {
   wires: Wire[];
   /** sahne hafızası (en az bir yuva doluysa yazılır) */
   cues?: Cues;
+  /** zaman çizelgesi (anahtar kare varsa ya da süre/kip değiştiyse yazılır) */
+  anim?: Anim;
   /** geçmişteki kimlik: yoksa yüklenince yenisi verilir (hazır sahne, içe aktarılan dosya, paylaşım bağlantısı) */
   sid?: string;
   name?: string;
@@ -40,9 +43,20 @@ export function serialize(): ProjectFile {
     nodes: G.nodes.map((n) => ({ id: n.id, type: n.type, x: n.x, y: n.y, p: { ...n.p } })),
     wires: G.wires.map((w) => ({ ...w })),
     ...(G.cues.some(Boolean) ? { cues: JSON.parse(JSON.stringify(G.cues)) as Cues } : {}),
+    ...animOut(),
     sid: G.sid,
     ...(G.name ? { name: G.name } : {}),
   };
+}
+
+/** Zaman çizelgesi: yalnız var olan modüllerin izleri, boşsa hiç yazılmaz. */
+function animOut(): { anim?: Anim } {
+  const a = normalizeAnim(G.anim, (id, k) => numParamOf(IDX.byId.get(id)?.type, k, T));
+  return a ? { anim: a } : {};
+}
+function numParamOf(type: string | undefined, k: string, defs: Record<string, NodeDef>) {
+  const p = type ? defs[type]?.ps.find((q) => q.k === k) : undefined;
+  return p && p.t === 'num' ? { min: p.min, max: p.max } : null;
 }
 
 type Loose = Record<string, unknown>;
@@ -122,6 +136,9 @@ export function normalize(input: unknown, defs: Record<string, NodeDef> = T, fal
       out.wires.push({ a, b, i });
     }
   }
+  const types = new Map(out.nodes.map((n) => [n.id, n.type]));
+  const anim = normalizeAnim(g?.anim, (id, k) => numParamOf(types.get(id), k, defs));
+  if (anim) out.anim = anim;
   const cues = normalizeCues(g?.cues, out.nodes, (t) => defs[t]);
   if (cues.some(Boolean)) out.cues = cues;
   if (typeof g?.sid === 'string' && SID.test(g.sid)) out.sid = g.sid;
@@ -175,6 +192,7 @@ export function restore(input: unknown, fresh = false): void {
   G.nodes = g.nodes;
   G.wires = g.wires;
   G.cues = g.cues ?? [];
+  G.anim = g.anim ?? emptyAnim();
   G.sid = g.sid ?? newSid();
   G.name = g.name ?? '';
   S.res.q = g.res.q;

@@ -1,5 +1,8 @@
 /** Çizgi SVG simgeler (metin glifleri yerine; Android emoji çizmesin). */
 export const IC = {
+  key: '<svg viewBox="0 0 24 24"><path d="M12 4 20 12 12 20 4 12z"/></svg>',
+  timeline:
+    '<svg viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18"/><path d="M8 4.5 10.5 7 8 9.5 5.5 7zM15 9.5l2.5 2.5-2.5 2.5-2.5-2.5zM10 14.5l2.5 2.5-2.5 2.5L7.5 17z" fill="currentColor"/></svg>',
   plus: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
   undo: '<svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>',
   redo: '<svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg>',

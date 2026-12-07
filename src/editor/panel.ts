@@ -6,7 +6,7 @@ import { caps } from '../core/gl/context';
 import { clamp } from '../core/math';
 import type { GraphNode, NumParam, ParamDef } from '../core/types';
 import { CATS, defOf } from '../graph/defs';
-import { P } from '../graph/evaluate';
+import { P, tlTime } from '../graph/evaluate';
 import { CURVE_N, curveStr, curveVals } from '../graph/params';
 import { connect, removeWire, reaches, addNode } from '../graph/model';
 import { commit } from '../graph/history';
@@ -25,6 +25,7 @@ import { syncTrackSelect } from '../viewer/track-select';
 import { syncCalib } from '../viewer/calib-handles';
 import { syncPointHandles } from '../viewer/point-handles';
 import { keepFile } from '../library/asset-sync';
+import { fmtT, keyFromSlider, keyState, seekTo, toggleKey, toggleTimeline } from '../live/timeline';
 
 const panel = () => $('#panel');
 const pdef = (n: GraphNode, k: string): ParamDef | undefined => defOf(n.type).ps.find((p) => p.k === k);
@@ -125,7 +126,9 @@ function rowHTML(n: GraphNode, p: ParamDef): string {
     const src = w && IDX.byId.get(w.a);
     if (w && src)
       return `<div class="row lk" data-k="${p.k}"><span class="l"${tip}>${name}</span><div class="lkbox"><div class="lk1"><button class="chip" type="button" data-act="goto" data-id="${esc(src.id)}"><span class="pt t-num"></span>${esc(nodeName(src.type))} <small>${esc(src.id)}</small></button><output>${fmt(P(n, p.k), p.step)}</output><button class="ib sm" type="button" data-act="unlink" title="${esc(t('panel.unlink'))}" aria-label="${esc(t('panel.unlink'))}">${IC.x}</button></div><div class="lk2"><input type="number" class="lo" step="any" value="${w.lo}" aria-label="${name} min"><span>→</span><input type="number" class="hi" step="any" value="${w.hi}" aria-label="${name} max"></div></div></div>`;
-    return `<div class="row" data-k="${p.k}"><label for="${id}"${tip}>${name}</label><input id="${id}" type="range" min="${p.min}" max="${p.max}" step="${p.step}" value="${v}"><output tabindex="0" data-act="type" title="${esc(t('panel.type_value'))}">${fmt(v, p.step)}</output><button class="ib sm" type="button" data-act="link" title="${esc(t('panel.animate'))}" aria-label="${esc(t('panel.animate'))}">${IC.wave}</button></div>`;
+    const ks = keyState(n, p.k);
+    const cur = ks ? P(n, p.k) : v;
+    return `<div class="row${ks ? ' an' : ''}" data-k="${p.k}"><label for="${id}"${tip}>${name}</label><input id="${id}" type="range" min="${p.min}" max="${p.max}" step="${p.step}" value="${cur}"><output tabindex="0" data-act="type" title="${esc(t('panel.type_value'))}">${fmt(cur, p.step)}</output><button class="ib sm" type="button" data-act="link" title="${esc(t('panel.animate'))}" aria-label="${esc(t('panel.animate'))}">${IC.wave}</button><button class="ib sm kb k${ks}" type="button" data-act="key" title="${esc(t('tl.key_btn'))}" aria-label="${esc(t('tl.key_btn'))}">${IC.key}</button></div>`;
   }
   if (p.t === 'sel') {
     const o = options(n.type, p.k);
@@ -230,6 +233,9 @@ export function renderPanel(): void {
   }
   if (d.out === 'num')
     h += `<div class="bigval"><output id="nv">${(rt?.val ?? 0).toFixed(2)}</output><span>${esc(t('panel.current'))}</span></div>`;
+  // anahtar kareli ayarı olan modülde zaman kaydırıcısı (telefonda ayar sayfası şeridi örter)
+  if (d.ps.some((p) => p.t === 'num' && keyState(n, p.k)))
+    h += `<div class="tlmini"><button class="ib sm" type="button" data-act="tlopen" title="${esc(t('tl.title'))}" aria-label="${esc(t('tl.title'))}">${IC.timeline}</button><input type="range" min="0" max="${G.anim.len}" step="0.01" value="${tlTime()}" aria-label="${esc(t('tl.title'))}"><output>${fmtT(tlTime())}</output></div>`;
   const grouped = d.ps.some((p) => p.t === 'grp');
   h += (grouped ? '' : `<h3>${esc(t('panel.settings'))}</h3>`) + paramsHTML(n);
   h += `<div class="ptools"><button class="chip" type="button" data-act="defaults">${IC.reset} ${esc(t('panel.defaults'))}</button></div>`;
@@ -263,6 +269,31 @@ export function livePanel(): void {
   const rt = RT.get(n.id);
   const nv = document.getElementById('nv');
   if (nv && rt) nv.textContent = rt.val.toFixed(2);
+  const mini = panel().querySelector('.tlmini');
+  if (mini) {
+    const r = mini.querySelector<HTMLInputElement>('input');
+    if (r && document.activeElement !== r) {
+      r.max = String(G.anim.len);
+      r.value = String(tlTime());
+    }
+    const o = mini.querySelector('output');
+    if (o) o.textContent = fmtT(tlTime());
+  }
+  // anahtar kareli ayarlar: kaydırıcı, değer ve ◆ zaman çizelgesiyle birlikte değişir
+  panel()
+    .querySelectorAll<HTMLElement>('.row.an')
+    .forEach((r) => {
+      const k = r.dataset.k ?? '';
+      const p = pdef(n, k);
+      if (p?.t !== 'num') return;
+      const v = P(n, k);
+      const inp = r.querySelector<HTMLInputElement>('input[type=range]');
+      if (inp && document.activeElement !== inp) inp.value = String(v);
+      const o = r.querySelector('output');
+      if (o) o.textContent = fmt(v, p.step);
+      const kb = r.querySelector('.kb');
+      if (kb) kb.className = `ib sm kb k${keyState(n, k)}`;
+    });
   panel()
     .querySelectorAll<HTMLElement>('.row.lk')
     .forEach((r) => {
@@ -322,7 +353,7 @@ function typeValue(out: HTMLElement, n: GraphNode, p: NumParam): void {
   const inp = document.createElement('input');
   inp.type = 'number';
   inp.step = 'any';
-  inp.value = String(n.p[p.k]);
+  inp.value = String(+P(n, p.k).toFixed(4));
   inp.style.width = '100%';
   out.replaceWith(inp);
   inp.focus();
@@ -334,6 +365,7 @@ function typeValue(out: HTMLElement, n: GraphNode, p: NumParam): void {
     const v = parseFloat(inp.value);
     if (ok && isFinite(v)) {
       n.p[p.k] = clamp(v, p.min, p.max);
+      keyFromSlider(n, p.k, n.p[p.k] as number);
       commit();
       if (n.type === 'kaydirici') syncNodeSlider(n);
     }
@@ -356,6 +388,7 @@ export function initPanel(): void {
   const el = panel();
   el.addEventListener('input', (e) => {
     const tg = e.target as HTMLInputElement;
+    if (tg.closest('.tlmini')) return seekTo(+tg.value);
     const n = S.sel ? IDX.byId.get(S.sel) : undefined;
     const row = tg.closest<HTMLElement>('.row');
     if (!n || !row) return;
@@ -370,6 +403,7 @@ export function initPanel(): void {
     }
     if (tg.type === 'range') {
       n.p[k] = +tg.value;
+      keyFromSlider(n, k, +tg.value); // anahtar kareli ayar: o anki zamana yazılır
       const o = row.querySelector('output');
       if (o) o.textContent = fmt(n.p[k], p?.t === 'num' ? p.step : undefined);
       if (n.type === 'kaydirici') syncNodeSlider(n);
@@ -498,6 +532,12 @@ export function initPanel(): void {
         commit();
         renderPanel();
       }
+    } else if (act === 'tlopen') {
+      toggleTimeline(true);
+      document.body.classList.remove('sheet', 'tall');
+    } else if (act === 'key') {
+      toggleKey(n, k);
+      renderPanel();
     } else if (act === 'link') {
       const r = b.getBoundingClientRect();
       linkMenu(n, k, r.left - 200, r.bottom + 4);

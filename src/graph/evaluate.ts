@@ -6,18 +6,27 @@ import { G, IDX, NEEDED, RT, S, VISIBLE } from '../core/state';
 import { ui } from '../core/bus';
 import type { GraphNode, ParamDef, Runtime, Target } from '../core/types';
 import { defOf } from './defs';
+import { animTime, sample } from '../live/anim';
 
-/** Sayısal ayarın anlık değeri: bir sayı modülüne bağlıysa lo→hi aralığına eşlenir. */
+/**
+ * Sayısal ayarın anlık değeri: bir sayı modülüne bağlıysa lo→hi aralığına eşlenir; anahtar kareleri varsa
+ * zaman çizelgesindeki değer; yoksa ayarın kendisi.
+ */
 export function P(n: GraphNode, k: string): number {
-  const w = IDX.paramWire.get(n.id + '|' + k);
+  const id = n.id + '|' + k;
+  const w = IDX.paramWire.get(id);
   if (w) {
     const s = RT.get(w.a);
     const lo = w.lo ?? 0;
     const hi = w.hi ?? 1;
     return lo + (hi - lo) * (s ? s.val : 0);
   }
+  const tr = G.anim.tracks[id];
+  if (tr?.length) return sample(tr, tlTime());
   return Number(n.p[k]) || 0;
 }
+/** Zaman çizelgesinin şu anki zamanı (sn). */
+export const tlTime = (): number => animTime(S.time, G.anim.len, G.anim.mode);
 /** Seçim / açık-kapalı değeri (tamsayı). */
 export const sel = (n: GraphNode, k: string): number => Number(n.p[k]) | 0;
 export const str = (n: GraphNode, k: string): string => String(n.p[k] ?? '');
