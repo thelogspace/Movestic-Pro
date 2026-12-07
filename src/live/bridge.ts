@@ -103,6 +103,23 @@ export function bridgeSubscribe(f: Listener): () => void {
   return () => st.subs.delete(f);
 }
 
+/**
+ * Chrome'un yerel ağ erişimi izni: https bir site bu bilgisayardaki bir uygulamaya (127.0.0.1) bağlanmadan
+ * önce tarayıcı kullanıcıya sorar. Reddedildiyse köprü çalışsa da bağlantı kurulamaz. İzni tanımayan
+ * tarayıcılarda 'granted' sayılır.
+ */
+async function localAccess(): Promise<string> {
+  if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') return 'granted';
+  for (const name of ['loopback-network', 'local-network-access']) {
+    try {
+      return (await navigator.permissions.query({ name } as unknown as PermissionDescriptor)).state;
+    } catch {
+      /* bu tarayıcıda böyle bir izin yok */
+    }
+  }
+  return 'granted';
+}
+
 /** Köprü betiğini indirir ve nasıl çalıştırılacağını söyler (bağlıysa yalnız durumu bildirir). */
 export function bridgeHelp(): void {
   st.next = 0; // düğmeye basınca hemen yeniden dene
@@ -112,6 +129,13 @@ export function bridgeHelp(): void {
     ui.toast(t('toast.bridge_on'), null, null, 2500);
     return;
   }
+  void localAccess().then((state) => {
+    if (state === 'denied') ui.toast(t('toast.bridge_blocked'), null, null, 12000);
+    else download();
+  });
+}
+
+function download(): void {
   // telefon / tablet: Node çalıştıramaz; köprü ağdaki bir bilgisayarda olmalı
   if (matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches) {
     ui.toast(t('toast.bridge_mobile'), null, null, 9000);

@@ -569,9 +569,10 @@
     "serial_closed": "Board disconnected",
     "bridge_on": "Bridge connected: OSC / Art-Net ready",
     "bridge_off": "Bridge connection lost, retrying…",
-    "bridge_help": "ilmek-kopru.mjs downloaded. On a computer with Node.js 18+, run it in a terminal: node ilmek-kopru.mjs — ilmek connects by itself within a few seconds.",
+    "bridge_help": "ilmek-kopru.mjs downloaded. On a computer with Node.js 18+, run it in a terminal: node ilmek-kopru.mjs — ilmek connects by itself within a few seconds. If the browser asks for access to \"apps on this device\", allow it.",
     "bridge_mobile": "The bridge runs only on a computer: a phone browser cannot send UDP to the network. For OSC / Art-Net, open ilmek on the computer running the bridge.",
-    "osc_learned": "Address learned: {a}"
+    "osc_learned": "Address learned: {a}",
+    "bridge_blocked": "The browser blocks this site from reaching apps on this computer (the bridge). Turn on \"Local network access\" / \"Apps on this device\" in the site settings in the address bar, then reload."
   },
   "connect": {
     "expects": "This input expects {type}",

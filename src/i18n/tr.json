@@ -569,9 +569,10 @@
     "serial_closed": "Kart bağlantısı kesildi",
     "bridge_on": "Köprü bağlı: OSC / Art-Net hazır",
     "bridge_off": "Köprü bağlantısı koptu, yeniden deneniyor…",
-    "bridge_help": "ilmek-kopru.mjs indirildi. Node.js 18+ kurulu bilgisayarda bir terminalde çalıştır: node ilmek-kopru.mjs — ilmek birkaç saniyede kendiliğinden bağlanır.",
+    "bridge_help": "ilmek-kopru.mjs indirildi. Node.js 18+ kurulu bilgisayarda bir terminalde çalıştır: node ilmek-kopru.mjs — ilmek birkaç saniyede kendiliğinden bağlanır. Tarayıcı \"bu cihazdaki uygulamalara erişim\" izni sorarsa İzin ver.",
     "bridge_mobile": "Köprü yalnız bilgisayarda çalışır: telefondaki tarayıcı ağa UDP yollayamaz. OSC / Art-Net için ilmek'i köprünün çalıştığı bilgisayarda aç.",
-    "osc_learned": "Adres öğrenildi: {a}"
+    "osc_learned": "Adres öğrenildi: {a}",
+    "bridge_blocked": "Tarayıcı bu sitenin bilgisayardaki uygulamalara (köprüye) erişimini engelliyor. Adres çubuğundaki site ayarlarından \"Yerel ağ erişimi\" / \"Bu cihazdaki uygulamalar\" iznini aç, sayfayı yenile."
   },
   "connect": {
     "expects": "Bu giriş {type} bekliyor",
