@@ -14,6 +14,7 @@ import { LIGHT_TPL } from './light';
 import { DEFORM_TPL } from './deform';
 import { MIDI_TPL } from './midi';
 import { SERIAL_TPL } from './serial';
+import { NETWORK_TPL } from './network';
 import { toggleTimeline } from '../live/timeline';
 
 export { build } from './build';
@@ -764,6 +765,7 @@ export const TEMPLATES: Template[] = [
   ...DEFORM_TPL,
   ...MIDI_TPL,
   ...SERIAL_TPL,
+  ...NETWORK_TPL,
   { key: 'empty', cat: 'efekt', g: () => build([['o', 'cikis', 0, 0, {}]], []) },
 ];
 

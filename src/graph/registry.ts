@@ -53,6 +53,7 @@ import { beat } from '../nodes/numbers/beat';
 import { midiIn } from '../nodes/numbers/midi-in';
 import { midiOut } from '../nodes/numbers/midi-out';
 import { serialNode } from '../nodes/numbers/serial-node';
+import { oscNode } from '../nodes/numbers/osc-node';
 import { keyboard } from '../nodes/numbers/keyboard';
 import { gamepad } from '../nodes/numbers/gamepad';
 import { random } from '../nodes/numbers/random';
@@ -88,6 +89,7 @@ import { trackValue } from '../nodes/tracking/track-value';
 import { chromaKey } from '../nodes/effects/chroma-key';
 import { accumulate } from '../nodes/numbers/accumulate';
 import { output } from '../nodes/output/output';
+import { artnetNode } from '../nodes/output/artnet-node';
 
 const ALL: NodeDef[] = [
   gradient,
@@ -171,11 +173,13 @@ const ALL: NodeDef[] = [
   midiIn,
   midiOut,
   serialNode,
+  oscNode,
   keyboard,
   gamepad,
   random,
   sequencer,
   output,
+  artnetNode,
 ];
 
 /** Tanım tablosunu doldurur. Anahtarlar kayıtlı projelerle uyum için değişmez. */

@@ -143,6 +143,8 @@ function rowHTML(n: GraphNode, p: ParamDef): string {
     return `<div class="row wide" data-k="${p.k}"><label for="${id}"${tip}>${name}</label><input id="${id}" class="tog" type="checkbox"${Number(v) ? ' checked' : ''}></div>`;
   if (p.t === 'text' && p.code)
     return `<div class="row code" data-k="${p.k}"><label for="${id}"${tip}>${name}</label><textarea id="${id}" rows="14" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off">${esc(v)}</textarea>${rt?.warn ? `<p class="cerr">${esc(rt.warn)}</p>` : ''}</div>`;
+  if (p.t === 'text' && p.line)
+    return `<div class="row wide" data-k="${p.k}"><label for="${id}"${tip}>${name}</label><textarea id="${id}" class="line" rows="1" inputmode="url" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off">${esc(v)}</textarea></div>`;
   if (p.t === 'text')
     return `<div class="row wide" data-k="${p.k}"><label for="${id}"${tip}>${name}</label><textarea id="${id}" rows="2">${esc(v)}</textarea></div>`;
   if (p.t === 'curve')
@@ -442,6 +444,11 @@ export function initPanel(): void {
   // kod alanında Tab girinti ekler (odak dışarı kaçmaz)
   el.addEventListener('keydown', (e) => {
     const ta = e.target as HTMLTextAreaElement;
+    if (e.key === 'Enter' && ta.classList.contains('line')) {
+      e.preventDefault();
+      ta.blur();
+      return;
+    }
     if (e.key !== 'Tab' || e.shiftKey || ta.tagName !== 'TEXTAREA' || !ta.closest('.row.code')) return;
     e.preventDefault();
     const a = ta.selectionStart;

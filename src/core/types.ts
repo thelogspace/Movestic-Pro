@@ -38,6 +38,8 @@ export interface TextParam extends ParamBase {
   v: string;
   /** kod düzenleyici (eş aralıklı yazı, uzun metin, Tab girintisi) */
   code?: boolean;
+  /** tek satır (adres, IP): Enter yeni satır açmaz */
+  line?: boolean;
 }
 /** Ömür eğrisi: CURVE_N nokta (0–1), virgülle ayrılmış metin olarak saklanır; panelde elle çizilir. */
 export interface CurveParam extends ParamBase {

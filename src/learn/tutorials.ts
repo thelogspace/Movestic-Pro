@@ -1053,6 +1053,64 @@ const PROJECT: Tutorial[] = [
       look('#vw'),
     ],
   },
+  {
+    key: 'p_ag',
+    level: 'proje',
+    uses: ['gurultu', 'renkharita', 'osc', 'lfo', 'artnet', 'cikis'],
+    steps: (a) => [
+      withScene(
+        () =>
+          a.fresh(
+            [['n', 'gurultu', 20, 60, { olc: 2.5, spd: 0.4, tip: 1 }], ['r', 'renkharita', 290, 60, { pal: 0 }], OUT],
+            [
+              ['n', 'r', 0],
+              ['r', 'o', 0],
+            ],
+          ),
+        {
+          at: () => a.vis('#fab'),
+          enter: () => a.select(null),
+          done: () => a.has('osc'),
+          show: () => a.place('osc', 20, 280),
+        },
+      ),
+      {
+        at: () => (a.selected() === 'osc' ? a.q('#panel .row[data-k="kopru"]') : a.el('osc')),
+        enter: () => a.select('osc'),
+      },
+      setStep(a, 'osc', 'kapi', 9000),
+      {
+        at: () => (a.selected() === 'osc' ? a.q('#panel .row[data-k="ogren"]') : a.el('osc')),
+        enter: () => a.select('osc'),
+      },
+      linkStep(a, 'osc', 'renkharita', 'kay', 0, 1),
+      {
+        at: () => a.vis('#fab'),
+        enter: () => a.select(null),
+        done: () => a.count('osc') >= 2,
+        show: () => a.place('osc', 290, 280),
+      },
+      setStep(a, 'osc#2', 'yon', 1),
+      {
+        at: () => a.vis('#fab'),
+        enter: () => a.select(null),
+        done: () => a.has('lfo'),
+        show: () => a.place('lfo', 290, 450),
+      },
+      linkStep(a, 'lfo', 'osc#2', 'deger', 0, 1),
+      {
+        at: () => a.vis('#fab'),
+        enter: () => a.select(null),
+        done: () => a.has('artnet'),
+        show: () => a.place('artnet', 560, 260),
+      },
+      linkStep(a, 'renkharita', 'artnet', 0),
+      setStep(a, 'artnet', 'satir', 1),
+      setStep(a, 'artnet', 'sira', 1),
+      look(() => a.el('artnet')),
+      look('#vw'),
+    ],
+  },
 ];
 
 export const TUTORIALS: Tutorial[] = [...BASIC, ...PROJECT];

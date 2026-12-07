@@ -470,7 +470,7 @@
     },
     "midi_clock_sync": {
       "name": "Pulse Synced to DAW Clock",
-      "desc": "The Beat module follows MIDI clock from a DAW: the shape pulses on every beat, the colour turns with the bar"
+      "desc": "The Beat module follows MIDI clock from a DAW: the shape pulses on every beat, the color turns with the bar"
     },
     "midi_clock_out": {
       "name": "Send Clock and Drums",
@@ -482,7 +482,7 @@
     },
     "serial_pot": {
       "name": "Shape by Potentiometer",
-      "desc": "The potentiometer on the board (A0) turns the shape's size and colour: a physical VJ knob"
+      "desc": "The potentiometer on the board (A0) turns the shape's size and color: a physical VJ knob"
     },
     "serial_two_sensors": {
       "name": "Particles from Two Sensors",
@@ -495,6 +495,26 @@
     "serial_track_servo": {
       "name": "Servo Following Motion",
       "desc": "The horizontal position of the tracked object goes to the board as 0–180 degrees: a servo motor follows you"
+    },
+    "osc_in_faders": {
+      "name": "OSC from a Controller",
+      "desc": "Two faders of an app such as TouchOSC on your phone (/1/fader1, /1/fader2, port 8000) drive the shape's size and color"
+    },
+    "osc_out_audio": {
+      "name": "OSC from Audio",
+      "desc": "The music's bass and treble go out as OSC to 127.0.0.1:9000: Resolume, QLab, Max or a lighting desk plays along"
+    },
+    "artnet_matrix": {
+      "name": "Flow to an LED Panel",
+      "desc": "A color flow goes to a 16×16 LED panel (snake layout, GRB) over Art-Net; the output previews the LEDs"
+    },
+    "artnet_strip_music": {
+      "name": "LED Strip to Music",
+      "desc": "The spectrum is mapped onto a 60-LED strip and the bass beat lifts the brightness: for a WS2812 strip on an Art-Net controller"
+    },
+    "artnet_camera_wall": {
+      "name": "Camera to LED Wall",
+      "desc": "The camera image goes to a 32×18 LED wall (4 universes): dance in front of it and see yourself in LEDs"
     }
   },
   "viewer": {
@@ -546,7 +566,12 @@
     "serial_ready": "Board connected ({b} baud)",
     "serial_data": "{n} lines from the board, last: {l}",
     "serial_nodata": "No data from the board: does the speed (baud) match the board, and does it write with Serial.println?",
-    "serial_closed": "Board disconnected"
+    "serial_closed": "Board disconnected",
+    "bridge_on": "Bridge connected: OSC / Art-Net ready",
+    "bridge_off": "Bridge connection lost, retrying…",
+    "bridge_help": "ilmek-kopru.mjs downloaded. On a computer with Node.js 18+, run it in a terminal: node ilmek-kopru.mjs — ilmek connects by itself within a few seconds.",
+    "bridge_mobile": "The bridge runs only on a computer: a phone browser cannot send UDP to the network. For OSC / Art-Net, open ilmek on the computer running the bridge.",
+    "osc_learned": "Address learned: {a}"
   },
   "connect": {
     "expects": "This input expects {type}",
@@ -1297,7 +1322,7 @@
         "yuk": "Camera height",
         "fov": "Field of view",
         "isik": "Key light direction",
-        "irenk": "Key light colour",
+        "irenk": "Key light color",
         "ort": "Ambient light",
         "kenar": "Rim light",
         "sis": "Fog",
@@ -1329,9 +1354,9 @@
         "dguc": "Fill light",
         "daci": "Fill direction",
         "dyuk": "Fill height",
-        "drenk": "Fill colour",
+        "drenk": "Fill color",
         "nguc": "Point light",
-        "nrenk": "Point light colour",
+        "nrenk": "Point light color",
         "nx": "Point X",
         "ny": "Point Y",
         "nz": "Point Z",
@@ -1340,7 +1365,7 @@
         "gyum": "Shadow softness",
         "gkoyu": "Shadow darkness",
         "zemin": "Ground",
-        "zrenk": "Ground colour"
+        "zrenk": "Ground color"
       },
       "o": {
         "gol": [
@@ -1388,7 +1413,7 @@
         "gol": "Depth / position / UV map: outputs the model's data as an image; connect it to other effects as a mask or warp map.",
         "kap": "From screen: the texture is projected straight from the projector, visible only on the model. Triplanar: wraps the texture seamlessly on models without UVs.",
         "isik": "Angle relative to the camera: 0 from behind the camera, 90 from the side.",
-        "dguc": "A second directional light: lights the shadowed side with another colour. 0 is off.",
+        "dguc": "A second directional light: lights the shadowed side with another color. 0 is off.",
         "nguc": "Light spreading from one point in the scene; it fades with distance. The position is relative to the model size; move it with an LFO or the timeline. 0 is off.",
         "golge": "The key light casts shadows: the model shadows itself and the ground.",
         "zemin": "Shadow only: the ground is invisible and only the shadow remains. For laying over another image with a transparent background."
@@ -2557,6 +2582,74 @@
         "deger": "Connect the number you want to send to this setting.",
         "olcek": "The 0–1 value is multiplied by this and sent as a whole number, one per line (255 for LED brightness). Read it on the board with Serial.parseInt()."
       }
+    },
+    "osc": {
+      "name": "OSC",
+      "desc": "Sends and receives numbers with programs on the network: Resolume, QLab, TouchOSC, lighting desks, Max, Pure Data… Receive: the number in an incoming message becomes a 0–1 value. Send: the connected value goes to the address. Needs the small bridge running on the computer (\"Bridge\" button).",
+      "p": {
+        "yon": "Direction",
+        "adres": "Address",
+        "kapi": "Listen port",
+        "arg": "Which number",
+        "hedef": "Target (ip:port)",
+        "deger": "Value to send",
+        "alt": "Low value",
+        "ust": "High value",
+        "tam": "Send whole number",
+        "yum": "Smoothing",
+        "ogren": "Learn",
+        "kopru": "Bridge"
+      },
+      "o": {
+        "yon": ["Receive", "Send"]
+      },
+      "act": {
+        "ogren": "Learn address",
+        "kopru": "Download bridge"
+      },
+      "act_wait": "Waiting for a message… (cancel)",
+      "act_ok": "Bridge connected ✓",
+      "h": {
+        "adres": "E.g. /ilmek/1. A trailing * accepts every address starting with that prefix (/fader/*).",
+        "kapi": "The sending program should send to this port (\"outgoing port\" in TouchOSC).",
+        "arg": "Which number, if the message has several (XY pad: 1 = x, 2 = y).",
+        "hedef": "127.0.0.1 for a program on the same computer, otherwise the device's IP.",
+        "alt": "Receive: this number maps to 0. Send: 0 becomes this number.",
+        "ust": "Receive: this number maps to 1. Send: 1 becomes this number.",
+        "ogren": "Press, then move something in the sending program: the first incoming address is filled in."
+      }
+    },
+    "artnet": {
+      "name": "Art-Net (LED)",
+      "desc": "Maps the image onto an LED strip, panel or DMX lights and sends it over the network with Art-Net. Each LED takes the color of its cell in the image. The output is a preview of the LEDs. Needs the small bridge running on the computer (\"Bridge\" button).",
+      "p": {
+        "hedef": "Target IP",
+        "evren": "Universe",
+        "kanal": "Start channel",
+        "sutun": "Columns (LEDs)",
+        "satir": "Rows (LEDs)",
+        "yilan": "Snake layout",
+        "alttan": "Start at bottom",
+        "sira": "Color order",
+        "parlak": "Brightness",
+        "hiz": "Send rate (Hz)",
+        "kopru": "Bridge"
+      },
+      "o": {
+        "sira": ["RGB", "GRB (WS2812)", "BGR", "RGBW"]
+      },
+      "act": {
+        "kopru": "Download bridge"
+      },
+      "h": {
+        "hedef": "The LED controller's IP. 255.255.255.255 sends to every device on the network.",
+        "evren": "First universe. With RGB one universe carries 170 LEDs; the rest flow into the next universes.",
+        "sutun": "For a single strip: columns = number of LEDs, rows = 1.",
+        "yilan": "Every other row runs the opposite way (for zigzag-wired strips).",
+        "sira": "Most WS2812 / NeoPixel strips are GRB.",
+        "parlak": "LEDs are very bright and load the power supply: start low.",
+        "hiz": "Packets per second. 30–44 suits most controllers."
+      }
     }
   },
   "export": {
@@ -2641,7 +2734,8 @@
     "audio": "Pick an audio file or start the microphone, then connect its output to a setting.",
     "spectrum": "Spectrum listens only to the Audio module connected to its input; without one it stays empty. Add an Audio module and connect its output to Spectrum's input.",
     "band": "Connect an Audio module to its input (without one it outputs 0); connect its output to the setting you want to animate.",
-    "gamepad": "Connect the gamepad and press any button: browsers only detect a gamepad after a button press."
+    "gamepad": "Connect the gamepad and press any button: browsers only detect a gamepad after a button press.",
+    "bridge": "Reaching the network needs the bridge: download it with the \"Bridge\" button and run node ilmek-kopru.mjs on the computer."
   },
   "out": {
     "title": "ilmek · output",
@@ -2701,7 +2795,8 @@
       "midi": "MIDI",
       "klavye": "keys 1-2-3",
       "dokun": "touch / drag",
-      "seri": "Arduino (USB)"
+      "seri": "Arduino (USB)",
+      "ag": "OSC / Art-Net bridge"
     }
   },
   "learn": {
@@ -3106,15 +3201,15 @@
           "Tap the ◆ next to <b>Progress</b>: at this time the text is fully visible (1).",
           "Move the time back to the start (slider all the way left) and set <b>Progress</b> to 0: the text starts hidden, then enters along the timeline.",
           "Press Play: the text enters and grows. Length and <b>Loop / Once / Ping-pong</b> are above the track.",
-          "Any number setting can be animated like this: camera, mapping effect, particles, colour settings. Exports start from time zero. See <b>Camera Flight</b> and <b>Mapping Show</b> in the examples."
+          "Any number setting can be animated like this: camera, mapping effect, particles, color settings. Exports start from time zero. See <b>Camera Flight</b> and <b>Mapping Show</b> in the examples."
         ]
       },
       "p_isik": {
         "title": "Light and shadow",
         "desc": "Add shadows, a ground, fill and point lights to a 3D scene; move the light with an LFO and finish with a shadow catcher",
         "steps": [
-          "Coloured spheres are ready. In Render open the <b>Shadow and ground</b> group and turn on <b>Shadow</b>: the spheres cast shadows on each other.",
-          "Set <b>Ground</b> to <b>Ground</b>: a floor that catches the shadows appears under the objects. Change its colour with <b>Ground colour</b>.",
+          "Colored spheres are ready. In Render open the <b>Shadow and ground</b> group and turn on <b>Shadow</b>: the spheres cast shadows on each other.",
+          "Set <b>Ground</b> to <b>Ground</b>: a floor that catches the shadows appears under the objects. Change its color with <b>Ground color</b>.",
           "In the <b>Lights</b> group change <b>Key light direction</b>: the key light circles the scene and the shadows turn with it.",
           "Lower <b>Key light height</b>: the shadows stretch, like at sunset.",
           "Raise <b>Shadow softness</b>: the shadow edge blurs, like on a cloudy day.",
@@ -3177,6 +3272,27 @@
           "Something to send: add an <b>LFO</b> with the + button.",
           "Connect the LFO output to the second Serial's <b>Value to send</b>: the LED on the board fades in and out.",
           "That's it. In the examples see <b>Shape by Potentiometer</b>, <b>Particles from Two Sensors</b>, <b>LED Lit by Music</b> and <b>Servo Following Motion</b>."
+        ]
+      },
+      "p_ag": {
+        "title": "OSC and Art-Net: go on the network",
+        "desc": "Receive OSC from a controller app, send OSC to other programs, send the image to an LED strip with Art-Net",
+        "steps": [
+          "A color flow is ready. We'll talk to programs on the network: add <b>OSC</b> with the + button (Number category).",
+          "Browsers can't send UDP to the network directly; a small <b>bridge</b> runs on the same computer. Press <b>Download bridge</b> and type <b>node ilmek-kopru.mjs</b> in a terminal (Node.js 18+). ilmek connects by itself and the button turns into <b>Bridge connected ✓</b>. The bridge runs only on a computer.",
+          "<b>Listen port</b>: the sending program (e.g. TouchOSC on your phone) should send to this port. Make it 9000.",
+          "Press <b>Learn address</b> and move a fader in the sending program: the first incoming address is filled in. A trailing * accepts every address starting with that prefix.",
+          "Connect the OSC output to the Color Map's <b>Offset</b>: moving the fader cycles the colors.",
+          "The other way: let's send from ilmek to another program. Add a second <b>OSC</b>.",
+          "In the second OSC set <b>Direction</b> to <b>Send</b>. <b>Target</b> is 127.0.0.1:port for a program on this computer, otherwise the device's IP. Low / high value spread 0–1 over any range (0–127 like MIDI).",
+          "Something to send: add an <b>LFO</b> with the + button.",
+          "Connect the LFO output to the second OSC's <b>Value to send</b>: it goes to the address as it changes.",
+          "Now lights: add <b>Art-Net (LED)</b> with the + button (Output category). It drives LED strips, panels and DMX lights.",
+          "Connect the Color Map output to Art-Net's input: the image is split into the LED grid and each LED takes the color of its cell.",
+          "For a single strip set <b>Rows</b> to 1 and <b>Columns</b> to the LED count. If a panel is wired zigzag, keep <b>Snake layout</b> on.",
+          "<b>Color order</b>: most WS2812 / NeoPixel strips are <b>GRB</b>. If the colors are wrong, change it here.",
+          "Art-Net's thumbnail previews the LEDs. Put the controller's address in <b>Target IP</b>; keep <b>Brightness</b> low, LEDs load the power supply.",
+          "That's it. In the examples see <b>OSC from a Controller</b>, <b>OSC from Audio</b>, <b>Flow to an LED Panel</b>, <b>LED Strip to Music</b> and <b>Camera to LED Wall</b>."
         ]
       }
     },

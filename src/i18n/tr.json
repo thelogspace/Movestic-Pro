@@ -495,6 +495,26 @@
     "serial_track_servo": {
       "name": "Hareketi İzleyen Servo",
       "desc": "Kamerada izlenen nesnenin yatay konumu 0–180 derece olarak karta gider: servo motor seni izler"
+    },
+    "osc_in_faders": {
+      "name": "Kumandadan OSC",
+      "desc": "Telefondaki TouchOSC gibi bir uygulamanın iki fader'ı (/1/fader1, /1/fader2, kapı 8000) şeklin boyunu ve rengini sürer"
+    },
+    "osc_out_audio": {
+      "name": "Sesten OSC",
+      "desc": "Müziğin bası ve tizi OSC ile 127.0.0.1:9000'e gider: Resolume, QLab, Max ya da ışık masası müzikle oynar"
+    },
+    "artnet_matrix": {
+      "name": "LED Panele Akış",
+      "desc": "Renkli akış 16×16 LED panele (yılan döşeme, GRB) Art-Net ile gider; çıkışta LED önizlemesi"
+    },
+    "artnet_strip_music": {
+      "name": "Müzikle LED Şerit",
+      "desc": "Spektrum 60 LED'lik şeride eşlenir, bas vuruşu parlaklığı açar: Art-Net denetleyicili WS2812 şerit için"
+    },
+    "artnet_camera_wall": {
+      "name": "Kameradan LED Duvar",
+      "desc": "Kamera görüntüsü 32×18 LED duvara (4 evren) gider: önünde dans eden LED'lerde görünür"
     }
   },
   "viewer": {
@@ -546,7 +566,12 @@
     "serial_ready": "Kart bağlandı ({b} baud)",
     "serial_data": "Karttan {n} satır geldi, son: {l}",
     "serial_nodata": "Karttan veri gelmiyor: hız (baud) karttakiyle aynı mı, kart Serial.println ile yazıyor mu?",
-    "serial_closed": "Kart bağlantısı kesildi"
+    "serial_closed": "Kart bağlantısı kesildi",
+    "bridge_on": "Köprü bağlı: OSC / Art-Net hazır",
+    "bridge_off": "Köprü bağlantısı koptu, yeniden deneniyor…",
+    "bridge_help": "ilmek-kopru.mjs indirildi. Node.js 18+ kurulu bilgisayarda bir terminalde çalıştır: node ilmek-kopru.mjs — ilmek birkaç saniyede kendiliğinden bağlanır.",
+    "bridge_mobile": "Köprü yalnız bilgisayarda çalışır: telefondaki tarayıcı ağa UDP yollayamaz. OSC / Art-Net için ilmek'i köprünün çalıştığı bilgisayarda aç.",
+    "osc_learned": "Adres öğrenildi: {a}"
   },
   "connect": {
     "expects": "Bu giriş {type} bekliyor",
@@ -2557,6 +2582,74 @@
         "deger": "Göndermek istediğin sayıyı bu ayara bağla.",
         "olcek": "0–1 değer bununla çarpılıp tam sayı olarak satır satır gider (255: LED parlaklığı için). Kartta Serial.parseInt() ile oku."
       }
+    },
+    "osc": {
+      "name": "OSC",
+      "desc": "Ağdaki programlarla sayı alıp verir: Resolume, QLab, TouchOSC, ışık masaları, Max, Pure Data… Al: gelen mesajın sayısı 0–1 değere çevrilir. Gönder: bağlı değer adrese yollanır. Bilgisayarda çalışan küçük köprü gerekir (\"Köprü\" düğmesi).",
+      "p": {
+        "yon": "Yön",
+        "adres": "Adres",
+        "kapi": "Dinlenen kapı",
+        "arg": "Kaçıncı sayı",
+        "hedef": "Hedef (ip:kapı)",
+        "deger": "Gönderilen değer",
+        "alt": "Alt değer",
+        "ust": "Üst değer",
+        "tam": "Tam sayı gönder",
+        "yum": "Yumuşatma",
+        "ogren": "Öğren",
+        "kopru": "Köprü"
+      },
+      "o": {
+        "yon": ["Al", "Gönder"]
+      },
+      "act": {
+        "ogren": "Adresi öğren",
+        "kopru": "Köprüyü indir"
+      },
+      "act_wait": "Mesaj bekleniyor… (iptal)",
+      "act_ok": "Köprü bağlı ✓",
+      "h": {
+        "adres": "Ör. /ilmek/1. Sonda * olursa o önekle başlayan bütün adresler kabul edilir (/fader/*).",
+        "kapi": "Gönderen program bu kapıya yollamalı (TouchOSC'ta \"giden kapı\").",
+        "arg": "Mesajda birden çok sayı varsa kaçıncısı (XY pad: 1 = x, 2 = y).",
+        "hedef": "Aynı bilgisayardaki program için 127.0.0.1, ağdaki bir aygıt için onun IP'si.",
+        "alt": "Al: bu sayı 0'a karşılık gelir. Gönder: 0 bu sayıya çevrilir.",
+        "ust": "Al: bu sayı 1'e karşılık gelir. Gönder: 1 bu sayıya çevrilir.",
+        "ogren": "Bas, sonra gönderen programda bir şeyi oynat: gelen ilk mesajın adresi yazılır."
+      }
+    },
+    "artnet": {
+      "name": "Art-Net (LED)",
+      "desc": "Görüntüyü LED şeridine, panele ya da DMX ışıklara eşler ve Art-Net ile ağa yollar. Her LED görüntüde kendi hücresinin rengini alır. Çıkışı LED'lerin önizlemesidir. Bilgisayarda çalışan küçük köprü gerekir (\"Köprü\" düğmesi).",
+      "p": {
+        "hedef": "Hedef IP",
+        "evren": "Evren",
+        "kanal": "Başlangıç kanalı",
+        "sutun": "Sütun (LED)",
+        "satir": "Satır (LED)",
+        "yilan": "Yılan döşeme",
+        "alttan": "Alttan başla",
+        "sira": "Renk sırası",
+        "parlak": "Parlaklık",
+        "hiz": "Gönderme hızı (Hz)",
+        "kopru": "Köprü"
+      },
+      "o": {
+        "sira": ["RGB", "GRB (WS2812)", "BGR", "RGBW"]
+      },
+      "act": {
+        "kopru": "Köprüyü indir"
+      },
+      "h": {
+        "hedef": "LED denetleyicisinin IP'si. 255.255.255.255 ağdaki bütün aygıtlara yollar.",
+        "evren": "İlk evren. RGB'de bir evren 170 LED taşır; fazlası sonraki evrenlere geçer.",
+        "sutun": "Tek şerit için sütun = LED sayısı, satır = 1.",
+        "yilan": "Satırlar sırayla yön değiştirir (şeritler zikzak döşendiyse).",
+        "sira": "WS2812 / NeoPixel şeritlerin çoğu GRB'dir.",
+        "parlak": "LED'ler çok parlaktır ve güç kaynağını zorlar: düşük başla.",
+        "hiz": "Saniyede kaç kez yollanır. Çoğu denetleyici için 30–44."
+      }
     }
   },
   "export": {
@@ -2641,7 +2734,8 @@
     "audio": "Ses dosyası seç ya da mikrofonu başlat, sonra çıkışını bir ayara bağla.",
     "spectrum": "Spektrum yalnızca girişine bağlı Ses modülünü dinler; bağlı değilse boş kalır. Bir Ses modülü ekleyip çıkışını Spektrum'un girişine bağla.",
     "band": "Girişine bir Ses modülü bağla (bağlı değilse 0 verir); çıkışını canlandırmak istediğin ayara bağla.",
-    "gamepad": "Kumandayı bağla ve bir tuşuna bas: tarayıcı kumandayı ancak bir tuşa basılınca tanır."
+    "gamepad": "Kumandayı bağla ve bir tuşuna bas: tarayıcı kumandayı ancak bir tuşa basılınca tanır.",
+    "bridge": "Ağa çıkmak için köprü gerekir: \"Köprü\" düğmesiyle indir, bilgisayarda node ilmek-kopru.mjs ile çalıştır."
   },
   "out": {
     "title": "ilmek · çıkış",
@@ -2701,7 +2795,8 @@
       "midi": "MIDI",
       "klavye": "klavye 1-2-3",
       "dokun": "dokun / sürükle",
-      "seri": "Arduino (USB)"
+      "seri": "Arduino (USB)",
+      "ag": "OSC / Art-Net köprüsü"
     }
   },
   "learn": {
@@ -3177,6 +3272,27 @@
           "Gönderecek bir şey: + düğmesiyle bir <b>LFO</b> ekle.",
           "LFO'nun çıkışını ikinci Seri'nin <b>Gönderilen değer</b> ayarına bağla: karttaki LED yavaşça yanıp söner.",
           "Hepsi bu. Hazır sahnelerde <b>Potansiyometreyle Şekil</b>, <b>İki Sensörle Parçacık</b>, <b>Müzikle Yanan LED</b> ve <b>Hareketi İzleyen Servo</b>'ya bak."
+        ]
+      },
+      "p_ag": {
+        "title": "OSC ve Art-Net: ağa çık",
+        "desc": "Kumanda uygulamasından OSC al, başka programlara OSC gönder, görüntüyü Art-Net ile LED şeride yolla",
+        "steps": [
+          "Renkli bir akış hazır. Ağdaki programlarla konuşacağız: + düğmesiyle <b>OSC</b> ekle (Sayı kategorisi).",
+          "Tarayıcılar ağa doğrudan UDP yollayamaz; aynı bilgisayarda küçük bir <b>köprü</b> çalışır. <b>Köprüyü indir</b>'e bas, terminalde <b>node ilmek-kopru.mjs</b> yaz (Node.js 18+). ilmek kendiliğinden bağlanır, düğme <b>Köprü bağlı ✓</b> olur. Köprü yalnız bilgisayarda çalışır.",
+          "<b>Dinlenen kapı</b>: gönderen program (ör. telefondaki TouchOSC) bu kapıya yollamalı. 9000 yap.",
+          "<b>Adresi öğren</b>'e basıp gönderen programda bir fader'ı oynatırsan gelen ilk adres yazılır. Sonda * olursa o önekle başlayan bütün adresler kabul edilir.",
+          "OSC'nin çıkışını Renk Haritası'nın <b>Kaydır</b> ayarına bağla: fader'ı oynatınca renkler döner.",
+          "Ters yön: ilmek'ten başka bir programa gönderelim. İkinci bir <b>OSC</b> ekle.",
+          "İkinci OSC'de <b>Yön</b>'ü <b>Gönder</b> yap. <b>Hedef</b> aynı bilgisayardaki program için 127.0.0.1:kapı, ağdaki aygıt için onun IP'si. Alt / üst değer 0–1'i istediğin aralığa yayar (MIDI gibi 0–127).",
+          "Gönderecek bir şey: + düğmesiyle bir <b>LFO</b> ekle.",
+          "LFO'nun çıkışını ikinci OSC'nin <b>Gönderilen değer</b> ayarına bağla: değer değiştikçe adrese gider.",
+          "Şimdi ışıklar: + düğmesiyle <b>Art-Net (LED)</b> ekle (Çıkış kategorisi). LED şeritleri, panelleri ve DMX ışıklarını sürer.",
+          "Renk Haritası'nın çıkışını Art-Net'in girişine bağla: görüntü LED ızgarasına bölünür, her LED kendi hücresinin rengini alır.",
+          "Tek şerit için <b>Satır</b>'ı 1, <b>Sütun</b>'u LED sayısı yap. Panel zikzak döşendiyse <b>Yılan döşeme</b> açık kalsın.",
+          "<b>Renk sırası</b>: WS2812 / NeoPixel şeritlerin çoğu <b>GRB</b>'dir. Renkler yanlışsa burayı değiştir.",
+          "Art-Net'in küçük görseli LED'lerin önizlemesidir. <b>Hedef IP</b>'ye denetleyicinin adresini yaz; <b>Parlaklık</b>'ı düşük tut, LED'ler güç kaynağını zorlar.",
+          "Hepsi bu. Hazır sahnelerde <b>Kumandadan OSC</b>, <b>Sesten OSC</b>, <b>LED Panele Akış</b>, <b>Müzikle LED Şerit</b> ve <b>Kameradan LED Duvar</b>'a bak."
         ]
       }
     },
