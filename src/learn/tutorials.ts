@@ -934,6 +934,45 @@ const PROJECT: Tutorial[] = [
       look('#vw'),
     ],
   },
+  {
+    key: 'p_bukucu',
+    level: 'proje',
+    uses: ['geometri', 'bukucu', 'render', 'lfo', 'cikis'],
+    steps: (a) => [
+      withScene(
+        () =>
+          a.fresh(
+            [
+              ['g', 'geometri', 20, 60, { sek: 1, boy: 1.4, dhiz: 10, renk: '#d9dde6' }],
+              ['r', 'render', 290, 60, { gol: 5, metal: 0.9, purus: 0.15, mes: 5.2, yuk: 16, golge: 1, zemin: 1 }],
+              OUT,
+            ],
+            [
+              ['g', 'r', 0],
+              ['r', 'o', 0],
+            ],
+          ),
+        addStep(a, 'bukucu', 'geometri'),
+      ),
+      setStep(a, 'bukucu', 'gur', 0.35),
+      setStep(a, 'bukucu', 'golc', 3.5),
+      setStep(a, 'bukucu', 'sis', 0.12),
+      setStep(a, 'geometri', 'sek', 0),
+      setStep(a, 'bukucu', 'gur', 0),
+      setStep(a, 'bukucu', 'burk', 200),
+      setStep(a, 'bukucu', 'pat', 0.8),
+      setStep(a, 'bukucu', 'kucul', 0.5),
+      {
+        at: () => a.vis('#fab'),
+        // telefonda ayar sayfası açıkken + düğmesi gizli: seçim kalkınca sayfa kapanır
+        enter: () => a.select(null),
+        done: () => a.has('lfo'),
+        show: () => a.place('lfo', 20, 300),
+      },
+      linkStep(a, 'lfo', 'bukucu', 'pat', 0, 1.2),
+      look('#vw'),
+    ],
+  },
 ];
 
 export const TUTORIALS: Tutorial[] = [...BASIC, ...PROJECT];

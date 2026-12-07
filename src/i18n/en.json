@@ -447,6 +447,22 @@
     "light_sunset": {
       "name": "Sunrise to Sunset",
       "desc": "Sun direction, height and strength on the timeline: shadows stretch, shrink and turn"
+    },
+    "deform_blob": {
+      "name": "Liquid Metal Blob",
+      "desc": "A sphere ripples with flowing noise; the metal surface and its shadow on the ground change with it"
+    },
+    "deform_twist": {
+      "name": "Twisting Gold Cube",
+      "desc": "An LFO twists the cube along its vertical axis one way, then the other"
+    },
+    "deform_explode": {
+      "name": "Exploding Sphere",
+      "desc": "The sphere breaks into triangles, scatters and pulls back together; the explosion is on the timeline"
+    },
+    "deform_curtain": {
+      "name": "Curling Curtain",
+      "desc": "A textured plane curls and opens with an LFO, with a light ripple on top: connect a video or camera"
     }
   },
   "viewer": {
@@ -2408,6 +2424,32 @@
         "bolgeler": "During setup, shows overlap zones in red and piece edges in yellow.",
         "bw": "In free mode, which rectangle of the image goes to this output."
       }
+    },
+    "bukucu": {
+      "name": "Deformer",
+      "desc": "Reshapes geometry: ripple it with noise, inflate it, twist or bend it along an axis, or split it into faces and explode it. Put it between Geometry and Render; shadows follow the new shape.",
+      "p": {
+        "gur": "Noise",
+        "golc": "Noise scale",
+        "ghiz": "Noise speed",
+        "sis": "Inflate",
+        "eksen": "Axis",
+        "burk": "Twist",
+        "egim": "Bend",
+        "pat": "Explode",
+        "kucul": "Shrink pieces"
+      },
+      "o": {
+        "eksen": ["X", "Y", "Z"]
+      },
+      "h": {
+        "gur": "The surface ripples along its normals with flowing noise.",
+        "sis": "Pushes the surface outward (plus) or inward (minus) along its normals.",
+        "burk": "Rotation per unit length along the chosen axis (degrees).",
+        "egim": "Curvature along the chosen axis (degrees per unit length).",
+        "pat": "Each triangle flies out along its own normal. A good one to drive with music or the timeline.",
+        "kucul": "Exploding pieces shrink toward their own centres."
+      }
     }
   },
   "export": {
@@ -2974,6 +3016,24 @@
           "Connect the LFO output to Render's <b>Point X</b>: the lamp swings between the spheres.",
           "Set <b>Ground</b> to <b>Shadow only</b>: the floor disappears but the shadows stay. Turn on <b>Transparent background</b> too and the objects sit with their shadows on top of a camera or video.",
           "That's it. In the examples see <b>Light Studio</b>, <b>Orbiting Lamp</b>, <b>Shadow Catcher</b> and <b>Sunrise to Sunset</b>."
+        ]
+      },
+      "p_bukucu": {
+        "title": "Shape bending",
+        "desc": "Turn a sphere into liquid metal with the Deformer, twist a cube, then break it into triangles and explode it with music or an LFO",
+        "steps": [
+          "A metal sphere is ready. Add a <b>Deformer</b> between Geometry and Render (3D category). The <b>+</b> under Geometry puts it in between.",
+          "Raise <b>Noise</b>: the surface ripples with flowing noise. The shadow on the ground changes with the shape.",
+          "Increase <b>Noise scale</b>: the ripples get smaller and denser.",
+          "Open <b>Inflate</b> a little: the surface is pushed outward along its normals.",
+          "Now change the shape: in Geometry set <b>Shape</b> to <b>Cube</b>. The Deformer splits built-in shapes into fine pieces for twisting.",
+          "In the Deformer set <b>Noise</b> back to zero: back to a plain cube.",
+          "Raise <b>Twist</b>: the cube twists like a screw along the vertical axis. <b>Axis</b> picks the direction.",
+          "Turn on <b>Explode</b>: each triangle flies out in its own direction.",
+          "Raise <b>Shrink pieces</b>: the pieces shrink toward their centres and light passes between them.",
+          "Let's animate the explosion: add an <b>LFO</b> with the + button (Numbers category).",
+          "Connect the LFO output to the Deformer's <b>Explode</b>: the cube scatters and gathers. Connect an Audio module instead and it explodes with the music.",
+          "That's it. In the examples see <b>Liquid Metal Blob</b>, <b>Twisting Gold Cube</b>, <b>Exploding Sphere</b> and <b>Curling Curtain</b>."
         ]
       }
     },

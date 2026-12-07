@@ -8,10 +8,16 @@ export interface MeshData {
   I: number[];
 }
 
-/** Şekil indeksine göre üçgen ağı: 0 küp, 1 küre, 2 simit, 3 silindir, 4 koni, 5 düzlem. Saf fonksiyon. */
+/** Sık bölünmüş yerleşik şekiller (Bükücü burma / eğme için): DENSE + şekil. Kalibrasyon iğneleri köşe sırasına bağlı olduğundan temel ağlar değişmez. */
+export const DENSE = 50;
+export const denseOf = (kind: number): number => (kind < DENSE ? kind + DENSE : kind);
+
+/** Şekil indeksine göre üçgen ağı: 0 küp, 1 küre, 2 simit, 3 silindir, 4 koni, 5 düzlem (DENSE + şekil: sık bölünmüş). Saf fonksiyon. */
 export function meshData(kind: number): MeshData {
   const custom = CUSTOM.get(kind);
   if (custom) return custom;
+  const dense = kind >= DENSE && kind < CUSTOM_BASE;
+  if (dense) kind -= DENSE;
   const P: number[] = [];
   const N: number[] = [];
   const U: number[] = [];
@@ -79,19 +85,23 @@ export function meshData(kind: number): MeshData {
         [0, 1, 0],
       ],
     ];
+    // her yüz m × m ızgara (m = 1: dört köşe, iki üçgen)
+    const m = dense ? 16 : 1;
     for (const [n, a, b] of faces) {
       const base = P.length / 3;
-      for (const [i, j] of [
-        [-1, -1],
-        [1, -1],
-        [-1, 1],
-        [1, 1],
-      ] as const) {
-        for (let k = 0; k < 3; k++) P.push(((n[k] ?? 0) + (a[k] ?? 0) * i + (b[k] ?? 0) * j) * s);
-        N.push(...n);
-        U.push((i + 1) / 2, (j + 1) / 2);
-      }
-      I.push(base, base + 1, base + 2, base + 2, base + 1, base + 3);
+      for (let jj = 0; jj <= m; jj++)
+        for (let ii = 0; ii <= m; ii++) {
+          const i = (ii / m) * 2 - 1;
+          const j = (jj / m) * 2 - 1;
+          for (let k = 0; k < 3; k++) P.push(((n[k] ?? 0) + (a[k] ?? 0) * i + (b[k] ?? 0) * j) * s);
+          N.push(...n);
+          U.push((i + 1) / 2, (j + 1) / 2);
+        }
+      for (let jj = 0; jj < m; jj++)
+        for (let ii = 0; ii < m; ii++) {
+          const q = base + jj * (m + 1) + ii;
+          I.push(q, q + 1, q + m + 1, q + m + 1, q + 1, q + m + 2);
+        }
     }
   } else if (kind === 1)
     grid(48, 32, (u, v) => {
@@ -116,7 +126,7 @@ export function meshData(kind: number): MeshData {
       ];
     });
   } else if (kind === 3) {
-    grid(48, 1, (u, v) => {
+    grid(48, dense ? 24 : 1, (u, v) => {
       const th = u * TAU;
       const c = Math.cos(th);
       const s = Math.sin(th);
@@ -131,7 +141,7 @@ export function meshData(kind: number): MeshData {
     const h = 0.95;
     const r0 = 0.45;
     const k = Math.hypot(h, r0);
-    grid(48, 1, (u, v) => {
+    grid(48, dense ? 24 : 1, (u, v) => {
       const th = u * TAU;
       const c = Math.cos(th);
       const s = Math.sin(th);
@@ -142,6 +152,11 @@ export function meshData(kind: number): MeshData {
       ];
     });
     disc(-h / 2, -1, r0, 48);
+  } else if (dense) {
+    grid(48, 27, (u, v) => [
+      [u * 1.6 - 0.8, v * 0.9 - 0.45, 0],
+      [0, 0, 1],
+    ]);
   } else {
     P.push(-0.8, -0.45, 0, 0.8, -0.45, 0, -0.8, 0.45, 0, 0.8, 0.45, 0);
     N.push(0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1);
@@ -233,7 +248,7 @@ export const EDGE_MAX_TRIS = 400000;
 export function edgeData(
   md: MeshData,
   crease = 25,
-): { P: number[]; N: number[]; U: number[]; B: number[]; E: number[] } {
+): { P: number[]; N: number[]; U: number[]; B: number[]; E: number[]; C: number[]; F: number[] } {
   const { P, N, U, I } = md;
   const tris = Math.floor(I.length / 3);
   const key = (i: number) =>
@@ -271,7 +286,15 @@ export function edgeData(
       else edges.set(s, [t]);
     }
   const cosC = Math.cos((crease * Math.PI) / 180);
-  const out = { P: [] as number[], N: [] as number[], U: [] as number[], B: [] as number[], E: [] as number[] };
+  const out = {
+    P: [] as number[],
+    N: [] as number[],
+    U: [] as number[],
+    B: [] as number[],
+    E: [] as number[],
+    C: [] as number[],
+    F: [] as number[],
+  };
   for (let t = 0; t < tris; t++) {
     // k. köşenin karşısındaki kenar görünür mü
     const vis = [0, 1, 2].map((k) => {
@@ -290,8 +313,12 @@ export function edgeData(
         ? 1
         : 0;
     });
+    // yüz merkezi ve yüz normali (Bükücü'nün patlatması için)
+    const cx = [0, 1, 2].map((a) => [0, 1, 2].reduce((s, k) => s + (P[(I[t * 3 + k] ?? 0) * 3 + a] ?? 0), 0) / 3);
     for (let k = 0; k < 3; k++) {
       const v = I[t * 3 + k] ?? 0;
+      out.C.push(cx[0] ?? 0, cx[1] ?? 0, cx[2] ?? 0);
+      out.F.push(fn[t * 3] ?? 0, fn[t * 3 + 1] ?? 0, fn[t * 3 + 2] ?? 0);
       out.P.push(P[v * 3] ?? 0, P[v * 3 + 1] ?? 0, P[v * 3 + 2] ?? 0);
       out.N.push(N[v * 3] ?? 0, N[v * 3 + 1] ?? 0, N[v * 3 + 2] ?? 0);
       out.U.push(U[v * 2] ?? 0, U[v * 2 + 1] ?? 0);
@@ -317,7 +344,7 @@ export function edgeMesh(kind: number): { vao: WebGLVertexArrayObject; n: number
   if (!vao) return null;
   gl.bindVertexArray(vao);
   const bufs: WebGLBuffer[] = [];
-  [d.P, d.N, d.U, d.B, d.E].forEach((arr, i) => {
+  [d.P, d.N, d.U, d.B, d.E, d.C, d.F].forEach((arr, i) => {
     const b = gl.createBuffer();
     bufs.push(b);
     gl.bindBuffer(gl.ARRAY_BUFFER, b);

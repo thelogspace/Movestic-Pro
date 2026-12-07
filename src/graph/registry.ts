@@ -57,6 +57,7 @@ import { random } from '../nodes/numbers/random';
 import { sequencer } from '../nodes/numbers/sequencer';
 import { geometry } from '../nodes/three-d/geometry';
 import { render } from '../nodes/three-d/render';
+import { deform } from '../nodes/three-d/deform';
 import { lfo } from '../nodes/numbers/lfo';
 import { slider } from '../nodes/numbers/slider';
 import { touch } from '../nodes/numbers/touch';
@@ -152,6 +153,7 @@ const ALL: NodeDef[] = [
   tracker,
   trackValue,
   geometry,
+  deform,
   render,
   lfo,
   slider,

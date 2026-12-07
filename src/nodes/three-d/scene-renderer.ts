@@ -1,17 +1,45 @@
 import { gl, EMPTY } from '../../core/gl/context';
-import { progCustom, u1, u2, u3, u3v, ui, um4 } from '../../core/gl/program';
+import { progCustom, u1, u2, u3, u3v, u4, ui, um4, type Program } from '../../core/gl/program';
 import { lookAt, mat4, mul, orbitEye, ortho, perspective, type V3 } from '../../core/gl/mat4';
 import { isMobile } from '../../core/dom';
-import type { Geo, Target } from '../../core/types';
-import { edgeMesh, mesh } from './meshes';
+import type { Deform, Geo, Target } from '../../core/types';
+import { DENSE, edgeMesh, mesh } from './meshes';
 import { MATERIALS_GLSL } from '../../shared/materials';
 import { projMatrix, viewMatrix, type ProjCam } from '../mapping/calib';
 
+/**
+ * Bükücü: yerel uzayda biçim bozma. Sıra: patlatma (yüzler normalleri boyunca, kendi merkezlerine doğru
+ * küçülerek) → şişirme + gürültü (köşe normali boyunca) → eksen boyunca burma → eğme. Yeni normal, iki teğet
+ * yönde küçük adımla aynı dönüşümden bulunur. Gölge geçişi de aynı kodu kullanır.
+ */
+const DEF = `uniform vec4 uD1,uD2;uniform vec3 uD3;
+vec3 dh3(vec3 p){p=fract(p*vec3(.1031,.103,.0973));p+=dot(p,p.yxz+33.33);return fract((p.xxy+p.yxx)*p.zyx)*2.-1.;}
+float dg(vec3 i,vec3 f,vec3 o){return dot(dh3(i+o),f-o);}
+float dn(vec3 p){vec3 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);
+return mix(mix(mix(dg(i,f,vec3(0)),dg(i,f,vec3(1,0,0)),u.x),mix(dg(i,f,vec3(0,1,0)),dg(i,f,vec3(1,1,0)),u.x),u.y),
+mix(mix(dg(i,f,vec3(0,0,1)),dg(i,f,vec3(1,0,1)),u.x),mix(dg(i,f,vec3(0,1,1)),dg(i,f,vec3(1)),u.x),u.y),u.z);}
+// eksen q.y'ye, eğme yönü q.x'e: X ve Y ekseninde eğme derinliğe (z) doğru, Z ekseninde x'e doğru
+vec3 dA(vec3 p){return uD2.z<.5?p.zxy:uD2.z<1.5?p.zyx:p.xzy;}
+vec3 dI(vec3 q){return uD2.z<.5?q.yzx:uD2.z<1.5?q.zyx:q.xzy;}
+vec3 dS(vec3 p,vec3 n){
+p+=n*(uD1.w+uD1.x*dn(p*uD1.y+vec3(uD1.z,uD1.z*.7,-uD1.z*.4)));
+vec3 q=dA(p);float a=uD2.x*q.y,c=cos(a),s=sin(a);q.xz=vec2(c*q.x-s*q.z,s*q.x+c*q.z);
+if(abs(uD2.y)>1e-4){float r=1./uD2.y,th=q.y*uD2.y;q=vec3(r-(r-q.x)*cos(th),(r-q.x)*sin(th),q.z);}
+return dI(q);}
+void deform(inout vec3 p,inout vec3 n,vec3 fc,vec3 fn){
+if(uD3.z<.5)return;
+if(uD3.x>0.&&dot(fn,fn)>.5){float h=fract(sin(dot(fc,vec3(12.9898,78.233,37.719)))*43758.5453);
+p=fc+(p-fc)*(1.-uD3.y)+fn*uD3.x*(.35+h);}
+vec3 t1=normalize(cross(n,abs(n.y)<.9?vec3(0,1,0):vec3(1,0,0))),t2=cross(n,t1);
+const float e=.004;vec3 q0=dS(p,n),q1=dS(p+t1*e,n),q2=dS(p+t2*e,n);
+vec3 m=cross(q1-q0,q2-q0);n=dot(m,m)>1e-14?normalize(m):n;p=q0;}`;
+
 const VS3 = `#version 300 es
 layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;layout(location=2) in vec2 aT;
-layout(location=3) in vec3 aB;layout(location=4) in vec3 aE;
+layout(location=3) in vec3 aB;layout(location=4) in vec3 aE;layout(location=5) in vec3 aC;layout(location=6) in vec3 aF;
 uniform mat4 uP,uV,uM;out vec3 vN,vW,vB,vE;out vec2 vT;
-void main(){vec4 w=uM*vec4(aP,1.);vW=w.xyz;vN=mat3(uM)*aN;vT=aT;vB=aB;vE=aE;gl_Position=uP*uV*w;}`;
+${DEF}
+void main(){vec3 p=aP,n=aN;deform(p,n,aC,aF);vec4 w=uM*vec4(p,1.);vW=w.xyz;vN=mat3(uM)*n;vT=aT;vB=aB;vE=aE;gl_Position=uP*uV*w;}`;
 
 /**
  * Gölgeleme (uMode) + 3B mapping efektleri (uFx). Efektler dünya konumu, yüz normali ve modelin boyutuyla (uR)
@@ -150,9 +178,46 @@ export interface Look {
   ground?: { mode: number; col: [number, number, number] } | null;
 }
 
+/* ---------- bükücü ---------- */
+function setDef(pg: Program, d: Deform | null | undefined): void {
+  u3v(pg, 'uD3', d ? [d.explode, d.shrink, 1] : [0, 0, 0]);
+  if (!d) return;
+  u4(pg, 'uD1', d.amp, d.freq, d.t, d.inflate);
+  u4(pg, 'uD2', d.twist, d.bend, d.axis, 0);
+}
+/** Patlatma ve kenar efekti yüz başına veri ister: indissiz ağ (çok büyük modelde yok, o zaman indisli). */
+function geoMesh(g: Geo, edges: boolean): { vao: WebGLVertexArrayObject; draw: () => void } {
+  const flat = edges || (g.def?.explode ?? 0) > 0;
+  const em = flat ? edgeMesh(g.shape) : null;
+  if (em) return { vao: em.vao, draw: () => gl.drawArrays(gl.TRIANGLES, 0, em.n) };
+  const m = mesh(g.shape);
+  return { vao: m.vao, draw: () => gl.drawElements(gl.TRIANGLES, m.n, m.type, 0) };
+}
+/** İndisli ağda yüz başına öznitelik yok: sabit değerler (kenar çizilmez, patlatma uygulanmaz). */
+function flatDefaults(): void {
+  gl.vertexAttrib3f(3, 1, 1, 1);
+  gl.vertexAttrib3f(4, 0, 0, 0);
+  gl.vertexAttrib3f(5, 0, 0, 0);
+  gl.vertexAttrib3f(6, 0, 0, 0);
+}
+/** Bükücünün yerel sınır kutusuna eklediği pay (kabaca: gürültü + şişirme + patlatma + eğme). */
+function defPad(d: Deform | null | undefined, ext: number): number {
+  if (!d) return 0;
+  return (
+    Math.abs(d.inflate) +
+    Math.abs(d.amp) +
+    d.explode * 1.4 +
+    ext * Math.min(1, (Math.abs(d.bend) * ext) / 2) +
+    (d.twist ? ext * 0.45 : 0)
+  );
+}
+
 /* ---------- gölge haritası ---------- */
 const SH_VS = `#version 300 es
-layout(location=0) in vec3 aP;uniform mat4 uLM,uM;void main(){gl_Position=uLM*uM*vec4(aP,1.);}`;
+layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;layout(location=5) in vec3 aC;layout(location=6) in vec3 aF;
+uniform mat4 uLM,uM;
+${DEF}
+void main(){vec3 p=aP,n=aN;deform(p,n,aC,aF);gl_Position=uLM*uM*vec4(p,1.);}`;
 const SH_FS = `#version 300 es
 precision mediump float;void main(){}`;
 interface ShadowMap {
@@ -233,7 +298,9 @@ function groundVao(): WebGLVertexArrayObject {
 function bounds(geos: Geo[]): number[] {
   const o = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
   for (const g of geos) {
-    const b = mesh(g.shape).bb;
+    const b0 = mesh(g.shape).bb;
+    const pad = defPad(g.def, Math.max(b0[3] - b0[0], b0[4] - b0[1], b0[5] - b0[2]) / 2);
+    const b = [b0[0] - pad, b0[1] - pad, b0[2] - pad, b0[3] + pad, b0[4] + pad, b0[5] + pad] as const;
     for (const it of g.inst) {
       const m = it.m;
       for (let c = 0; c < 8; c++) {
@@ -289,11 +356,13 @@ function shadowPass(geos: Geo[], L: V3, bb: number[]): Float32Array {
   gl.useProgram(pg.p);
   um4(pg, 'uLM', LM);
   for (const g of geos) {
-    const m = mesh(g.shape);
-    gl.bindVertexArray(m.vao);
+    const gm = geoMesh(g, false);
+    gl.bindVertexArray(gm.vao);
+    flatDefaults();
+    setDef(pg, g.def);
     for (const it of g.inst) {
       um4(pg, 'uM', it.m);
-      gl.drawElements(gl.TRIANGLES, m.n, m.type, 0);
+      gm.draw();
     }
   }
   gl.disable(gl.POLYGON_OFFSET_FILL);
@@ -418,28 +487,25 @@ export function renderScene(tg: Target, geos: Geo[], cam: Cam, st: Look): void {
     u3v(pg, 'uCol', gr.col);
     um4(pg, 'uM', GM);
     gl.bindVertexArray(groundVao());
-    gl.vertexAttrib3f(3, 1, 1, 1);
-    gl.vertexAttrib3f(4, 0, 0, 0);
+    flatDefaults();
+    setDef(pg, null);
     gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0);
     u1(pg, 'uGround', 0);
     u1(pg, 'uHasT', st.tex ? 1 : 0);
   }
   const edges = fx?.kind === FX_EDGE;
   for (const g of geos) {
-    const m = mesh(g.shape);
-    const em = edges ? edgeMesh(g.shape) : null;
-    gl.bindVertexArray(em ? em.vao : m.vao);
-    if (!em) {
-      // kenar verisi yok: çizgi çıkmasın
-      gl.vertexAttrib3f(3, 1, 1, 1);
-      gl.vertexAttrib3f(4, 0, 0, 0);
-    }
-    u1(pg, 'uTwo', g.shape === 5 ? 1 : 0);
+    const gm = geoMesh(g, edges);
+    gl.bindVertexArray(gm.vao);
+    // indisli ağda kenar verisi yok: çizgi çıkmasın (indissizde öznitelik dizileri bunları ezer)
+    flatDefaults();
+    setDef(pg, g.def);
+    // patlatılan parçaların arkası görünür
+    u1(pg, 'uTwo', g.shape === 5 || g.shape === DENSE + 5 || (g.def?.explode ?? 0) > 0 ? 1 : 0);
     for (const it of g.inst) {
       um4(pg, 'uM', it.m);
       u3v(pg, 'uCol', it.c);
-      if (em) gl.drawArrays(gl.TRIANGLES, 0, em.n);
-      else gl.drawElements(gl.TRIANGLES, m.n, m.type, 0);
+      gm.draw();
     }
   }
   gl.disable(gl.DEPTH_TEST);

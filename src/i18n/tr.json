@@ -447,6 +447,22 @@
     "light_sunset": {
       "name": "Gün Doğumundan Batımına",
       "desc": "Güneşin yönü, yüksekliği ve gücü zaman çizelgesinde: gölgeler uzar, kısalır, döner"
+    },
+    "deform_blob": {
+      "name": "Sıvı Metal Damla",
+      "desc": "Küre akan gürültüyle dalgalanır; metal yüzey ve zemindeki gölge biçimle birlikte değişir"
+    },
+    "deform_twist": {
+      "name": "Burulan Altın Küp",
+      "desc": "LFO küpü dikey eksen boyunca bir yöne, sonra öbür yöne burar"
+    },
+    "deform_explode": {
+      "name": "Patlayan Küre",
+      "desc": "Küre üçgenlerine ayrılıp dağılır ve geri toplanır; patlatma zaman çizelgesinde"
+    },
+    "deform_curtain": {
+      "name": "Kıvrılan Perde",
+      "desc": "Dokulu düzlem LFO ile kıvrılıp açılır, üstünde hafif dalga: video ya da kamera bağla"
     }
   },
   "viewer": {
@@ -2408,6 +2424,32 @@
         "bolgeler": "Kurulumda ortak bölgeleri kırmızı, parça kenarını sarı gösterir.",
         "bw": "Serbest kipte görüntünün hangi dikdörtgeni bu çıkışa gideceği."
       }
+    },
+    "bukucu": {
+      "name": "Bükücü",
+      "desc": "Geometriyi biçimlendirir: gürültüyle dalgalandır, şişir, eksen boyunca bur ya da eğ, yüzlerine ayırıp patlat. Geometri ile Render arasına koy; gölgeler de yeni biçime uyar.",
+      "p": {
+        "gur": "Gürültü",
+        "golc": "Gürültü ölçeği",
+        "ghiz": "Gürültü hızı",
+        "sis": "Şişirme",
+        "eksen": "Eksen",
+        "burk": "Burma",
+        "egim": "Eğme",
+        "pat": "Patlatma",
+        "kucul": "Parça küçültme"
+      },
+      "o": {
+        "eksen": ["X", "Y", "Z"]
+      },
+      "h": {
+        "gur": "Yüzey, normali boyunca akan gürültüyle dalgalanır.",
+        "sis": "Yüzey normali boyunca dışa (artı) ya da içe (eksi) itilir.",
+        "burk": "Seçilen eksen boyunca birim uzunluk başına dönme (derece).",
+        "egim": "Seçilen eksen boyunca kavis (birim uzunluk başına derece).",
+        "pat": "Her üçgen kendi normali boyunca dışa uçar. Müzikle ya da zaman çizelgesiyle sürmek için iyi bir ayar.",
+        "kucul": "Patlayan parçalar kendi merkezlerine doğru küçülür."
+      }
     }
   },
   "export": {
@@ -2974,6 +3016,24 @@
           "LFO'nun çıkışını Render'ın <b>Nokta X</b> ayarına bağla: lamba kürelerin arasında gidip gelir.",
           "<b>Zemin</b>'i <b>Yalnız gölge</b> yap: zemin kaybolur, gölgeler kalır. <b>Saydam arka plan</b>'ı da açarsan nesneler gölgeleriyle birlikte kameranın ya da bir videonun üstüne oturur.",
           "Hepsi bu. Hazır sahnelerde <b>Işık Stüdyosu</b>, <b>Dönen Lamba</b>, <b>Gölge Yakalayıcı</b> ve <b>Gün Doğumundan Batımına</b>'ya bak."
+        ]
+      },
+      "p_bukucu": {
+        "title": "Biçim bükme",
+        "desc": "Bükücüyle bir küreyi sıvı metale çevir, küpü bur, sonra üçgenlerine ayırıp müzikle ya da LFO ile patlat",
+        "steps": [
+          "Metal bir küre hazır. Geometri ile Render arasına bir <b>Bükücü</b> ekle (3D kategorisi). Geometri'nin altındaki <b>+</b> onu araya yerleştirir.",
+          "<b>Gürültü</b>'yü artır: yüzey akan bir gürültüyle dalgalanır. Zemindeki gölge de biçimle birlikte değişir.",
+          "<b>Gürültü ölçeği</b>'ni büyüt: dalgalar küçülür ve sıklaşır.",
+          "<b>Şişirme</b>'yi biraz aç: yüzey normalleri boyunca dışa doğru itilir.",
+          "Şimdi şekli değiştir: Geometri'de <b>Şekil</b>'i <b>Küp</b> yap. Bükücü yerleşik şekilleri burma için ince parçalara böler.",
+          "Bükücü'de <b>Gürültü</b>'yü sıfıra indir: düz bir küpe dönelim.",
+          "<b>Burma</b>'yı artır: küp dikey eksen boyunca vida gibi burulur. <b>Eksen</b> burmanın yönünü seçer.",
+          "<b>Patlatma</b>'yı aç: her üçgen kendi yönünde dışa uçar.",
+          "<b>Parça küçültme</b>'yi artır: parçalar kendi merkezlerine doğru küçülür, aralarından ışık geçer.",
+          "Patlamayı canlandıralım: + düğmesiyle bir <b>LFO</b> ekle (Sayı kategorisi).",
+          "LFO'nun çıkışını Bükücü'nün <b>Patlatma</b> ayarına bağla: küp dağılıp toplanır. Ses modülünü bağlarsan müzikle patlar.",
+          "Hepsi bu. Hazır sahnelerde <b>Sıvı Metal Damla</b>, <b>Burulan Altın Küp</b>, <b>Patlayan Küre</b> ve <b>Kıvrılan Perde</b>'ye bak."
         ]
       }
     },

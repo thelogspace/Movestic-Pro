@@ -99,6 +99,26 @@ export interface Geo {
   shape: number;
   inst: { m: Float32Array; c: [number, number, number] }[];
   R: number;
+  /** Bükücü: köşe gölgelendiricisinde uygulanan biçim bozma (yerel uzayda). */
+  def?: Deform | null;
+}
+
+/** Biçim bozma ayarları; uzunluklar modelin yerel biriminde, açılar radyan / birim. */
+export interface Deform {
+  /** gürültü genliği, ölçeği, zaman kayması */
+  amp: number;
+  freq: number;
+  t: number;
+  /** normal boyunca şişirme */
+  inflate: number;
+  /** eksen boyunca burma ve eğme (radyan / birim) */
+  twist: number;
+  bend: number;
+  /** 0 X, 1 Y, 2 Z */
+  axis: number;
+  /** yüzleri normalleri boyunca dağıtma ve parçaları küçültme (0–1) */
+  explode: number;
+  shrink: number;
 }
 
 /** Bir modülün çalışma anı durumu (GPU dokuları, medya, önbellek). */
