@@ -481,7 +481,8 @@
     "alt": "Sub-emitter",
     "gorunurluk": "Visibility and light",
     "suru": "Flocking",
-    "mapping": "3D mapping effect"
+    "mapping": "3D mapping effect",
+    "harman": "Edge blending"
   },
   "shared": {
     "p": {
@@ -2179,6 +2180,53 @@
       },
       "h": {
         "tip": "Alignment grid: center cross, circles and diagonals show at once whether the image is skewed or stretched. Numbered grid: shows which cell lands where on the surface."
+      }
+    },
+    "izgarab": {
+      "name": "Mesh Warp",
+      "desc": "Stretches the image over a 3×3 … 6×6 point grid to fit curved surfaces such as walls, columns and domes. Drag the points in the preview while the module is selected. Use edge blending to join two projectors.",
+      "in": ["Image"],
+      "p": {
+        "nok": "Points",
+        "yumusak": "Smooth warp",
+        "izgara": "Alignment grid",
+        "pts": "Points",
+        "hsol": "Left edge",
+        "hsag": "Right edge",
+        "halt": "Bottom edge",
+        "hust": "Top edge",
+        "hgam": "Blend gamma"
+      },
+      "o": {
+        "nok": ["3 × 3", "4 × 4", "5 × 5", "6 × 6"]
+      },
+      "act": {
+        "sifirla": "Reset points"
+      },
+      "h": {
+        "yumusak": "On: the surface follows smooth curves through the points (curved surfaces). Off: straight between points.",
+        "hsol": "Width of the overlap when two projectors sit side by side (as a share of the image). Give the opposite edge of the other projector the same value.",
+        "hgam": "The projector's light curve. Raise it if the overlap is brighter than the rest, lower it if darker (2.2 for most projectors)."
+      }
+    },
+    "cokmaske": {
+      "name": "Polygon Mask",
+      "desc": "Draw a mask with points in the preview: cuts light spilling off the surface and separates windows, doors or columns. Tap an edge midpoint to add a point; double-tap a point to delete it.",
+      "in": ["Image"],
+      "p": {
+        "kip": "Output",
+        "yum": "Edge softness",
+        "ters": "Invert",
+        "pts": "Points"
+      },
+      "o": {
+        "kip": ["Apply to image", "Mask only"]
+      },
+      "act": {
+        "sifirla": "Reset mask"
+      },
+      "h": {
+        "kip": "Mask only: outputs a black-and-white mask to use in Blend or Matte modules."
       }
     }
   },

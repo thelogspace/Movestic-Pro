@@ -23,6 +23,7 @@ import { updViewChip } from '../viewer/viewer';
 import { syncPins } from '../viewer/corner-handles';
 import { syncTrackSelect } from '../viewer/track-select';
 import { syncCalib } from '../viewer/calib-handles';
+import { syncPointHandles } from '../viewer/point-handles';
 import { keepFile } from '../library/asset-sync';
 
 const panel = () => $('#panel');
@@ -54,6 +55,7 @@ export function select(id: string | null, quiet = false): void {
   syncPins();
   syncTrackSelect();
   syncCalib();
+  syncPointHandles();
   invalidate();
 }
 

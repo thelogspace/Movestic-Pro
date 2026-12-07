@@ -481,7 +481,8 @@
     "alt": "Alt yayıcı",
     "gorunurluk": "Görünürlük ve ışık",
     "suru": "Sürü",
-    "mapping": "3B mapping efekti"
+    "mapping": "3B mapping efekti",
+    "harman": "Kenar harmanlama"
   },
   "shared": {
     "p": {
@@ -2179,6 +2180,53 @@
       },
       "h": {
         "tip": "Hizalama ızgarası: merkez haçı, daireler ve köşegenler; görüntünün eğik ya da gerilmiş olduğu hemen görülür. Numaralı ızgara: hangi hücrenin yüzeyin neresine düştüğünü gösterir."
+      }
+    },
+    "izgarab": {
+      "name": "Izgara Bükme",
+      "desc": "Görüntüyü 3×3 … 6×6 noktalı ızgaraya gerer: kavisli duvar, kolon, kubbe gibi düz olmayan yüzeylere oturtmak için. Modül seçiliyken noktaları önizlemede sürükle. Kenar harmanlama ile iki projektörü birleştir.",
+      "in": ["Görüntü"],
+      "p": {
+        "nok": "Nokta sayısı",
+        "yumusak": "Yumuşak bükme",
+        "izgara": "Hizalama ızgarası",
+        "pts": "Noktalar",
+        "hsol": "Sol kenar",
+        "hsag": "Sağ kenar",
+        "halt": "Alt kenar",
+        "hust": "Üst kenar",
+        "hgam": "Harman gaması"
+      },
+      "o": {
+        "nok": ["3 × 3", "4 × 4", "5 × 5", "6 × 6"]
+      },
+      "act": {
+        "sifirla": "Noktaları sıfırla"
+      },
+      "h": {
+        "yumusak": "Açık: yüzey noktalardan geçen yumuşak eğrilerle kurulur (kavisli yüzeyler). Kapalı: noktalar arası düz.",
+        "hsol": "İki projektör yan yana ve üst üste bindiğinde ortak bölgenin genişliği (görüntüye oranı). Diğer projektörde karşı kenara aynı değeri ver.",
+        "hgam": "Projektörün ışık eğrisi. Ortak bölge diğerlerinden parlaksa artır, koyuysa azalt (çoğu projektörde 2.2)."
+      }
+    },
+    "cokmaske": {
+      "name": "Çokgen Maske",
+      "desc": "Önizlemede noktalarla maske çiz: yüzey dışına taşan ışığı keser, pencere, kapı, sütun gibi bölgeleri ayırır. Kenar ortasındaki noktaya dokun → yeni nokta; noktaya çift dokun → sil.",
+      "in": ["Görüntü"],
+      "p": {
+        "kip": "Çıkış",
+        "yum": "Kenar yumuşaklığı",
+        "ters": "Ters çevir",
+        "pts": "Noktalar"
+      },
+      "o": {
+        "kip": ["Görüntüye uygula", "Yalnız maske"]
+      },
+      "act": {
+        "sifirla": "Maskeyi sıfırla"
+      },
+      "h": {
+        "kip": "Yalnız maske: siyah-beyaz maske verir; Karıştır ya da Maske modüllerinde kullan."
       }
     }
   },

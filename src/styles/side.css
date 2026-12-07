@@ -848,3 +848,53 @@ body.fs #calib {
   font-weight: 700;
   cursor: pointer;
 }
+/* Izgara Bükme / Çokgen Maske noktaları */
+#ptsed {
+  position: fixed;
+  inset: 0;
+  z-index: 58;
+  pointer-events: none;
+}
+body.fs #ptsed {
+  z-index: 101;
+}
+#ptsed[hidden] {
+  display: none;
+}
+#ptsed svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+#ptsed polyline,
+#ptsed polygon {
+  fill: none;
+  stroke: var(--acc);
+  stroke-width: 1.5;
+}
+#ptsed polygon {
+  fill: #ff7a5914;
+  stroke-dasharray: 5 4;
+}
+#ptsed circle {
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+}
+#ptsed circle.pt {
+  fill: #16131b99;
+  stroke: var(--acc);
+  stroke-width: 3;
+}
+#ptsed circle.pt.on {
+  fill: var(--acc);
+}
+#ptsed circle.mid {
+  fill: #fff;
+  stroke: var(--acc);
+  stroke-width: 2;
+  opacity: 0.75;
+  cursor: copy;
+}

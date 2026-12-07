@@ -7,6 +7,8 @@ import { noise } from '../nodes/source/noise';
 import { shape } from '../nodes/source/shape';
 import { pattern } from '../nodes/source/pattern';
 import { testPattern } from '../nodes/mapping/test-pattern';
+import { meshWarp } from '../nodes/mapping/mesh-warp';
+import { polyMask } from '../nodes/mapping/poly-mask';
 import { mediaImage } from '../nodes/source/media-image';
 import { camera } from '../nodes/source/camera';
 import { cells } from '../nodes/source/cells';
@@ -142,6 +144,8 @@ const ALL: NodeDef[] = [
   switchNode,
   customGlsl,
   cornerPin,
+  meshWarp,
+  polyMask,
   opticalFlow,
   tracker,
   trackValue,
