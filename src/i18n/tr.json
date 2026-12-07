@@ -61,7 +61,10 @@
     "g_live": "Canlı",
     "g_help": "Yardım",
     "stage": "Sahne kipi",
-    "stage_sub": "büyük önizleme, seçtiğin ayarlar, sahne hafızası"
+    "stage_sub": "büyük önizleme, seçtiğin ayarlar, sahne hafızası",
+    "export_sub": "sesli video, süre ve kalite seçimi",
+    "out": "Ekrana gönder",
+    "out_sub": "projeksiyon, ikinci ekran, tam ekran çıkış"
   },
   "tpl": {
     "title": "Hazır sahneler",

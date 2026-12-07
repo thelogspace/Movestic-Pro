@@ -14,6 +14,7 @@ import { closePop } from './popover';
 import { centerOn } from './node-view';
 import { emptyCard } from './empty';
 import { fold, score } from './search-score';
+import { IC } from './icons';
 
 /**
  * Her şeyi ara (Ctrl+K, üst çubuktaki büyüteç): modül ekle, hazır sahne aç, eğitim başlat, uygulama komutu
@@ -21,6 +22,8 @@ import { fold, score } from './search-score';
  * verilerek sıralanır. Komutlar dışarıdan kaydedilir (registerCommands), arama modülü arayüze bağımlı kalmaz.
  */
 export interface Command {
+  /** simge (menülerdekiyle aynı takım) */
+  ic?: keyof typeof IC;
   label: string;
   sub?: string;
   /** aramada eşleşecek ek kelimeler */
@@ -34,6 +37,8 @@ interface Hit {
   label: string;
   sub: string;
   img?: string;
+  /** görseli olmayanlarda simge */
+  ic?: keyof typeof IC;
   /** kategori rengi (modül) */
   color?: string;
   score: number;
@@ -59,7 +64,8 @@ function collect(qRaw: string): Hit[] {
     const s = q ? score(q, h.label, extra + ' ' + h.sub) : 0;
     if (!q || s > 0) out.push({ ...h, score: s + (s ? KIND_W[h.kind] : 0) });
   };
-  for (const c of commands()) add({ kind: 'cmd', label: c.label, sub: c.sub ?? '', act: c.act }, c.words ?? '');
+  for (const c of commands())
+    add({ kind: 'cmd', label: c.label, sub: c.sub ?? '', ic: c.ic ?? 'chev', act: c.act }, c.words ?? '');
   if (!q) return out.slice(0, 12); // boş arama: sık kullanılan komutlar
   for (const k of Object.keys(T)) {
     const d = defOf(k);
@@ -91,6 +97,7 @@ function collect(qRaw: string): Hit[] {
   for (const tu of TUTORIALS)
     add({
       kind: 'tut',
+      ic: 'play',
       label: t(`learn.tut.${tu.key}.title`),
       sub: t(`learn.tut.${tu.key}.desc`),
       act: () => startTutorial(tu.key),
@@ -101,6 +108,7 @@ function collect(qRaw: string): Hit[] {
       add(
         {
           kind: 'set',
+          ic: 'sliders',
           label: paramName(n.type, p.k),
           sub: `${nodeName(n.type)} · ${n.id}`,
           act: () => gotoParam(n.id, p.k),
@@ -150,9 +158,10 @@ function render(): void {
     ? hits
         .map((h, i) => {
           const c = h.color ?? '';
-          return `<button type="button" role="option" data-i="${i}" aria-selected="${i === cur}"${c ? ` style="--c:${c}"` : ''}><span class="sri${h.img ? '' : ' none'}"${
-            h.img ? ` style="background-image:url(${h.img})"` : ''
-          }></span><span class="srt"><b>${esc(h.label)}</b><small>${esc(h.sub)}</small></span><i>${esc(t(KIND_LABEL[h.kind]))}</i></button>`;
+          const pic = h.img
+            ? `<span class="sri" style="background-image:url(${h.img})"></span>`
+            : `<span class="sri none${h.ic ? ` ic k-${h.kind}` : ''}">${h.ic ? IC[h.ic] : ''}</span>`;
+          return `<button type="button" role="option" data-i="${i}" aria-selected="${i === cur}"${c ? ` style="--c:${c}"` : ''}>${pic}<span class="srt"><b>${esc(h.label)}</b><small>${esc(h.sub)}</small></span><i>${esc(t(KIND_LABEL[h.kind]))}</i></button>`;
         })
         .join('')
     : emptyCard(t('search.empty', { q }), t('search.empty_sub'));

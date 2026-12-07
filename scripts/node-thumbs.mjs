@@ -26,6 +26,7 @@ const SKIP = new Set(['cikis', 'kamera', 'takip', 'optik', 'uzak', 'takipv', 'hi
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 /** Varsayılan ayarla etkisi küçük görselde seçilmeyen modüller için gösterme ayarları. */
 const DEMO = {
+  gpuparca: { bicim: 1, iz: 0.5, uzak: 3.6 },
   bulanik: { rad: 40 },
   dalga: { mik: 1, sik: 4 },
   donustur: { olc: 1.6, don: 25 },
@@ -75,11 +76,13 @@ async function feedImage() {
 const browser = await puppeteer.launch({
   executablePath: CHROME,
   headless: 'new',
+  // ILMEK_GPU=1: gerçek ekran kartı (WebGPU modülleri için); yoksa yazılımsal çizim
   args: [
     '--ignore-gpu-blocklist',
     '--allow-file-access-from-files',
-    '--use-angle=swiftshader',
-    '--enable-unsafe-swiftshader',
+    ...(process.env.ILMEK_GPU
+      ? ['--enable-gpu', '--use-angle=d3d11', '--enable-unsafe-webgpu']
+      : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']),
   ],
 });
 const page = await browser.newPage();
@@ -168,7 +171,9 @@ for (const type of types) {
     DEMO[type] ?? {},
   );
   if (used.includes('gorsel')) await page.evaluate(feedImage);
-  await sleep(type === 'parcacik' ? 9000 : /tepkime|geribesleme|gecikme|bulut/.test(type) ? 5000 : 2200);
+  await sleep(
+    type === 'parcacik' || type === 'gpuparca' ? 9000 : /tepkime|geribesleme|gecikme|bulut/.test(type) ? 5000 : 2200,
+  );
   const el = await page.$('#glc');
   const png = await el.screenshot({ encoding: 'base64' });
   const useRef = used.includes('gorsel') && type !== 'gorsel';

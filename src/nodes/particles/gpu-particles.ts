@@ -359,7 +359,7 @@ export const gpuParticles: NodeDef = {
     N('turb', 0, 3, 1),
     N('olcek', 0.2, 4, 1),
     N('boy', 0.5, 4, 1.2, 0.1),
-    N('parlak', 0.02, 2, 0.3),
+    N('parlak', 0.02, 2, 0.55),
     C('renk1', '#ff7a59'),
     C('renk2', '#4fc1c9'),
     N('don', -1, 1, 0.12),

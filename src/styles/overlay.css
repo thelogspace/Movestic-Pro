@@ -757,6 +757,32 @@
 .sri.none {
   background: color-mix(in srgb, var(--c, var(--mut)) 22%, var(--bg));
 }
+.sri.ic {
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  background: var(--bg2);
+}
+.sri.ic.k-cmd {
+  color: var(--acc);
+  background: color-mix(in srgb, var(--acc) 14%, var(--bg));
+}
+.sri.ic.k-tut {
+  color: #7fd6a4;
+  background: color-mix(in srgb, #7fd6a4 13%, var(--bg));
+}
+.sri.ic svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#srl button[aria-selected='true'] .sri.ic.k-cmd {
+  background: color-mix(in srgb, var(--acc) 24%, var(--bg));
+}
 .srt {
   display: grid;
   min-width: 0;

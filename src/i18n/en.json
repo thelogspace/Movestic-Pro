@@ -61,7 +61,10 @@
     "g_live": "Live",
     "g_help": "Help",
     "stage": "Stage mode",
-    "stage_sub": "big preview, your chosen settings, scene memory"
+    "stage_sub": "big preview, your chosen settings, scene memory",
+    "export_sub": "video with audio, duration and quality",
+    "out": "Send to display",
+    "out_sub": "projector, second screen, fullscreen output"
   },
   "tpl": {
     "title": "Ready-made scenes",

@@ -2,7 +2,7 @@
 // package.json'daki sürüm aynı olmalıdır (testle denetlenir). Bütün geçmiş uygulamada gösterilir:
 // Menü › Hakkında › Sürüm notları.
 
-export const APP_VERSION = '2.26.0';
+export const APP_VERSION = '2.26.1';
 
 export interface ChangelogEntry {
   version: string;
@@ -13,6 +13,20 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '2.26.1',
+    date: '2026-12-08',
+    tr: [
+      'Aramada (Ctrl+K) her komutun menülerdekiyle aynı simgesi var; eğitimler ve ayarlar da kendi simgesiyle görünür.',
+      'Düzeltme: aramadaki “Dışa aktar” ve “Ekrana gönder” komutlarının açıklaması ham anahtar olarak (menu.out…) görünüyordu.',
+      'Milyon Parçacık modülünün listede ve aramada küçük görseli var; varsayılan parlaklık biraz yükseltildi.',
+    ],
+    en: [
+      'In search (Ctrl+K) every command has the same icon as in the menus; tutorials and settings show their own icons too.',
+      'Fix: the descriptions of the “Export” and “Send to display” commands in search showed raw keys (menu.out…).',
+      'Million Particles has a thumbnail in the module list and search; default brightness is a little higher.',
+    ],
+  },
   {
     version: '2.26.0',
     date: '2026-12-08',
