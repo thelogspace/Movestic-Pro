@@ -108,6 +108,8 @@ export function initTopbar(): void {
       },
       { label: t('menu.open'), sub: t('menu.open_sub'), act: () => $('#fImport').click() },
       { label: t('menu.png'), sub: t('menu.png_sub'), act: requestShot },
+      // dar ekranda üst çubuktaki başa sar düğmesi gizlenir; menüden ulaşılır
+      ...(innerWidth <= 400 ? [{ label: t('html.restart'), act: restartTime }] : []),
       { label: t('menu.tips'), act: () => ($('#tips').hidden = false) },
     ]);
   };

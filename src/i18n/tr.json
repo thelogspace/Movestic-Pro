@@ -52,7 +52,7 @@
     "out_sub": "projeksiyon, ikinci ekran, tam ekran çıkış"
   },
   "tpl": {
-    "title": "Örnek projeler",
+    "title": "Hazır sahneler",
     "kinetic": {
       "name": "Hareketli Yazı",
       "desc": "Harf harf maskeden çıkan başlık, gradyan zemin"
@@ -1947,7 +1947,7 @@
     "close": "Çıkışı kapat"
   },
   "gallery": {
-    "title": "Örnek projeler",
+    "title": "Hazır sahneler",
     "search": "Ara…",
     "none": "“{q}” için örnek yok",
     "cats": {
@@ -1976,7 +1976,7 @@
     "scenes_desc": "Açıp inceleyebileceğin, değiştirebileceğin hazır projeler. Birine dokun, hemen yüklensin (geri alınabilir).",
     "all_scenes": "Tüm sahneler ({n})",
     "tuts": "Eğitimler",
-    "tuts_desc": "Uygulamanın içinde, adım adım. Video yok: her eğitim birkaç satır koddur; anında açılır, her dilde ve çevrimdışı çalışır. ▶ Otomatik oynat ile video gibi izleyebilirsin.",
+    "tuts_desc": "Uygulamanın içinde adım adım ilerler. ▶ Otomatik oynat ile video gibi de izleyebilirsin.",
     "progress": "{n}/{total} tamamlandı",
     "start": "Eğitime başla",
     "continue": "Devam et: {name}",

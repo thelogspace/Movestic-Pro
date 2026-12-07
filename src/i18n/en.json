@@ -52,7 +52,7 @@
     "out_sub": "projector, second screen, fullscreen output"
   },
   "tpl": {
-    "title": "Example projects",
+    "title": "Ready-made scenes",
     "kinetic": {
       "name": "Kinetic Type",
       "desc": "A title revealed letter by letter from a mask, gradient backdrop"
@@ -1940,7 +1940,7 @@
     "close": "Close output"
   },
   "gallery": {
-    "title": "Example projects",
+    "title": "Ready-made scenes",
     "search": "Search…",
     "none": "No examples for “{q}”",
     "cats": {
@@ -1969,7 +1969,7 @@
     "scenes_desc": "Ready projects to open, explore and change. Tap one to load it right away (you can undo).",
     "all_scenes": "All scenes ({n})",
     "tuts": "Tutorials",
-    "tuts_desc": "Step by step, inside the app. No videos: each tutorial is a few lines of code, so it opens instantly, works in every language and offline. Use ▶ Autoplay to watch it like a video.",
+    "tuts_desc": "Step by step, right inside the app. Use ▶ Autoplay to watch one like a video.",
     "progress": "{n}/{total} completed",
     "start": "Start the tutorials",
     "continue": "Continue: {name}",
