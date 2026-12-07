@@ -1,4 +1,4 @@
-import { $, esc, sideSheet, sideSheetW } from '../core/dom';
+import { $, esc, hiddenBottom, sideSheet, sideSheetW } from '../core/dom';
 import { cuesOpen, recallCue, saveCue, toggleCues } from '../live/cues';
 import { t, tl } from '../core/i18n';
 import { G, IDX, RT, S, invalidate } from '../core/state';
@@ -400,13 +400,13 @@ function rectOf(sel: string): DOMRect | null {
 }
 
 /**
- * Kartı en az şeyi örten yere koyar. Engeller ağırlıklıdır: hedef ve açık menü kesinlikle örtülmez;
+ * Kartı en az şeyi örten yere koyar. Yükseklik değişince (uzun adım metni) yeniden yerleşir, ekrandan taşmaz. Engeller ağırlıklıdır: hedef ve açık menü kesinlikle örtülmez;
  * mobil alt sayfa, büyük önizleme, bildirim ve + düğmesi mümkünse örtülmez.
  */
 function place(rect: DOMRect | null): void {
   const c = card();
   const W = innerWidth;
-  const H = innerHeight;
+  const H = innerHeight - hiddenBottom(); // görev çubuğunun arkasında kalan kısım sayılmaz
   const cw = Math.min(380, W - 24);
   const ch = c.offsetHeight || 190;
   const top = 64;
@@ -460,7 +460,7 @@ function place(rect: DOMRect | null): void {
 /** Engellerin durumu: değişince kart yeniden yerleşir (menü açıldı, alt sayfa büyüdü, önizleme büyüdü…). */
 const layoutKey = (): string => {
   const b = document.body.classList;
-  return `${b.contains('sheet') ? 1 : 0}${b.contains('tall') ? 1 : 0}${rectOf('#pop') ? 1 : 0}${rectOf('#toast') ? 1 : 0}${document.querySelector('#vw.big') ? 1 : 0}${innerWidth}x${innerHeight}`;
+  return `${b.contains('sheet') ? 1 : 0}${b.contains('tall') ? 1 : 0}${rectOf('#pop') ? 1 : 0}${rectOf('#toast') ? 1 : 0}${document.querySelector('#vw.big') ? 1 : 0}${innerWidth}x${innerHeight}|${card().offsetHeight}`;
 };
 
 let lastRect = '';

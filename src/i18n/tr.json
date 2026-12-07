@@ -324,6 +324,78 @@
     "flow_liquid": {
       "name": "Sıvı Hareket",
       "desc": "Kamera görüntüsü kendi hareketinin yönünde akıp bükülür (optik akış)"
+    },
+    "map_cube_edges": {
+      "name": "Küp Kenarları",
+      "desc": "Gerçek bir kutunun kenarları ışıkla çizilir. Kalibre et ile kutuna oturt."
+    },
+    "map_cube_scan": {
+      "name": "Tarama Işığı",
+      "desc": "Kutunun üstünden aşağıdan yukarı geçen, iz bırakan tarama çizgisi"
+    },
+    "map_face_flash": {
+      "name": "Yüz Yüz Parlama",
+      "desc": "Kutunun her yüzü sırayla yanıp söner"
+    },
+    "map_audio_fill": {
+      "name": "Müzikle Dolan Kolon",
+      "desc": "Silindir müziğin basıyla aşağıdan yukarı dolar"
+    },
+    "map_sphere_grid": {
+      "name": "Küre Izgarası",
+      "desc": "Topun üstünde nabız gibi atan dünya ızgarası"
+    },
+    "map_column_rings": {
+      "name": "Kolon Halkaları",
+      "desc": "Kolonun ortasından dışa yayılan parlak halkalar"
+    },
+    "map_noise_flow": {
+      "name": "Akan Doku",
+      "desc": "Kutunun yüzeyinde akan üç boyutlu gürültü"
+    },
+    "map_project_content": {
+      "name": "İçeriği Nesneye Yansıt",
+      "desc": "Renkli hücreler yalnızca kutunun üstüne düşer, dışı karanlık kalır"
+    },
+    "map_torus_triplanar": {
+      "name": "Hücre Kaplı Simit",
+      "desc": "UV'siz modelde dikişsiz doku ve dönen ışık"
+    },
+    "map_depth_contours": {
+      "name": "Derinlik Çizgileri",
+      "desc": "Derinlik haritası çizgileri modelin biçimine göre büker"
+    },
+    "map_curved_wall": {
+      "name": "Kavisli Duvar",
+      "desc": "Izgara bükme ile kavisli yüzeye oturtulmuş içerik"
+    },
+    "map_windows_mask": {
+      "name": "Pencere Maskeleri",
+      "desc": "İki çokgen maskeyle cephedeki pencereleri ayrı aydınlat"
+    },
+    "map_align_blend": {
+      "name": "Hizalama ve Harmanlama",
+      "desc": "Test deseni, ızgara bükme ve sağ kenar harmanlama: iki projektörü birleştirmeye başla"
+    },
+    "track_hand_particles": {
+      "name": "Elden Parçacık",
+      "desc": "Elini (ten rengi) takip eden parçacık yayıcı"
+    },
+    "track_motion_glow": {
+      "name": "Hareket İzi",
+      "desc": "Kadrajda kıpırdayan her şey parlayan iz bırakır"
+    },
+    "track_color_follow": {
+      "name": "Renk Takibi",
+      "desc": "Kırmızı bir nesneyi izleyen, boyutuyla büyüyen halka"
+    },
+    "track_person_head": {
+      "name": "Başı İzleyen Yazı",
+      "desc": "Önce boş sahneyi öğret, sonra kadraja gir: yazı başının üstünde durur"
+    },
+    "track_object_zoom": {
+      "name": "Seçilen Nesne",
+      "desc": "Önizlemede kutu çizerek seçtiğin nesneyi izler, varken kaleydoskop açılır"
     }
   },
   "viewer": {
@@ -2350,7 +2422,9 @@
       "efekt": "Efekt",
       "ses": "Ses ve müzik",
       "canli": "Canlı / VJ",
-      "d3": "3D"
+      "d3": "3D",
+      "mapping": "3B Mapping",
+      "takip": "Takip"
     },
     "tags": {
       "ses": "ses dosyası",

@@ -30,9 +30,21 @@ export function build(nodes: TNode[], wires: TWire[]): ProjectFile {
 }
 
 /** Galeri kategorileri ve gereksinim etiketleri. */
-export type TplCat = 'yazi' | 'parcacik' | 'bulut' | 'generatif' | 'efekt' | 'ses' | 'canli' | 'd3';
+export type TplCat =
+  'yazi' | 'parcacik' | 'bulut' | 'generatif' | 'efekt' | 'ses' | 'canli' | 'd3' | 'mapping' | 'takip';
 export type TplTag = 'ses' | 'kamera' | 'dosya' | 'midi' | 'klavye' | 'dokun';
-export const TPL_CATS: readonly TplCat[] = ['yazi', 'parcacik', 'bulut', 'generatif', 'efekt', 'ses', 'canli', 'd3'];
+export const TPL_CATS: readonly TplCat[] = [
+  'mapping',
+  'yazi',
+  'parcacik',
+  'bulut',
+  'generatif',
+  'efekt',
+  'ses',
+  'canli',
+  'takip',
+  'd3',
+];
 
 export interface Template {
   key: string;

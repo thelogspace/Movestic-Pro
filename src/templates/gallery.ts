@@ -27,6 +27,8 @@ const HUE: Record<TplCat, number> = {
   ses: 300,
   canli: 140,
   d3: 210,
+  mapping: 28,
+  takip: 215,
 };
 
 const fold = (s: string) => s.toLocaleLowerCase('tr').normalize('NFD').replace(/[̀-ͯ]/g, '');

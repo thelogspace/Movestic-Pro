@@ -307,7 +307,7 @@ body.conn .pin span {
 .fabs {
   position: absolute;
   right: 16px;
-  bottom: calc(16px + env(safe-area-inset-bottom));
+  bottom: calc(16px + max(env(safe-area-inset-bottom), var(--vb, 0px)));
   display: flex;
   gap: 10px;
   align-items: center;
@@ -374,7 +374,7 @@ body.conn .pin span {
 #tips {
   position: absolute;
   left: 16px;
-  bottom: calc(16px + env(safe-area-inset-bottom));
+  bottom: calc(16px + max(env(safe-area-inset-bottom), var(--vb, 0px)));
   z-index: 9;
   width: min(340px, calc(100% - 32px));
   max-height: calc(100% - 84px); /* üst çubuğun altına girmesin (yatay telefon) */
@@ -411,7 +411,7 @@ body.conn .pin span {
 #cues {
   position: absolute;
   left: 50%;
-  bottom: calc(80px + env(safe-area-inset-bottom));
+  bottom: calc(80px + max(env(safe-area-inset-bottom), var(--vb, 0px)));
   transform: translateX(-50%);
   z-index: 11;
   display: flex;
@@ -471,5 +471,5 @@ body.conn .pin span {
   }
 }
 body.cues:not(.sheet) #toast {
-  bottom: calc(150px + env(safe-area-inset-bottom));
+  bottom: calc(150px + max(env(safe-area-inset-bottom), var(--vb, 0px)));
 }

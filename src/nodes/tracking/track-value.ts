@@ -25,6 +25,8 @@ export const TRACK_VALUES = [
   'toplam',
 ] as const;
 
+const POSITIONAL = new Set<string>(['x', 'y', 'ustx', 'usty', 'solx', 'soly', 'sagx', 'sagy']);
+
 export const trackValue: NodeDef = {
   key: 'takipv',
   cat: 'trk',
@@ -37,13 +39,16 @@ export const trackValue: NodeDef = {
   num(n, rt) {
     const src = inSource(n, 0);
     const tr = src ? trackOut(RT.get(src)) : null;
-    if (!tr) return 0;
     const k = TRACK_VALUES[sel(n, 'veri')] ?? 'x';
+    // henüz hiçbir şey bulunmadıysa konumlar ortada (0.5) başlar: bağlı şey köşeye kaçmasın
+    const idle = POSITIONAL.has(k) ? 0.5 : 0;
+    if (!tr) return idle;
     const b = tr.blobs[Math.round(P(n, 'nesne')) - 1];
     const g = P(n, 'carp');
     if (k === 'toplam') return Math.min(1, tr.fill * g);
     if (k === 'var') return b ? 1 : 0;
-    if (!b) return rt.val; // kayıpken son değer
+    if (!b) return rt.s.seen ? rt.val : idle; // kayıpken son değer
+    rt.s.seen = true;
     const v: Record<(typeof TRACK_VALUES)[number], number> = {
       x: b.x,
       y: b.y,

@@ -188,7 +188,7 @@
   position: fixed;
   transition: bottom 0.22s ease;
   left: 50%;
-  bottom: calc(86px + env(safe-area-inset-bottom));
+  bottom: calc(86px + max(env(safe-area-inset-bottom), var(--vb, 0px)));
   transform: translateX(-50%);
   z-index: 80;
   display: flex;

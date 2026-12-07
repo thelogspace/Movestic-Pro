@@ -337,6 +337,9 @@ button.pri svg {
 .tutcard {
   position: fixed;
   pointer-events: auto;
+  /* kısa pencerede de ekrandan taşmasın: içerik kayar */
+  max-height: calc(100dvh - 16px - var(--vb, 0px));
+  overflow-y: auto;
   background: var(--bg2);
   border: 1px solid var(--line);
   border-radius: 14px;

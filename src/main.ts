@@ -9,7 +9,7 @@ import './styles/learn.css';
 
 // Modül tanımlarını en başta kaydet (graph/defs.ts tablosunu doldurur).
 import './graph/registry';
-import { $ } from './core/dom';
+import { $, watchHiddenBottom } from './core/dom';
 import { initI18n, setLang, t, translateDom } from './core/i18n';
 import { ui } from './core/bus';
 import { G, RT, S, invalidate } from './core/state';
@@ -151,6 +151,7 @@ function start(): void {
       TEMPLATES,
     };
   }
+  watchHiddenBottom();
   initLoop();
   registerOffline();
 }

@@ -8,6 +8,7 @@ import { build, type Template } from './build';
 import { MORE } from './more';
 import { markBaseline } from '../library/library';
 import { LIVE_MORE } from './live-more';
+import { MAPPING, TRACKING } from './mapping';
 
 export { build } from './build';
 export type { Template } from './build';
@@ -749,6 +750,8 @@ export const TEMPLATES: Template[] = [
   },
   ...MORE,
   ...LIVE_MORE,
+  ...MAPPING,
+  ...TRACKING,
   { key: 'empty', cat: 'efekt', g: () => build([['o', 'cikis', 0, 0, {}]], []) },
 ];
 

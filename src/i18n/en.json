@@ -324,6 +324,78 @@
     "flow_liquid": {
       "name": "Liquid Motion",
       "desc": "The camera image flows and warps in the direction of its own motion (optical flow)"
+    },
+    "map_cube_edges": {
+      "name": "Cube Edges",
+      "desc": "A real box's edges drawn in light. Fit it to your box with Calibrate."
+    },
+    "map_cube_scan": {
+      "name": "Scan Light",
+      "desc": "A trailing scan line sweeping up across the box"
+    },
+    "map_face_flash": {
+      "name": "Face by Face",
+      "desc": "Each face of the box flashes in turn"
+    },
+    "map_audio_fill": {
+      "name": "Music-Filled Column",
+      "desc": "A cylinder fills up from the bottom with the music's bass"
+    },
+    "map_sphere_grid": {
+      "name": "Sphere Grid",
+      "desc": "A world grid pulsing across a ball"
+    },
+    "map_column_rings": {
+      "name": "Column Rings",
+      "desc": "Glowing rings spreading out from the middle of the column"
+    },
+    "map_noise_flow": {
+      "name": "Flowing Texture",
+      "desc": "Three-dimensional noise flowing over the box"
+    },
+    "map_project_content": {
+      "name": "Project onto the Object",
+      "desc": "Colorful cells land only on the box; everything else stays dark"
+    },
+    "map_torus_triplanar": {
+      "name": "Cell-Wrapped Torus",
+      "desc": "Seamless texture on a model without UVs, with a rotating light"
+    },
+    "map_depth_contours": {
+      "name": "Depth Contours",
+      "desc": "The depth map bends lines to the model's shape"
+    },
+    "map_curved_wall": {
+      "name": "Curved Wall",
+      "desc": "Content fitted to a curved surface with mesh warp"
+    },
+    "map_windows_mask": {
+      "name": "Window Masks",
+      "desc": "Light the windows of a facade separately with two polygon masks"
+    },
+    "map_align_blend": {
+      "name": "Align and Blend",
+      "desc": "Test pattern, mesh warp and right-edge blending: start joining two projectors"
+    },
+    "track_hand_particles": {
+      "name": "Particles from the Hand",
+      "desc": "A particle emitter following your hand (skin tone)"
+    },
+    "track_motion_glow": {
+      "name": "Motion Trail",
+      "desc": "Anything moving in frame leaves a glowing trail"
+    },
+    "track_color_follow": {
+      "name": "Color Tracking",
+      "desc": "A ring that follows a red object and grows with its size"
+    },
+    "track_person_head": {
+      "name": "Text Above the Head",
+      "desc": "Teach the empty scene first, then step in: the text stays above your head"
+    },
+    "track_object_zoom": {
+      "name": "Picked Object",
+      "desc": "Follows the object you box in the preview; a kaleidoscope opens while it is there"
     }
   },
   "viewer": {
@@ -2350,7 +2422,9 @@
       "efekt": "Effects",
       "ses": "Audio & music",
       "canli": "Live / VJ",
-      "d3": "3D"
+      "d3": "3D",
+      "mapping": "3D Mapping",
+      "takip": "Tracking"
     },
     "tags": {
       "ses": "audio file",

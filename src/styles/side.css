@@ -686,7 +686,7 @@ details.pg > summary small {
     grid-template-columns: 84px minmax(0, 1fr);
   }
   #tips {
-    bottom: calc(84px + env(safe-area-inset-bottom));
+    bottom: calc(84px + max(env(safe-area-inset-bottom), var(--vb, 0px)));
   }
 }
 body.fs #vw {
@@ -734,7 +734,7 @@ body.fs #vw .opt {
   }
   body.sheet #toast,
   body.sheet.tall #toast {
-    bottom: calc(16px + env(safe-area-inset-bottom));
+    bottom: calc(16px + max(env(safe-area-inset-bottom), var(--vb, 0px)));
     left: calc((100% - min(380px, 52vw)) / 2);
   }
 }
@@ -824,7 +824,7 @@ body.fs #calib {
 #calib .cbar {
   position: fixed;
   left: 50%;
-  bottom: calc(64px + env(safe-area-inset-bottom));
+  bottom: calc(64px + max(env(safe-area-inset-bottom), var(--vb, 0px)));
   transform: translateX(-50%);
   display: flex;
   gap: 10px;
