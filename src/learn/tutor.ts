@@ -1,4 +1,5 @@
 import { $, esc, sideSheet, sideSheetW } from '../core/dom';
+import { cuesOpen, recallCue, saveCue, toggleCues } from '../live/cues';
 import { t, tl } from '../core/i18n';
 import { G, IDX, RT, S, invalidate } from '../core/state';
 import { ui } from '../core/bus';
@@ -131,6 +132,11 @@ const API: TutApi = {
   },
   exportOpen,
   openExport,
+  cues: () => G.cues.filter(Boolean).length,
+  cuesOpen,
+  openCues: () => toggleCues(true),
+  saveCue,
+  recallCue,
   playing: () => S.playing,
   togglePlay() {
     S.playing = !S.playing;
@@ -424,6 +430,8 @@ function place(rect: DOMRect | null): void {
     [rectOf('#vw'), vw, 4],
     [rectOf('#toast'), 3, 4],
     [rectOf('#fab'), 12, 4],
+    [rectOf('#cues'), 20, 6],
+    [rectOf('#pins'), 0, 0],
   ];
   const cost = ([x, y]: [number, number]): number => {
     let sum = 0;

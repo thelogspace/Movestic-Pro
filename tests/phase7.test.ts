@@ -9,6 +9,8 @@ import { seeded } from '../src/core/math';
 import { defaults } from '../src/graph/params';
 import { normalize } from '../src/graph/project';
 import { CUE_SLOTS, ease, morph, normalizeCues, snapshot } from '../src/live/cue-data';
+import { decodeProject, encodeProject, fromB64url, toB64url } from '../src/live/share-link';
+import { PAD_INPUTS, axis01 } from '../src/nodes/numbers/gamepad';
 import { fixLog } from '../src/nodes/effects/custom-glsl';
 import { invert3, squareToQuad, type Quad } from '../src/nodes/effects/corner-pin';
 
@@ -198,5 +200,41 @@ describe('Scene memory', () => {
     expect(ease(1)).toBe(1);
     expect(ease(0.5)).toBe(0.5);
     expect(ease(2)).toBe(1);
+  });
+});
+
+describe('Share link', () => {
+  it('base64url round-trips any bytes without padding or unsafe characters', () => {
+    const b = new Uint8Array(1000).map((_, i) => (i * 37 + 11) & 255);
+    const s = toB64url(b);
+    expect(s).not.toMatch(/[+/=]/);
+    expect(Array.from(fromB64url(s))).toEqual(Array.from(b));
+  });
+  it('encodes and decodes a project (compressed when the browser can)', async () => {
+    const g = {
+      app: 'ilmek',
+      v: 2,
+      res: { q: 1, a: 0 },
+      nodes: [{ id: 'cikis1', type: 'cikis', x: 1, y: 2, p: {} }],
+      wires: [],
+    };
+    const h = await encodeProject(g);
+    expect(h).toMatch(/^[pj]=/);
+    expect(await decodeProject('#' + h)).toEqual(g);
+    expect(await decodeProject('#p=bozuk!!')).toBeNull();
+  });
+});
+
+describe('Gamepad', () => {
+  it('maps sticks to 0–1 with a dead zone, up is 1', () => {
+    expect(axis01(0)).toBe(0.5);
+    expect(axis01(0.05)).toBe(0.5);
+    expect(axis01(1)).toBe(1);
+    expect(axis01(-1)).toBe(0);
+    expect(axis01(-1, true)).toBe(1);
+  });
+  it('option list matches the input table', () => {
+    const g = T['kumanda']?.ps.find((p) => 'k' in p && p.k === 'giris') as SelParam | undefined;
+    expect(g?.count).toBe(PAD_INPUTS.length);
   });
 });

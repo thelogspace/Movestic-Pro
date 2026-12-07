@@ -38,6 +38,7 @@ import { initExport } from './export/export-dialog';
 import { initGallery } from './templates/gallery';
 import { initLearn } from './learn/learn';
 import { initCues } from './live/cues';
+import { loadFromLink } from './live/share-link';
 import { createFrom } from './editor/actions';
 import { TEMPLATES, loadTemplate } from './templates/templates';
 import { initViewer, onResolution, updViewChip } from './viewer/viewer';
@@ -114,7 +115,12 @@ function start(): void {
   restore(loadSaved() ?? TEMPLATES[0]?.g() ?? { nodes: [], wires: [] }, true);
   requestAnimationFrame(fit);
   commit();
-  if (!LS.get(KEYS.tips)) $('#tips').hidden = false;
+  // paylaşılan bağlantı (#p=…): proje yüklenir, önceki proje geri al ile döner
+  void loadFromLink().then((ok) => {
+    if (ok) requestAnimationFrame(fit);
+    else if (!LS.get(KEYS.tips)) $('#tips').hidden = false;
+  });
+  addEventListener('hashchange', () => void loadFromLink().then((ok) => ok && requestAnimationFrame(fit)));
 
   // Yalnızca geliştirme / uçtan uca test derlemesinde test kancası.
   if (import.meta.env.DEV || import.meta.env.MODE === 'e2e') {
@@ -135,6 +141,14 @@ function start(): void {
     };
   }
   initLoop();
+  registerOffline();
+}
+
+/** Çevrimdışı çalışma: yalnızca yayınlanmış (https) sürümde; dosyadan açılınca ve testte kaydedilmez. */
+function registerOffline(): void {
+  const secure = location.protocol === 'https:' || location.hostname === 'localhost';
+  if (import.meta.env.MODE === 'e2e' || !secure || !('serviceWorker' in navigator)) return;
+  addEventListener('load', () => void navigator.serviceWorker.register('./sw.js').catch(() => undefined));
 }
 
 start();

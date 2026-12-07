@@ -51,7 +51,9 @@
     "out": "Ekrana gönder",
     "out_sub": "projeksiyon, ikinci ekran, tam ekran çıkış",
     "cues": "Sahne hafızası",
-    "cues_sub": "8 yuva, yumuşak geçişle çağır"
+    "cues_sub": "8 yuva, yumuşak geçişle çağır",
+    "share": "Bağlantıyla paylaş",
+    "share_sub": "proje adresin içinde; sunucu yok"
   },
   "tpl": {
     "title": "Hazır sahneler",
@@ -336,7 +338,8 @@
     "midi_ready": "MIDI hazır: {n} aygıt",
     "midi_fail": "MIDI izni alınamadı",
     "midi_note": "Nota {n} (kanal {ch}) eşlendi",
-    "midi_cc": "Kontrol {n} (kanal {ch}) eşlendi"
+    "midi_cc": "Kontrol {n} (kanal {ch}) eşlendi",
+    "screen_fail": "Ekran yakalama başlatılamadı (bu tarayıcı desteklemiyor ya da izin verilmedi)."
   },
   "connect": {
     "expects": "Bu giriş {type} bekliyor",
@@ -559,16 +562,18 @@
     },
     "kamera": {
       "name": "Kamera",
-      "desc": "Cihaz kamerası. Tarayıcı izin isterse onayla.",
+      "desc": "Cihaz kamerası ya da ekran / pencere / sekme yakalama (Kaynak). Tarayıcı izin isterse onayla.",
       "p": {
         "bas": "Kamera",
         "yon": "Kamera",
         "fit": "Yerleşim",
-        "ayna": "Aynala"
+        "ayna": "Aynala",
+        "kaynak": "Kaynak"
       },
       "o": {
         "yon": ["Ön", "Arka"],
-        "fit": ["Doldur", "Sığdır"]
+        "fit": ["Doldur", "Sığdır"],
+        "kaynak": ["Kamera", "Ekran / pencere"]
       },
       "act_start": "Kamerayı başlat",
       "act_stop": "Kamerayı durdur"
@@ -1932,6 +1937,40 @@
         "izgara": "Projeksiyonu yüzeye oturturken görüntünün üstüne 8×8 çizgi çizer.",
         "yum": "Kenarları yumuşatır: iki projektörün üst üste bindiği yerde geçiş için."
       }
+    },
+    "kumanda": {
+      "name": "Oyun Kumandası",
+      "desc": "Kumandanın çubuk, tetik ya da düğmesini 0–1 sayıya çevirir. Herhangi bir ayara bağla.",
+      "p": {
+        "giris": "Giriş",
+        "kol": "Kumanda no",
+        "mod": "Düğme davranışı",
+        "birak": "Sönme (sn)",
+        "yum": "Yumuşatma"
+      },
+      "o": {
+        "giris": [
+          "Sol çubuk X",
+          "Sol çubuk Y",
+          "Sağ çubuk X",
+          "Sağ çubuk Y",
+          "Sol tetik",
+          "Sağ tetik",
+          "A / ✕",
+          "B / ○",
+          "X / □",
+          "Y / △",
+          "Sol omuz",
+          "Sağ omuz",
+          "Yön yukarı",
+          "Yön aşağı",
+          "Yön sol",
+          "Yön sağ",
+          "Seç / Back",
+          "Başlat / Start"
+        ],
+        "mod": ["Basılıyken", "Aç-kapa", "Vuruş"]
+      }
     }
   },
   "export": {
@@ -1999,7 +2038,8 @@
   "hint": {
     "audio": "Ses dosyası seç ya da mikrofonu başlat, sonra çıkışını bir ayara bağla.",
     "spectrum": "Spektrum yalnızca girişine bağlı Ses modülünü dinler; bağlı değilse boş kalır. Bir Ses modülü ekleyip çıkışını Spektrum'un girişine bağla.",
-    "band": "Girişine bir Ses modülü bağla (bağlı değilse 0 verir); çıkışını canlandırmak istediğin ayara bağla."
+    "band": "Girişine bir Ses modülü bağla (bağlı değilse 0 verir); çıkışını canlandırmak istediğin ayara bağla.",
+    "gamepad": "Kumandayı bağla ve bir tuşuna bas: tarayıcı kumandayı ancak bir tuşa basılınca tanır."
   },
   "out": {
     "title": "ilmek · çıkış",
@@ -2361,6 +2401,24 @@
           "Görünürlük ve ışık grubunda <b>Parçacık gölgesi</b>'ni aç: parçacıklar ışık yönünde birbirine gölge düşürür.",
           "Simit dönerken parçacıklar yüzeyinden akıyor! <b>Opaklık eğrisi</b>'ni parmağınla çizerek parçacıkların nasıl belirip söneceğini değiştir."
         ]
+      },
+      "p_projeksiyon": {
+        "title": "Projeksiyon ve sahne hafızası",
+        "desc": "Görüntüyü eğik bir yüzeye oturt, kendi shader'ını ekle, sahneleri kaydedip yumuşakça geç",
+        "steps": [
+          "Bir Desen hazır. Seçili Desen'in zincirine dokunup <b>Köşe Sabitle</b> ekle (Efekt kategorisi): projeksiyon eşleme modülü.",
+          "<b>Hizalama ızgarası</b>'nı aç: yüzeye oturturken çizgiler yol gösterir.",
+          "Önizlemedeki köşe tutamaçlarını sürükle ya da <b>Sol üst X</b>'i değiştir: görüntü perspektifle gerilir.",
+          "<b>Sağ üst Y</b>'yi değiştir: dörtgen, duvarın ya da kutunun yüzüne göre eğilir.",
+          "Desen'in zincirine bir <b>Özel Shader (GLSL)</b> ekle: Desen'le Köşe Sabitle'nin arasına girer.",
+          "<b>A</b> kaydırıcısını değiştir: koddaki u_a halkaların sıklığını belirler. Kodu istediğin gibi düzenleyebilirsin.",
+          "Menüden <b>Sahne hafızası</b>'nı aç: altta 8 yuvalı bir çubuk belirir.",
+          "<b>1</b> numaralı boş yuvaya dokun: o anki bütün ayarlar sahne 1 olarak kaydedilir.",
+          "Shader'ın <b>B</b> kaydırıcısını sonuna kadar artır: halkalar dalgalanır.",
+          "<b>2</b> numaralı yuvaya dokun: bu hali de sahne 2 olarak kaydet.",
+          "Şimdi <b>1</b>'e dokun: ayarlar seçili geçiş süresinde yumuşakça sahne 1'e döner.",
+          "Sahneler projeyle kaydedilir. Canlı gösteride klavyede 1–8 sahne çağırır, Shift + 1–8 kaydeder; ikinci ekrana çıkışla projektöre gönder."
+        ]
       }
     },
     "auto": "Otomatik oynat",
@@ -2376,5 +2434,11 @@
     "recall": "Sahne {n}: dokun, gelsin",
     "overwrite": "Sahne {n}: üstüne kaydet",
     "empty": "Boş yuva {n}: dokun, o anki ayarlar kaydedilsin"
+  },
+  "share": {
+    "copied": "Bağlantı kopyalandı ({n} KB). Açan kişi projeyi aynen görür.",
+    "manual": "Bu bağlantıyı kopyala:",
+    "bad": "Bağlantıdaki proje okunamadı.",
+    "loaded": "Paylaşılan proje açıldı. Önceki projene geri al ile dönebilirsin."
   }
 }

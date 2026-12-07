@@ -51,7 +51,9 @@
     "out": "Send to display",
     "out_sub": "projector, second screen, fullscreen output",
     "cues": "Scene memory",
-    "cues_sub": "8 slots, recall with a smooth morph"
+    "cues_sub": "8 slots, recall with a smooth morph",
+    "share": "Share as link",
+    "share_sub": "the project lives in the address; no server"
   },
   "tpl": {
     "title": "Ready-made scenes",
@@ -336,7 +338,8 @@
     "midi_ready": "MIDI ready: {n} device(s)",
     "midi_fail": "MIDI permission was not granted",
     "midi_note": "Note {n} (channel {ch}) mapped",
-    "midi_cc": "Control {n} (channel {ch}) mapped"
+    "midi_cc": "Control {n} (channel {ch}) mapped",
+    "screen_fail": "Screen capture could not start (this browser does not support it or permission was denied)."
   },
   "connect": {
     "expects": "This input expects {type}",
@@ -559,16 +562,18 @@
     },
     "kamera": {
       "name": "Camera",
-      "desc": "The device camera. Allow access if the browser asks.",
+      "desc": "The device camera, or screen / window / tab capture (Source). Allow access if the browser asks.",
       "p": {
         "bas": "Camera",
         "yon": "Camera",
         "fit": "Fit",
-        "ayna": "Mirror"
+        "ayna": "Mirror",
+        "kaynak": "Source"
       },
       "o": {
         "yon": ["Front", "Back"],
-        "fit": ["Fill", "Fit"]
+        "fit": ["Fill", "Fit"],
+        "kaynak": ["Camera", "Screen / window"]
       },
       "act_start": "Start camera",
       "act_stop": "Stop camera"
@@ -1932,6 +1937,40 @@
         "izgara": "Draws an 8×8 grid over the image while you fit the projection to the surface.",
         "yum": "Softens the edges: for blending where two projectors overlap."
       }
+    },
+    "kumanda": {
+      "name": "Gamepad",
+      "desc": "Turns a gamepad stick, trigger or button into a 0–1 number. Connect it to any setting.",
+      "p": {
+        "giris": "Input",
+        "kol": "Gamepad no",
+        "mod": "Button behaviour",
+        "birak": "Release (s)",
+        "yum": "Smoothing"
+      },
+      "o": {
+        "giris": [
+          "Left stick X",
+          "Left stick Y",
+          "Right stick X",
+          "Right stick Y",
+          "Left trigger",
+          "Right trigger",
+          "A / ✕",
+          "B / ○",
+          "X / □",
+          "Y / △",
+          "Left bumper",
+          "Right bumper",
+          "D-pad up",
+          "D-pad down",
+          "D-pad left",
+          "D-pad right",
+          "Select / Back",
+          "Start"
+        ],
+        "mod": ["While held", "Toggle", "Hit"]
+      }
     }
   },
   "export": {
@@ -1999,7 +2038,8 @@
   "hint": {
     "audio": "Pick an audio file or start the microphone, then connect its output to a setting.",
     "spectrum": "Spectrum listens only to the Audio module connected to its input; without one it stays empty. Add an Audio module and connect its output to Spectrum's input.",
-    "band": "Connect an Audio module to its input (without one it outputs 0); connect its output to the setting you want to animate."
+    "band": "Connect an Audio module to its input (without one it outputs 0); connect its output to the setting you want to animate.",
+    "gamepad": "Connect the gamepad and press any button: browsers only detect a gamepad after a button press."
   },
   "out": {
     "title": "ilmek · output",
@@ -2361,6 +2401,24 @@
           "In the Visibility and light group, turn up <b>Particle shadows</b>: particles cast shadows on each other along the light.",
           "Particles stream off the spinning torus! Draw the <b>Opacity curve</b> with your finger to change how they fade in and out."
         ]
+      },
+      "p_projeksiyon": {
+        "title": "Projection and scene memory",
+        "desc": "Fit the image to a slanted surface, add your own shader, save scenes and morph between them",
+        "steps": [
+          "A Pattern is ready. Tap the selected Pattern's chain and add <b>Corner Pin</b> (Effects category): the projection mapping module.",
+          "Turn on <b>Alignment grid</b>: the lines guide you while fitting the surface.",
+          "Drag the corner handles in the preview or change <b>Top left X</b>: the image stretches in perspective.",
+          "Change <b>Top right Y</b>: the quad tilts to match the wall or the face of a box.",
+          "Add a <b>Custom Shader (GLSL)</b> to the Pattern's chain: it goes between Pattern and Corner Pin.",
+          "Change the <b>A</b> slider: u_a in the code sets the ring frequency. You can edit the code however you like.",
+          "Open <b>Scene memory</b> from the menu: a bar with 8 slots appears at the bottom.",
+          "Tap empty slot <b>1</b>: all current settings are saved as scene 1.",
+          "Push the shader's <b>B</b> slider all the way up: the rings start to ripple.",
+          "Tap slot <b>2</b>: save this look as scene 2.",
+          "Now tap <b>1</b>: the settings morph smoothly back to scene 1 over the chosen time.",
+          "Scenes are saved with the project. In a live show, keys 1–8 recall and Shift + 1–8 save; send it to a projector with the second-screen output."
+        ]
       }
     },
     "auto": "Autoplay",
@@ -2376,5 +2434,11 @@
     "recall": "Scene {n}: tap to recall",
     "overwrite": "Scene {n}: save over it",
     "empty": "Empty slot {n}: tap to save the current settings"
+  },
+  "share": {
+    "copied": "Link copied ({n} KB). Whoever opens it sees the project exactly.",
+    "manual": "Copy this link:",
+    "bad": "The project in the link could not be read.",
+    "loaded": "Shared project opened. Undo takes you back to your previous project."
   }
 }

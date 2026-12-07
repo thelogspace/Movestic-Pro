@@ -37,6 +37,12 @@ export interface TutApi {
   exportOpen(): boolean;
   openExport(): void;
   playing(): boolean;
+  /** Sahne hafızası: dolu yuva sayısı, çubuk açık mı, aç, kaydet, çağır. */
+  cues(): number;
+  cuesOpen(): boolean;
+  openCues(): void;
+  saveCue(i: number): void;
+  recallCue(i: number): void;
   togglePlay(): void;
   /** Ses modülü çalıyor mu (çözümleyicisi var mı). */
   listening(type: string): boolean;
@@ -627,6 +633,33 @@ const PROJECT: Tutorial[] = [
       setStep(a, 'parcacik', 'modelboy', 1.8),
       setStep(a, 'parcacik', 'renkorta', 0.6),
       setStep(a, 'parcacik', 'pgolge', 0.8),
+      look('#vw'),
+    ],
+  },
+  {
+    key: 'p_projeksiyon',
+    level: 'proje',
+    uses: ['desen', 'kose', 'glsl', 'cikis'],
+    steps: (a) => [
+      withScene(() => a.fresh([['ds', 'desen', 20, 60, {}], OUT], [['ds', 'o', 0]]), addStep(a, 'kose', 'desen')),
+      setStep(a, 'kose', 'izgara', 1),
+      setStep(a, 'kose', 'k4x', 0.15),
+      setStep(a, 'kose', 'k3y', 0.82),
+      addStep(a, 'glsl', 'desen'),
+      setStep(a, 'glsl', 'a', 0.8),
+      {
+        at: () => a.vis('#cues') ?? a.q('#bMenu'),
+        done: () => a.cuesOpen(),
+        show: () => a.openCues(),
+      },
+      { at: '#cues [data-slot="0"]', done: () => a.cues() >= 1, show: () => a.saveCue(0) },
+      setStep(a, 'glsl', 'b', 1),
+      { at: '#cues [data-slot="1"]', done: () => a.cues() >= 2, show: () => a.saveCue(1) },
+      {
+        at: '#cues [data-slot="0"]',
+        done: () => Number(a.p('glsl', 'b')) < 0.55,
+        show: () => a.recallCue(0),
+      },
       look('#vw'),
     ],
   },

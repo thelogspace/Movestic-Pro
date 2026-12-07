@@ -48,6 +48,7 @@ import { smooth } from '../nodes/numbers/smooth';
 import { beat } from '../nodes/numbers/beat';
 import { midiIn } from '../nodes/numbers/midi-in';
 import { keyboard } from '../nodes/numbers/keyboard';
+import { gamepad } from '../nodes/numbers/gamepad';
 import { random } from '../nodes/numbers/random';
 import { sequencer } from '../nodes/numbers/sequencer';
 import { geometry } from '../nodes/three-d/geometry';
@@ -151,6 +152,7 @@ const ALL: NodeDef[] = [
   beat,
   midiIn,
   keyboard,
+  gamepad,
   random,
   sequencer,
   output,

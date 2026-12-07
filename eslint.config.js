@@ -14,4 +14,5 @@ export default tseslint.config(
   },
   { files: ['tests/**'], rules: { '@typescript-eslint/no-non-null-assertion': 'off' } },
   { files: ['scripts/**'], languageOptions: { globals: { ...globals.node, ...globals.browser } } },
+  { files: ['public/**'], languageOptions: { globals: { ...globals.serviceworker } } },
 );

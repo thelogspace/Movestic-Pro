@@ -20,6 +20,7 @@ import { toast } from './toast';
 import { exportOpen, openExport } from '../export/export-dialog';
 import { outMenu } from '../viewer/out-window';
 import { toggleCues } from '../live/cues';
+import { shareLink } from '../live/share-link';
 import { galleryOpen } from '../templates/gallery';
 import { learnOpen, openLearn } from '../learn/learn';
 import { startTutorial } from '../learn/tutor';
@@ -97,6 +98,7 @@ export function initTopbar(): void {
       { label: t('menu.export'), sub: t('menu.export_sub'), act: openExport },
       { label: t('menu.out'), sub: t('menu.out_sub'), act: () => void outMenu(r.right - 260, r.bottom + 6) },
       { label: t('menu.cues'), sub: t('menu.cues_sub'), act: () => toggleCues() },
+      { label: t('menu.share'), sub: t('menu.share_sub'), act: () => void shareLink() },
       { label: t('menu.settings'), sub: t('menu.settings_sub'), act: openProjectSettings },
       { label: t('menu.new'), sub: t('menu.new_sub'), act: () => loadTemplate(TEMPLATES.length - 1) },
       {
